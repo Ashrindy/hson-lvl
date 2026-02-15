@@ -41,6 +41,8 @@ namespace ulvl {
 			if (selected->hson->has_instance())
 				Editor("Instance of", selected->getDisplayName().c_str());
 
+			ImGui::SeparatorText("Transform");
+
 			auto localPos = selected->getLocalPosition();
 			if (changed |= Editor("Position", localPos))
 				selected->setLocalPosition(localPos);

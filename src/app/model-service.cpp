@@ -28,6 +28,22 @@ MeshData::VertSet& MeshData::getVertices(const std::vector<plume::RenderInputEle
 	return vertset;
 }
 
+void MeshData::dereferenceVertSet(VertSet& vertSet) {
+	vertSet.refCount -= 1;
+
+	if (vertSet.refCount == 0)
+		vertsets.erase(std::remove(vertsets.begin(), vertsets.end(), vertSet));
+}
+
+void MeshData::dereferenceVertSet(const std::vector<plume::RenderInputElement>& vertLayout) {
+	for (auto& vertset : vertsets)
+		if (gfx::VertexInfo::compareLayouts(vertset.vertexInfo.vertexLayout, vertLayout))
+		{
+			dereferenceVertSet(vertset);
+			break;
+		}
+}
+
 ModelData* ModelService::getModel(unsigned int nameHash) {
 	for (auto* mdl : modelDatas) {
 		if (mdl->nameHash == nameHash)

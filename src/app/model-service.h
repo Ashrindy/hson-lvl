@@ -5,9 +5,9 @@
 namespace ulvl::app {
 	struct MeshData {
 		struct VertSet {
-			// TODO: Needs to be refcounted, as right now it's memory leaking
 			void* vertices{ nullptr };
 			gfx::VertexInfo vertexInfo{};
+			int refCount{ 0 };
 
 			template<typename T, size_t N>
 			inline void setVertices(T(&verts)[N]) {
@@ -16,6 +16,14 @@ namespace ulvl::app {
 
 				vertices = new T[N]{};
 				memcpy(vertices, verts, sizeof(T) * N);
+			}
+
+			inline bool operator==(const VertSet& rhs) const { return gfx::VertexInfo::compareLayouts(vertexInfo.vertexLayout, rhs.vertexInfo.vertexLayout); }
+			inline bool operator!=(const VertSet& rhs) const { return !(*this == rhs); }
+
+			~VertSet() {
+				if (vertices)
+					delete[] vertices;
 			}
 		};
 
@@ -35,6 +43,8 @@ namespace ulvl::app {
 			indexCount = N;
 		}
 		VertSet& getVertices(const std::vector<plume::RenderInputElement>& vertLayout);
+		void dereferenceVertSet(VertSet& vertSet);
+		void dereferenceVertSet(const std::vector<plume::RenderInputElement>& vertLayout);
 	};
 
 	struct ModelData {

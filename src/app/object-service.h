@@ -49,6 +49,21 @@ namespace ulvl::app {
 			void addDynamicVisual();
 			void dynamicVisualReset();
 			void removeDynamicVisual();
+			inline bool isExcluded() const {
+				if (hson->isExcluded.has_value())
+					return hson->isExcluded.value();
+
+				return false;
+			}
+			inline bool isEditorVisible() const {
+				if (hson->isEditorVisible.has_value())
+					return hson->isEditorVisible.value();
+
+				return false;
+			}
+			inline void setVisibility(bool visible) const {
+				model->setVisibility(visible);
+			}
 		};
 
 		std::vector<Object*> objects;

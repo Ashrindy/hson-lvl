@@ -71,11 +71,18 @@ void RenderObject(app::ObjectService::Object* object) {
 	if (objectSelectionMgr->selected == object)
 		treeFlags |= ImGuiTreeNodeFlags_Selected;
 
+	bool isExcluded{ object->isExcluded() };
+	if (isExcluded)
+		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+
 	bool isOpen{ false };
 	if (!object->hasChildren())
 		ImGui::TreeNodeEx(objectName, treeFlags | ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen);
 	else
 		isOpen = ImGui::TreeNodeEx(objectName, treeFlags);
+
+	if (isExcluded)
+		ImGui::PopStyleColor();
 
 	if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsMouseDragging(ImGuiMouseButton_Left) && ImGui::IsItemHovered())
 		objectSelectionMgr->select(object);
@@ -117,9 +124,20 @@ void RenderObject(app::ObjectService::Object* object) {
 			}
 		}
 
-		if (ImGui::MenuItem("Remove")) {
+		if (ImGui::MenuItem("Remove"))
 			app->getService<app::CleanerService>()->deleteObject(object);
+
+		ImGui::Separator();
+
+		if (ImGui::MenuItem(isExcluded ? "Include" : "Exclude")) {
+			if (!isExcluded)
+				object->hson->isExcluded = true;
+			else
+				object->hson->isExcluded.reset();
+			object->setVisibility(isExcluded);
 		}
+
+		ImGui::SetItemTooltip("Decides whether or not to exclude the object from the set data.");
 
 		ImGui::EndPopup();
 	}

@@ -97,6 +97,13 @@ void Model::addMesh(void* vertices, unsigned int vcount, unsigned short* indices
 }
 
 void Model::clearMeshes() {
+    for (auto& mesh : meshes) {
+        if (mesh.modelData) {
+            auto& meshdata = mesh.modelData->meshes[mesh.meshDataIdx];
+            meshdata.dereferenceVertSet(pipeline.getMainVertexBuffer().vertexInfo.vertexLayout);
+        }
+    }
+
     meshes.clear();
     pipeline.setVertices(nullptr, 0, 0);
     pipeline.setIndices(nullptr, 0);

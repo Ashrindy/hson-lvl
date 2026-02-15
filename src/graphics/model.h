@@ -5,6 +5,8 @@
 
 namespace ulvl::gfx {
 	struct Mesh {
+		app::ModelData* modelData{ nullptr };
+		unsigned int meshDataIdx{ 0 };
 		int indexOffset;
 		int indexCount;
 
