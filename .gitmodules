@@ -1,0 +1,12 @@
+[submodule "external/SDL"]
+	path = external/SDL
+	url = https://github.com/libsdl-org/SDL
+[submodule "external/plume"]
+	path = external/plume
+	url = https://github.com/renderbag/plume
+[submodule "external/imgui/imgui"]
+	path = external/imgui/imgui
+	url = https://www.github.com/ocornut/imgui
+[submodule "external/imgui-impl-plume"]
+	path = external/imgui-impl-plume
+	url = https://www.github.com/ashrindy/imgui-impl-plume
