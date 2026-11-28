@@ -3,6 +3,8 @@ add_executable(hson-lvl
 
     "app.h"
     "app.cpp"
+    "frame-timer.h"
+    "frame-timer.cpp"
     "log.h"
     "log.cpp"
 
@@ -10,6 +12,10 @@ add_executable(hson-lvl
     "engine/window.cpp"
     "engine/camera.h"
     "engine/camera.cpp"
+    "engine/camera-manager.h"
+    "engine/camera-manager.cpp"
+    "engine/imgui-manager.h"
+    "engine/imgui-manager.cpp"
     "engine/graphics/helpers.h"
     "engine/graphics/graphics.h"
     "engine/graphics/graphics.cpp"

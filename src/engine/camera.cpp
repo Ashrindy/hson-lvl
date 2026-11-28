@@ -47,8 +47,9 @@ glm::vec3 Camera::right() const {
 
 void Camera::setPosition(const glm::vec3& pos) {
     position = pos;
-    //updateViewMat();
-    viewportData.viewMat[3] = glm::vec4{ position, 1.0f }; // Saves us from recalculating the entire view matrix unnecessarily every time the camera moves.
+    updateViewMat();
+    // It didn't save us..
+    //viewportData.viewMat[3] = glm::vec4{ position, 1.0f }; // Saves us from recalculating the entire view matrix unnecessarily every time the camera moves.
 }
 
 void Camera::addPosition(const glm::vec3& pos) {

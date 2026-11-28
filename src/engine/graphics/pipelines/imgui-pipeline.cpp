@@ -1,5 +1,6 @@
 #include "imgui-pipeline.h"
 #include "../../window.h"
+#include "../../imgui-manager.h"
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_plume.h>
@@ -23,11 +24,7 @@ void ImGuiPipeline::render(RenderContext& context) {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    ImGui::Begin("Test");
-    ImGui::Text("i'm the imgui rendering pipeline.. what.");
-    // Somehow make the GPU wait till the BasicPipeline command list gets finished, seems to be a missing feature in plume..
-    // ImGui::Image(basicPipeline->screenDs.get(), { 100, 100 });
-    ImGui::End();
+    ImGuiManager::instance->render();
 
     ImGui::Render();
 

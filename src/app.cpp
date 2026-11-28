@@ -8,8 +8,11 @@ Application* Application::instance = nullptr;
 
 void Application::init() {
     window.init("hson-lvl");
+
+    cameraManager.init(1280, 720);
+
     graphics.init();
-    graphics.addPipeline<BasicPipeline>();
+    graphics.addPipeline<BasicPipeline>()->pipelineInfo.camera = cameraManager.mainCamera;
     graphics.addPipeline<ImGuiPipeline>();
 
     plume::RenderDescriptorRange cbufferDesc{ plume::RenderDescriptorRangeType::CONSTANT_BUFFER, 0, 1 };
@@ -97,6 +100,8 @@ void Application::init() {
 
 void Application::loop() {
     while (isRunning) {
+        frameTimer.update();
+
         window.poll([](SDL_Event e) {
             switch(e.type) {
             case SDL_EVENT_QUIT: 
@@ -107,7 +112,10 @@ void Application::loop() {
                 Graphics::instance->resize();
                 break;
             }
+            Application::instance->cameraManager.controlMainCamera(e);
         });
+
+        cameraManager.updateMainCamera();
 
         graphics.render();
     }
