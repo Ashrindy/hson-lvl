@@ -13,6 +13,8 @@ void ImGuiPipeline::init(RenderContext& context) {
     };
     ImGui_ImplPlume_Init(initInfo);
     ImGui_ImplPlume_CreateFontsTexture();
+
+    //basicPipeline = Graphics::instance->addPipeline<BasicPipeline>();
 }
 
 void ImGuiPipeline::render(RenderContext& context) {
@@ -23,9 +25,12 @@ void ImGuiPipeline::render(RenderContext& context) {
 
     ImGui::Begin("Test");
     ImGui::Text("i'm the imgui rendering pipeline.. what.");
+    // Somehow make the GPU wait till the BasicPipeline command list gets finished, seems to be a missing feature in plume..
+    // ImGui::Image(basicPipeline->screenDs.get(), { 100, 100 });
     ImGui::End();
 
     ImGui::Render();
+
     ImGui_ImplPlume_RenderDrawData(ImGui::GetDrawData(), commandList.get());
 }
 

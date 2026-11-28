@@ -58,8 +58,8 @@ void Graphics::render() {
     renderContext.swapChainTexture = swapChain->getTexture(imageIndex);
     renderContext.swapChainFrameBuffer = framebuffers[imageIndex].get();
 
-    for (auto* x : pipelines)
-        x->execute(renderContext);
+    for (auto& x : pipelineWorkers) x.execute(renderContext);
+    //for (auto& x : pipelineWorkers) x.hold();
 
     while (releaseSemaphores.size() < swapChain->getTextureCount())
         releaseSemaphores.emplace_back(renderContext.device->createCommandSemaphore());
@@ -118,4 +118,7 @@ void Graphics::addPipeline(Pipeline* pipeline) {
     pipelines.push_back(pipeline);
     commandLists.push_back(pipeline->commandList.get());
     pipeline->init(renderContext);
+
+    auto& worker = pipelineWorkers.emplace_back();
+    worker.init(pipeline);
 }

@@ -1,0 +1,21 @@
+#include "pipeline-worker.h"
+#include "pipeline.h"
+#include "graphics.h"
+
+void PipelineWorker::init(Pipeline* pipeline) {
+    this->pipeline = pipeline;
+}
+
+void executePipeline(Pipeline* pipeline, RenderContext& context) {
+    pipeline->execute(context);
+}
+
+void PipelineWorker::execute(RenderContext& context) {
+    //workerThread = std::thread{ executePipeline, pipeline, std::ref(context) };
+    pipeline->execute(context);
+}
+
+void PipelineWorker::hold() {
+    /*if (workerThread.joinable())
+        workerThread.join();*/
+}

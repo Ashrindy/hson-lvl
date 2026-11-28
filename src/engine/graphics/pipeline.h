@@ -4,6 +4,7 @@
 
 struct PipelineInfo {
     Camera* camera{ nullptr };
+    ViewportData viewportData{};
 };
 
 class Pipeline {

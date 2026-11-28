@@ -15,6 +15,8 @@ add_executable(hson-lvl
     "engine/graphics/graphics.cpp"
     "engine/graphics/pipeline.h"
     "engine/graphics/pipeline.cpp"
+    "engine/graphics/pipeline-worker.h"
+    "engine/graphics/pipeline-worker.cpp"
     "engine/graphics/buffer.h"
     "engine/graphics/shader.h"
     "engine/graphics/shader.cpp"

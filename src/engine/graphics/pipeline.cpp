@@ -1,6 +1,9 @@
 #include "pipeline.h"
 
 void Pipeline::execute(RenderContext& context) {
+    if (pipelineInfo.camera)
+        pipelineInfo.viewportData = pipelineInfo.camera->getViewportData();
+
     commandList->begin();
     commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ context.swapChainTexture, plume::RenderTextureLayout::COLOR_WRITE });
 

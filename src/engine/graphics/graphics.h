@@ -1,6 +1,7 @@
 #pragma once
 #include <plume_render_interface.h>
 #include "model.h"
+#include "pipeline-worker.h"
 
 class Pipeline;
 
@@ -29,6 +30,7 @@ public:
 
     std::vector<plume::RenderCommandList*> commandLists;
     std::vector<Pipeline*> pipelines;
+    std::vector<PipelineWorker> pipelineWorkers;
 
     std::vector<ShaderResource*> shaderResources;
     std::vector<MeshResource*> meshResources;
@@ -41,8 +43,10 @@ public:
     
     void addPipeline(Pipeline* pipeline);
     template<typename T>
-    inline void addPipeline() {
-        addPipeline(new T{});
+    inline T* addPipeline() {
+        auto* pipeline = new T{};
+        addPipeline(pipeline);
+        return pipeline;
     }
 
     static Graphics* instance;

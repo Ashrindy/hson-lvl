@@ -4,7 +4,7 @@
 #include <glm/gtx/euler_angles.hpp>
 
 void Camera::updateProjMat() {
-    projMat = glm::perspective(glm::radians(fov), aspectRatio, nearZ, farZ);
+    viewportData.projMat = glm::perspective(glm::radians(fov), aspectRatio, nearZ, farZ);
 }
 
 void Camera::updateViewMat() {
@@ -18,7 +18,7 @@ void Camera::updateViewMat() {
 
     glm::vec3 upDir{ glm::vec3{ camRotationMatrix * glm::vec4{ 0, -1, 0, 1.0f } } };
 
-    viewMat = glm::lookAtLH(pos, camTarget, upDir);
+    viewportData.viewMat = glm::lookAtLH(pos, camTarget, upDir);
 
     glm::mat4 vecRotationMatrix{ glm::yawPitchRoll(rot.y, 0.0f, 0.0f) };
 
@@ -45,18 +45,10 @@ glm::vec3 Camera::right() const {
     return vecRight;
 }
 
-glm::mat4 Camera::viewMatrix() const {
-    return viewMat;
-}
-
-glm::mat4 Camera::projMatrix() const {
-    return projMat;
-}
-
 void Camera::setPosition(const glm::vec3& pos) {
     position = pos;
     //updateViewMat();
-    viewMat[3] = glm::vec4{ position, 1.0f }; // Saves us from recalculating the entire view matrix unnecessarily every time the camera moves.
+    viewportData.viewMat[3] = glm::vec4{ position, 1.0f }; // Saves us from recalculating the entire view matrix unnecessarily every time the camera moves.
 }
 
 void Camera::addPosition(const glm::vec3& pos) {
