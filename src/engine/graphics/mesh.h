@@ -1,0 +1,37 @@
+#pragma once
+#include <plume_render_interface.h>
+#include "shader.h"
+
+struct MeshDescription {
+    unsigned char* vertices{ nullptr };
+    size_t vertexCount{ 0 };
+    std::vector<plume::RenderInputElement> vertexLayout{};
+    int vertexStride{ -1 };
+    unsigned short* indices{ nullptr };
+    size_t indexCount{ 0 };
+    ShaderResource* shaderResource{ nullptr };
+};
+
+class MeshResource {
+public:
+    unsigned char* vertices{ nullptr };
+    size_t vertexCount{ 0 };
+
+    std::vector<plume::RenderInputElement> vertexLayout{};
+    int vertexStride{ 0 };
+
+    std::unique_ptr<plume::RenderBuffer> vertexBuffer{};
+    plume::RenderVertexBufferView vertexBufferView{};
+
+    unsigned short* indices{ nullptr };
+    size_t indexCount{ 0 };
+
+    std::unique_ptr<plume::RenderBuffer> indexBuffer{};
+	plume::RenderIndexBufferView indexBufferView{};
+
+    ShaderResource* shaderResource{ nullptr };
+    std::unique_ptr<plume::RenderPipeline> pipeline{};
+
+    void init(const MeshDescription& description, RenderContext& renderContext);
+    void shutdown();
+};

@@ -1,5 +1,5 @@
 #pragma once
-#include "../graphics.h"
+#include "../pipeline.h"
 
 class ImGuiPipeline : public Pipeline {
 public:

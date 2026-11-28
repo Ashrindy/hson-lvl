@@ -1,25 +1,17 @@
 #pragma once
 #include <plume_render_interface.h>
+#include "model.h"
+
+class Pipeline;
 
 struct RenderContext {
     std::unique_ptr<plume::RenderInterface> renderInterface;
     std::unique_ptr<plume::RenderDevice> device;
 	std::unique_ptr<plume::RenderCommandQueue> commandQueue;
     plume::RenderTexture* swapChainTexture;
-    plume::RenderFramebuffer* frameBuffer;
+    plume::RenderFramebuffer* swapChainFrameBuffer;
 
     void init();
-};
-
-class Pipeline {
-public:
-    std::unique_ptr<plume::RenderCommandList> commandList;
-
-    virtual void init(RenderContext& context) = 0;
-    virtual void render(RenderContext& context) = 0;
-    virtual void execute(RenderContext& context);
-    virtual void shutdown() = 0;
-    virtual ~Pipeline() = default;
 };
 
 class Graphics {
@@ -38,9 +30,14 @@ public:
     std::vector<plume::RenderCommandList*> commandLists;
     std::vector<Pipeline*> pipelines;
 
+    std::vector<ShaderResource*> shaderResources;
+    std::vector<MeshResource*> meshResources;
+    std::vector<Model*> models;
+
     void init();
     void render();
     void shutdown();
+    void resize();
     
     void addPipeline(Pipeline* pipeline);
     template<typename T>
@@ -49,4 +46,7 @@ public:
     }
 
     static Graphics* instance;
+
+private:
+    void createFramebuffers();
 };

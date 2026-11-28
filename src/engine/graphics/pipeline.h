@@ -1,0 +1,19 @@
+#pragma once
+#include "graphics.h"
+#include "../camera.h"
+
+struct PipelineInfo {
+    Camera* camera{ nullptr };
+};
+
+class Pipeline {
+public:
+    std::unique_ptr<plume::RenderCommandList> commandList;
+    PipelineInfo pipelineInfo{};
+
+    virtual void init(RenderContext& context) = 0;
+    virtual void render(RenderContext& context) = 0;
+    virtual void execute(RenderContext& context);
+    virtual void shutdown() = 0;
+    virtual ~Pipeline() = default;
+};

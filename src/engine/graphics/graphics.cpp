@@ -1,5 +1,6 @@
 #include "graphics.h"
 #include "../window.h"
+#include "pipeline.h"
 #include <plume_vulkan.h>
 
 Graphics* Graphics::instance = nullptr;
@@ -12,33 +13,13 @@ namespace plume {
 #endif
 }
 
-void Pipeline::execute(RenderContext& context) {
-    commandList->begin();
-    commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ context.swapChainTexture, plume::RenderTextureLayout::COLOR_WRITE });
-
-    commandList->setFramebuffer(context.frameBuffer);
-
-    render(context);
-
-    commandList->barriers(plume::RenderBarrierStage::NONE, plume::RenderTextureBarrier{ context.swapChainTexture, plume::RenderTextureLayout::PRESENT });
-
-    commandList->end();
-}
-
 void RenderContext::init() {
     renderInterface = plume::CreateVulkanInterface();
     device = renderInterface->createDevice();
     commandQueue = device->createCommandQueue(plume::RenderCommandListType::DIRECT);
 }
 
-void Graphics::init() {
-    renderContext.init();
-
-    renderWindow = (plume::RenderWindow)Window::instance->getNativeWindow();
-
-    swapChain = renderContext.commandQueue->createSwapChain(renderWindow, 2, plume::RenderFormat::B8G8R8A8_UNORM, 2);
-    swapChain->resize();
-
+void Graphics::createFramebuffers() {
     framebuffers.clear();
 
     for (unsigned int i = 0; i < swapChain->getTextureCount(); i++) {
@@ -52,6 +33,17 @@ void Graphics::init() {
         auto framebuffer = renderContext.device->createFramebuffer(fbDesc);
         framebuffers.push_back(std::move(framebuffer));
     }
+}
+
+void Graphics::init() {
+    renderContext.init();
+
+    renderWindow = (plume::RenderWindow)Window::instance->getNativeWindow();
+
+    swapChain = renderContext.commandQueue->createSwapChain(renderWindow, 2, plume::RenderFormat::B8G8R8A8_UNORM, 2);
+    swapChain->resize();
+
+    createFramebuffers();
 
     fence = renderContext.device->createCommandFence();
     acquireSemaphore = renderContext.device->createCommandSemaphore();
@@ -64,7 +56,7 @@ void Graphics::render() {
 
     swapChain->acquireTexture(acquireSemaphore.get(), &imageIndex);
     renderContext.swapChainTexture = swapChain->getTexture(imageIndex);
-    renderContext.frameBuffer = framebuffers[imageIndex].get();
+    renderContext.swapChainFrameBuffer = framebuffers[imageIndex].get();
 
     for (auto* x : pipelines)
         x->execute(renderContext);
@@ -91,6 +83,19 @@ void Graphics::shutdown() {
         delete pipeline;
     }
 
+    for (auto* mdl : models)
+        delete mdl;
+
+    for (auto* mesh : meshResources) {
+        mesh->shutdown();
+        delete mesh;
+    }
+
+    for (auto* shader : shaderResources) {
+        shader->shutdown();
+        delete shader;
+    }
+
     fence.reset();
     acquireSemaphore.reset();
     releaseSemaphores.clear();
@@ -101,6 +106,11 @@ void Graphics::shutdown() {
     renderContext.commandQueue.reset();
     renderContext.device.reset();
     renderContext.renderInterface.reset();
+}
+
+void Graphics::resize() {
+    swapChain->resize();
+    createFramebuffers();
 }
 
 void Graphics::addPipeline(Pipeline* pipeline) {

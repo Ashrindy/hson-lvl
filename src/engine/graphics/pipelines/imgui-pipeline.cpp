@@ -16,7 +16,7 @@ void ImGuiPipeline::init(RenderContext& context) {
 }
 
 void ImGuiPipeline::render(RenderContext& context) {
-    commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
+    //commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
 
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
