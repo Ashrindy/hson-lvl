@@ -2,6 +2,7 @@
 #include "engine/window.h"
 #include "engine/graphics/graphics.h"
 #include "engine/camera-manager.h"
+#include "engine/imgui-manager.h"
 #include "frame-timer.h"
 
 class Application {
@@ -10,6 +11,7 @@ public:
     Window window{};
     Graphics graphics{};
     CameraManager cameraManager{};
+    ImGuiManager imguiManager{};
     FrameTimer frameTimer{};
 
     void init();

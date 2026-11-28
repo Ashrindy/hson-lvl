@@ -1,5 +1,5 @@
 #include "app.h"
-//#include "engine/graphics/pipelines/basic-pipeline.h"
+#include "engine/graphics/pipelines/basic-pipeline.h"
 #include "engine/graphics/pipelines/imgui-pipeline.h"
 #include "engine/graphics/shaders/vs.h"
 #include "engine/graphics/shaders/ps.h"
@@ -10,6 +10,8 @@ void Application::init() {
     window.init("hson-lvl");
 
     cameraManager.init(1280, 720);
+
+    imguiManager.init();
 
     graphics.init();
     graphics.addPipeline<BasicPipeline>()->pipelineInfo.camera = cameraManager.mainCamera;

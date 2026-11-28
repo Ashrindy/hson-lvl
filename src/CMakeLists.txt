@@ -36,6 +36,8 @@ add_executable(hson-lvl
     "engine/graphics/pipelines/basic-pipeline.cpp"
     "engine/graphics/shaders/ps.h"
     "engine/graphics/shaders/vs.h"
+    "ui/desktop.h"
+    "ui/desktop.cpp"
 )
 
 target_precompile_headers(hson-lvl PRIVATE "pch.h")
