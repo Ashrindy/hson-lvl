@@ -51,7 +51,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.renderTargetBlend[0] = plume::RenderBlendDesc::Copy();
     pipelineDesc.renderTargetCount = 1;
     // Here, no one gets to choose the culling mode..
-    pipelineDesc.cullMode = plume::RenderCullMode::FRONT;
+    pipelineDesc.cullMode = plume::RenderCullMode::BACK;
     pipelineDesc.primitiveTopology = plume::RenderPrimitiveTopology::TRIANGLE_LIST;
     pipelineDesc.depthEnabled = true;
     pipelineDesc.depthFunction = plume::RenderComparisonFunction::LESS;

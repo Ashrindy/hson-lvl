@@ -192,14 +192,22 @@ void TerrainManager::load(const std::filesystem::path& path) {
 
                 std::vector<plume::RenderInputElement> vertexLayout;
 				unsigned int elementIndex{ 0 };
+				unsigned int positionOffset{ 0 };
                 for (auto& elem : mesh.vertexElements) {
                     vertexLayout.emplace_back(toPlume(elem.type), elem.index, elementIndex, toPlume(elem.format), 0, elem.offset);
+					if (elem.type == hl::hh::mirage::raw_vertex_type::position)
+						positionOffset = elem.offset;
 					elementIndex++;
 				}
+				int stride{ getStride(vertexLayout) };
 
-                size_t verticesSize = getStride(vertexLayout) * mesh.vertexCount;
+                size_t verticesSize = stride * mesh.vertexCount;
                 unsigned char* vertices = new unsigned char[verticesSize];
                 memcpy(vertices, mesh.vertices.get(), verticesSize);
+				for (auto x = 0; x < mesh.vertexCount; x++) {
+					float* posX = (float*)&vertices[(x * stride) + positionOffset];
+					(*posX) *= -1;
+				}
 
                 size_t indicesSize = mesh.faces.size() * sizeof(unsigned short);
                 unsigned short* indices = new unsigned short[indicesSize];
@@ -209,7 +217,7 @@ void TerrainManager::load(const std::filesystem::path& path) {
                     .vertices = vertices,
                     .vertexCount = mesh.vertexCount,
                     .vertexLayout = vertexLayout,
-                    .vertexStride = getStride(vertexLayout),
+                    .vertexStride = stride,
                     .indices = indices,
                     .indexCount = mesh.faces.size(),
                     .shaderResource = shader
