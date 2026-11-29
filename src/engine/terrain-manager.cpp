@@ -182,10 +182,9 @@ void TerrainManager::load(const std::filesystem::path& path) {
                     glm::scale(glm::mat4(1), *(glm::vec3*)&instance.scale);
             }
 
-			// TODO: Stop using hardcoded indices for shaders, implement maybe a name hash list.
-			ShaderResource* shader = Graphics::instance->shaderResources[0];
+			ShaderResource* shader = Graphics::instance->getShaderResource("basic");
 			if (instances.size() > 1)
-				shader = Graphics::instance->shaderResources[1];
+				shader = Graphics::instance->getShaderResource("instance");
 
             for (auto& mesh : terrainModel.meshGroups[0].opaq) {
                 Model* model = new Model{};

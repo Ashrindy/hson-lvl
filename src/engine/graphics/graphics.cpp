@@ -114,7 +114,7 @@ void Graphics::shutdown() {
         delete mesh;
     }
 
-    for (auto* shader : shaderResources) {
+    for (const auto& [name, shader] : shaderResources) {
         shader->shutdown();
         delete shader;
     }
@@ -144,4 +144,11 @@ void Graphics::addPipeline(Pipeline* pipeline) {
 
     auto& worker = pipelineWorkers.emplace_back();
     worker.init(pipeline);
+}
+
+ShaderResource* Graphics::registerShaderResource(const char* name, const ShaderDescription& description) {
+    ShaderResource* shader = new ShaderResource{};
+    shader->init(description, renderContext);
+    shaderResources[name] = shader;
+    return shader;
 }

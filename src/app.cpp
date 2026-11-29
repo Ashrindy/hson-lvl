@@ -22,8 +22,7 @@ void Application::init() {
     graphics.addPipeline<ImGuiPipeline>();
 
     plume::RenderDescriptorRange cbufferDesc{ plume::RenderDescriptorRangeType::CONSTANT_BUFFER, 0, 1 };
-    ShaderResource* basicShader = new ShaderResource{};
-    basicShader->init({
+    auto* basicShader = graphics.registerShaderResource("basic", {
         .vertexShaderData = vs_shader,
         .vertexShaderSize = sizeof(vs_shader),
         .pixelShaderData = ps_shader,
@@ -34,11 +33,9 @@ void Application::init() {
         .pushConstantDescs = {
             { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
         }
-    }, graphics.renderContext);
-    graphics.shaderResources.push_back(basicShader);
+    });
 
-    ShaderResource* instBasicShader = new ShaderResource{};
-    instBasicShader->init({
+    graphics.registerShaderResource("instance", {
         .vertexShaderData = instance_vs_shader,
         .vertexShaderSize = sizeof(instance_vs_shader),
         .pixelShaderData = ps_shader,
@@ -57,8 +54,7 @@ void Application::init() {
             { "MAT43",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
             { "MAT44",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
         }
-    }, graphics.renderContext);
-    graphics.shaderResources.push_back(instBasicShader);
+    });
 
     terrainManager.init();
     terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\minecraftsonic\\raw\\stage\\w6d10\\w6d10_trr_s00\\main.pcmodel");

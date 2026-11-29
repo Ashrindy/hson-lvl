@@ -34,7 +34,7 @@ public:
     std::vector<Pipeline*> pipelines;
     std::vector<PipelineWorker> pipelineWorkers;
 
-    std::vector<ShaderResource*> shaderResources;
+    std::unordered_map<std::string, ShaderResource*> shaderResources;
     std::vector<MeshResource*> meshResources;
     std::vector<Model*> models;
 
@@ -49,6 +49,11 @@ public:
         auto* pipeline = new T{};
         addPipeline(pipeline);
         return pipeline;
+    }
+
+    ShaderResource* registerShaderResource(const char* name, const ShaderDescription& description);
+    inline ShaderResource* getShaderResource(const char* name) {
+        return shaderResources[name];
     }
 
     static Graphics* instance;
