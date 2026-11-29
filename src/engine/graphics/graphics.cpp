@@ -97,6 +97,9 @@ void Graphics::shutdown() {
     if (auto* vkDevice = dynamic_cast<plume::VulkanDevice*>(renderContext.device.get()))
         vkDeviceWaitIdle(vkDevice->vk);
 
+    depthTextureViews.clear();
+    depthTextures.clear();
+
     for (auto* pipeline : pipelines) {
         pipeline->shutdown();
         pipeline->commandList.reset();

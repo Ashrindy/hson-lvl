@@ -1,9 +1,9 @@
 #include "app.h"
 #include "engine/graphics/pipelines/basic-pipeline.h"
 #include "engine/graphics/pipelines/imgui-pipeline.h"
-#include "engine/graphics/shaders/vs.h"
-#include "engine/graphics/shaders/instance_vs.h"
-#include "engine/graphics/shaders/ps.h"
+#include <vs.h>
+#include <instance_vs.h>
+#include <ps.h>
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
 

@@ -37,9 +37,6 @@ add_executable(hson-lvl
     "engine/graphics/pipelines/imgui-pipeline.cpp"
     "engine/graphics/pipelines/basic-pipeline.h"
     "engine/graphics/pipelines/basic-pipeline.cpp"
-    "engine/graphics/shaders/ps.h"
-    "engine/graphics/shaders/vs.h"
-    "engine/graphics/shaders/instance_vs.h"
     "ui/desktop.h"
     "ui/desktop.cpp"
     "ui/panel.h"
@@ -49,3 +46,33 @@ add_executable(hson-lvl
 )
 
 target_precompile_headers(hson-lvl PRIVATE "pch.h")
+
+set(HSON_LVL_SHADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/engine/graphics/shaders)
+set(HSON_LVL_COMPILED_SHADER_DIR ${CMAKE_BINARY_DIR}/compiled_shaders)
+target_include_directories(hson-lvl PUBLIC ${HSON_LVL_COMPILED_SHADER_DIR})
+
+file(GLOB_RECURSE HSON_LVL_SHADER_SOURCES CONFIGURE_DEPENDS
+    ${HSON_LVL_SHADER_DIR}/*.vert
+    ${HSON_LVL_SHADER_DIR}/*.frag
+)
+
+file(GLOB HSON_LVL_COMPILED_SHADERS
+    ${HSON_LVL_COMPILED_SHADER_DIR}/*.h
+)
+
+if(WIN32)
+    set(HSON_LVL_SHADER_COMPILER ${HSON_LVL_TOOLS}/shader-compiler.exe)
+elseif(LINUX)
+    set(HSON_LVL_SHADER_COMPILER ${HSON_LVL_TOOLS}/shader-compiler)
+endif()
+
+add_custom_target(compile_shaders
+    COMMAND ${HSON_LVL_SHADER_COMPILER}
+            ${HSON_LVL_COMPILED_SHADER_DIR}
+            ${HSON_LVL_SHADER_DIR}
+    DEPENDS ${HSON_LVL_SHADER_SOURCES}
+    COMMENT "Compiling shaders..."
+    VERBATIM
+)
+
+add_dependencies(hson-lvl compile_shaders)
