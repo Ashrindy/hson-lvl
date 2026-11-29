@@ -16,7 +16,10 @@ add_executable(hson-lvl
     "engine/camera-manager.cpp"
     "engine/imgui-manager.h"
     "engine/imgui-manager.cpp"
+    "engine/terrain-manager.h"
+    "engine/terrain-manager.cpp"
     "engine/graphics/helpers.h"
+    "engine/graphics/helpers.cpp"
     "engine/graphics/graphics.h"
     "engine/graphics/graphics.cpp"
     "engine/graphics/pipeline.h"
@@ -36,8 +39,13 @@ add_executable(hson-lvl
     "engine/graphics/pipelines/basic-pipeline.cpp"
     "engine/graphics/shaders/ps.h"
     "engine/graphics/shaders/vs.h"
+    "engine/graphics/shaders/instance_vs.h"
     "ui/desktop.h"
     "ui/desktop.cpp"
+    "ui/panel.h"
+    "ui/panel.cpp"
+    "ui/panels/test-panel.h"
+    "ui/panels/test-panel.cpp"
 )
 
 target_precompile_headers(hson-lvl PRIVATE "pch.h")

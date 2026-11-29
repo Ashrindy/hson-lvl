@@ -89,10 +89,10 @@ void BasicPipeline::render(RenderContext& context) {
                 model->meshResource->vertexBufferView,
                 model->instanceDataBufferView
             };
-            commandList->setVertexBuffers(0, views, 2, model->meshResource->shaderResource->inputSlots.data());
+            commandList->setVertexBuffers(0, views, 2, model->meshResource->inputSlots.data());
         }
         else {
-            commandList->setVertexBuffers(0, &model->meshResource->vertexBufferView, 1, model->meshResource->shaderResource->inputSlots.data());
+            commandList->setVertexBuffers(0, &model->meshResource->vertexBufferView, 1, model->meshResource->inputSlots.data());
 
             commandList->setGraphicsPushConstants(0, &model->instances[0]);
         }

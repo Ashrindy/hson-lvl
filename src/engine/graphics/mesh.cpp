@@ -2,15 +2,6 @@
 #include "graphics.h"
 #include "helpers.h"
 
-std::unique_ptr<plume::RenderBuffer> createBuffer(RenderContext& renderContext, void* data, size_t size) {
-    std::unique_ptr<plume::RenderBuffer> buffer = renderContext.device->createBuffer(plume::RenderBufferDesc::VertexBuffer(size, plume::RenderHeapType::UPLOAD));
-    void* bufferData = buffer->map();
-    memcpy(bufferData, data, size);
-    buffer->unmap();
-
-    return std::move(buffer);
-}
-
 void MeshResource::init(const MeshDescription& description, RenderContext& renderContext) {
     vertices = description.vertices;
     vertexCount = description.vertexCount;
@@ -19,6 +10,10 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     vertexStride = description.vertexStride;
     if (vertexStride == -1)
         vertexStride = getStride(vertexLayout);
+
+    inputSlots = description.inputSlots;
+    if (inputSlots.size() == 0)
+        inputSlots.emplace_back(0, vertexStride);
 
     const unsigned int verticesSize = vertexCount * vertexStride;
     vertexBuffer = createBuffer(renderContext, vertices, verticesSize);
@@ -33,11 +28,22 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
 
     shaderResource = description.shaderResource;
     
+    std::vector<plume::RenderInputSlot> finalInputSlots{};
+    finalInputSlots.insert(finalInputSlots.end(), inputSlots.begin(), inputSlots.end());
+    if (shaderResource->extraInputSlots.size() > 0)
+        finalInputSlots.insert(finalInputSlots.end(), shaderResource->extraInputSlots.begin(), shaderResource->extraInputSlots.end());
+    inputSlots = finalInputSlots;
+
+    std::vector<plume::RenderInputElement> finalLayout{};
+    finalLayout.insert(finalLayout.end(), vertexLayout.begin(), vertexLayout.end());
+    if (shaderResource->extraElements.size() > 0)
+        finalLayout.insert(finalLayout.end(), shaderResource->extraElements.begin(), shaderResource->extraElements.end());
+
     plume::RenderGraphicsPipelineDesc pipelineDesc{};
-    pipelineDesc.inputSlots = shaderResource->inputSlots.data();
-    pipelineDesc.inputSlotsCount = shaderResource->inputSlots.size();
-    pipelineDesc.inputElements = vertexLayout.data();
-    pipelineDesc.inputElementsCount = vertexLayout.size();
+    pipelineDesc.inputSlots = inputSlots.data();
+    pipelineDesc.inputSlotsCount = inputSlots.size();
+    pipelineDesc.inputElements = finalLayout.data();
+    pipelineDesc.inputElementsCount = finalLayout.size();
     pipelineDesc.pipelineLayout = shaderResource->pipelineLayout.get();
     pipelineDesc.vertexShader = shaderResource->vertexShader.get();
     pipelineDesc.pixelShader = shaderResource->pixelShader.get();
@@ -45,7 +51,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.renderTargetBlend[0] = plume::RenderBlendDesc::Copy();
     pipelineDesc.renderTargetCount = 1;
     // Here, no one gets to choose the culling mode..
-    pipelineDesc.cullMode = plume::RenderCullMode::BACK;
+    pipelineDesc.cullMode = plume::RenderCullMode::FRONT;
     pipelineDesc.primitiveTopology = plume::RenderPrimitiveTopology::TRIANGLE_LIST;
     pipelineDesc.depthEnabled = true;
     pipelineDesc.depthFunction = plume::RenderComparisonFunction::LESS;

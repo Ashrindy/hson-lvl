@@ -28,7 +28,7 @@ void ShaderResource::init(const ShaderDescription& description, RenderContext& r
     for (auto& desc : description.pushConstantDescs)
         pushConstants.emplace_back(desc.size);
 
-    inputSlots = description.inputSlots;
+    extraInputSlots = description.extraInputSlots;
 
     plume::RenderPipelineLayoutDesc pipelineLayoutDesc{};
     pipelineLayoutDesc.allowInputLayout = true;
@@ -37,6 +37,8 @@ void ShaderResource::init(const ShaderDescription& description, RenderContext& r
     pipelineLayoutDesc.pushConstantRanges = description.pushConstantDescs.data();
     pipelineLayoutDesc.pushConstantRangesCount = description.pushConstantDescs.size();
     pipelineLayout = renderContext.device->createPipelineLayout(pipelineLayoutDesc);
+
+    extraElements = description.extraElements;
 }
 
 void ShaderResource::shutdown() {

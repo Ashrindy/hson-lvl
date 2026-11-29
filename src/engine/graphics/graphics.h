@@ -22,6 +22,8 @@ public:
     plume::RenderWindow renderWindow{};
 
     std::unique_ptr<plume::RenderSwapChain> swapChain;
+    std::vector<std::unique_ptr<plume::RenderTexture>> depthTextures;
+    std::vector<std::unique_ptr<plume::RenderTextureView>> depthTextureViews;
     std::vector<std::unique_ptr<plume::RenderFramebuffer>> framebuffers;
 
     std::unique_ptr<plume::RenderCommandFence> fence;

@@ -3,6 +3,7 @@
 #include "engine/graphics/graphics.h"
 #include "engine/camera-manager.h"
 #include "engine/imgui-manager.h"
+#include "engine/terrain-manager.h"
 #include "frame-timer.h"
 
 class Application {
@@ -12,6 +13,7 @@ public:
     Graphics graphics{};
     CameraManager cameraManager{};
     ImGuiManager imguiManager{};
+    TerrainManager terrainManager{};
     FrameTimer frameTimer{};
 
     void init();

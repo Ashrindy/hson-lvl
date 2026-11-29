@@ -10,6 +10,7 @@ struct MeshDescription {
     unsigned short* indices{ nullptr };
     size_t indexCount{ 0 };
     ShaderResource* shaderResource{ nullptr };
+    std::vector<plume::RenderInputSlot> inputSlots{};
 };
 
 class MeshResource {
@@ -29,6 +30,7 @@ public:
     std::unique_ptr<plume::RenderBuffer> indexBuffer{};
 	plume::RenderIndexBufferView indexBufferView{};
 
+    std::vector<plume::RenderInputSlot> inputSlots{};
     ShaderResource* shaderResource{ nullptr };
     std::unique_ptr<plume::RenderPipeline> pipeline{};
 

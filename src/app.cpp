@@ -2,7 +2,10 @@
 #include "engine/graphics/pipelines/basic-pipeline.h"
 #include "engine/graphics/pipelines/imgui-pipeline.h"
 #include "engine/graphics/shaders/vs.h"
+#include "engine/graphics/shaders/instance_vs.h"
 #include "engine/graphics/shaders/ps.h"
+#include "ui/desktop.h"
+#include "ui/panels/test-panel.h"
 
 Application* Application::instance = nullptr;
 
@@ -12,6 +15,7 @@ void Application::init() {
     cameraManager.init(1280, 720);
 
     imguiManager.init();
+    imguiManager.desktop->addPanel<TestPanel>();
 
     graphics.init();
     graphics.addPipeline<BasicPipeline>()->pipelineInfo.camera = cameraManager.mainCamera;
@@ -29,12 +33,35 @@ void Application::init() {
         },
         .pushConstantDescs = {
             { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
-        },
-        .inputSlots = {
-            { 0, 12, plume::RenderInputSlotClassification::PER_VERTEX_DATA }
         }
     }, graphics.renderContext);
     graphics.shaderResources.push_back(basicShader);
+
+    ShaderResource* instBasicShader = new ShaderResource{};
+    instBasicShader->init({
+        .vertexShaderData = instance_vs_shader,
+        .vertexShaderSize = sizeof(instance_vs_shader),
+        .pixelShaderData = ps_shader,
+        .pixelShaderSize = sizeof(ps_shader),
+        .descriptorSetDescs = {
+            { &cbufferDesc, 1, }
+        },
+        .pushConstantDescs = {
+        },
+        .extraInputSlots = {
+            { 1, sizeof(glm::mat4x4), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
+        },
+        .extraElements = {
+            { "MAT41",    0, 1, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
+            { "MAT42",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
+            { "MAT43",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
+            { "MAT44",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
+        }
+    }, graphics.renderContext);
+    graphics.shaderResources.push_back(instBasicShader);
+
+    terrainManager.init();
+    terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\minecraftsonic\\raw\\stage\\w6d10\\w6d10_trr_s00\\main.pcmodel");
 
     glm::vec3 vertices[] {
         { -0.5f, -0.5f,  0.5f },

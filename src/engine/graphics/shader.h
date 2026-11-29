@@ -9,7 +9,8 @@ struct ShaderDescription {
     size_t pixelShaderSize{ 0 };
     std::vector<plume::RenderDescriptorSetDesc> descriptorSetDescs{};
     std::vector<plume::RenderPushConstantRange> pushConstantDescs{};
-    std::vector<plume::RenderInputSlot> inputSlots{};
+    std::vector<plume::RenderInputSlot> extraInputSlots{};
+    std::vector<plume::RenderInputElement> extraElements{};
 };
 
 struct RenderContext;
@@ -20,8 +21,9 @@ public:
     std::unique_ptr<plume::RenderShader> pixelShader{};
 
     std::vector<std::unique_ptr<plume::RenderDescriptorSet>> descriptors{};
+    std::vector<plume::RenderInputElement> extraElements{};
     std::vector<Buffer> pushConstants{};
-    std::vector<plume::RenderInputSlot> inputSlots{};
+    std::vector<plume::RenderInputSlot> extraInputSlots{};
     std::unique_ptr<plume::RenderPipelineLayout> pipelineLayout{};
 
     void init(const ShaderDescription& description, RenderContext& renderContext);

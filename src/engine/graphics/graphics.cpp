@@ -22,13 +22,33 @@ void RenderContext::init() {
 void Graphics::createFramebuffers() {
     framebuffers.clear();
 
+    depthTextureViews.clear();
+    depthTextures.clear();
+    depthTextureViews.resize(swapChain->getTextureCount());
+    depthTextures.resize(swapChain->getTextureCount());
+
     for (unsigned int i = 0; i < swapChain->getTextureCount(); i++) {
         const plume::RenderTexture* colorAttachment = swapChain->getTexture(i);
+
+        plume::RenderTextureDesc dtexDesc{};
+        dtexDesc.dimension = plume::RenderTextureDimension::TEXTURE_2D;
+        dtexDesc.width = swapChain->getWidth();
+        dtexDesc.height = swapChain->getHeight();
+        dtexDesc.arraySize = 1;
+        dtexDesc.depth = 1;
+        dtexDesc.mipLevels = 1;
+        dtexDesc.format = plume::RenderFormat::D32_FLOAT;
+        dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
+        depthTextures[i] = renderContext.device->createTexture(dtexDesc);
+
+        plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT) };
+        dtexViewDesc.mipLevels = 1;
+        depthTextureViews[i] = depthTextures[i]->createTextureView(dtexViewDesc);
 
         plume::RenderFramebufferDesc fbDesc;
         fbDesc.colorAttachments = &colorAttachment;
         fbDesc.colorAttachmentsCount = 1;
-        fbDesc.depthAttachment = nullptr;
+        fbDesc.depthAttachment = depthTextures[i].get();
 
         auto framebuffer = renderContext.device->createFramebuffer(fbDesc);
         framebuffers.push_back(std::move(framebuffer));

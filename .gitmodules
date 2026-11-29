@@ -10,3 +10,7 @@
 [submodule "external/imgui-impl-plume"]
 	path = external/imgui-impl-plume
 	url = https://www.github.com/ashrindy/imgui-impl-plume
+[submodule "external/hedgelib/HedgeLib"]
+	path = external/hedgelib/HedgeLib
+	url = https://github.com/ThisKwasior/HedgeLib-MinGW
+	branch = MinGW-Upstream
