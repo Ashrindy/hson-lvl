@@ -79,30 +79,32 @@ void BasicPipeline::render(RenderContext& context) {
     mainCBuffer->unmap();
 
     for (auto* model : graphics->models) {
-        if (model->instances.size() == 0) continue;
+        if (model->meshResources.size() == 0 || model->instances.size() == 0) continue;
 
-        commandList->setGraphicsPipelineLayout(model->meshResource->shaderResource->pipelineLayout.get());
-        commandList->setPipeline(model->meshResource->pipeline.get());
+        for (auto* meshResource : model->meshResources) {
+            commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
+            commandList->setPipeline(meshResource->pipeline.get());
 
-        if (model->instances.size() > 1) {
-            plume::RenderVertexBufferView views[2] {
-                model->meshResource->vertexBufferView,
-                model->instanceDataBufferView
-            };
-            commandList->setVertexBuffers(0, views, 2, model->meshResource->inputSlots.data());
+            if (model->instances.size() > 1) {
+                plume::RenderVertexBufferView views[2] {
+                    meshResource->vertexBufferView,
+                    model->instanceDataBufferView
+                };
+                commandList->setVertexBuffers(0, views, 2, meshResource->inputSlots.data());
+            }
+            else {
+                commandList->setVertexBuffers(0, &meshResource->vertexBufferView, 1, meshResource->inputSlots.data());
+
+                commandList->setGraphicsPushConstants(0, &model->instances[0]);
+            }
+
+            commandList->setIndexBuffer(&meshResource->indexBufferView);
+
+            meshResource->shaderResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
+            commandList->setGraphicsDescriptorSet(meshResource->shaderResource->descriptors[0].get(), 0);
+
+            commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
         }
-        else {
-            commandList->setVertexBuffers(0, &model->meshResource->vertexBufferView, 1, model->meshResource->inputSlots.data());
-
-            commandList->setGraphicsPushConstants(0, &model->instances[0]);
-        }
-
-        commandList->setIndexBuffer(&model->meshResource->indexBufferView);
-
-        model->meshResource->shaderResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
-        commandList->setGraphicsDescriptorSet(model->meshResource->shaderResource->descriptors[0].get(), 0);
-
-        commandList->drawIndexedInstanced(model->meshResource->indexCount, model->instances.size(), 0, 0, 0);
     }
 }
 

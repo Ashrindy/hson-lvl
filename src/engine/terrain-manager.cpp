@@ -178,16 +178,20 @@ void TerrainManager::load(const std::filesystem::path& path) {
                 auto& newInstance = instances.emplace_back();
                 newInstance.worldMatrix = 
                     glm::translate(glm::mat4(1), *(glm::vec3*)&instance.position) *
-                    glm::toMat4(glm::quat(glm::radians(*(glm::vec3*)&instance.rotation))) *
+                    glm::toMat4(glm::quat(*(glm::vec3*)&instance.rotation)) *
                     glm::scale(glm::mat4(1), *(glm::vec3*)&instance.scale);
+				glm::mat4x4 flipX{ 1 };
+				flipX[0][0] = -1;
+				newInstance.worldMatrix = flipX * newInstance.worldMatrix * flipX;
             }
 
 			ShaderResource* shader = Graphics::instance->getShaderResource("basic");
 			if (instances.size() > 1)
 				shader = Graphics::instance->getShaderResource("instance");
 
+            Model* model = new Model{};
+			std::vector<MeshResource*> meshResources{};
             for (auto& mesh : terrainModel.meshGroups[0].opaq) {
-                Model* model = new Model{};
                 MeshResource* meshResource = new MeshResource{};
 
                 std::vector<plume::RenderInputElement> vertexLayout;
@@ -223,14 +227,16 @@ void TerrainManager::load(const std::filesystem::path& path) {
                     .shaderResource = shader
                 }, Graphics::instance->renderContext);
 
-                model->init({
-                    .meshResource = meshResource,
-                    .instances = instances
-                }, Graphics::instance->renderContext);
-
 				Graphics::instance->meshResources.push_back(meshResource);
-				Graphics::instance->models.push_back(model);
+				meshResources.push_back(meshResource);
             }
+
+			model->init({
+                .meshResources = meshResources,
+                .instances = instances
+            }, Graphics::instance->renderContext);
+
+			Graphics::instance->models.push_back(model);
         }
     }
 }

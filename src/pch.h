@@ -7,6 +7,7 @@
 #include <mutex>
 #include <algorithm>
 #include <filesystem>
+#include <cstring>
 
 #include "log.h"
 

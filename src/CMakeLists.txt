@@ -18,6 +18,8 @@ add_executable(hson-lvl
     "engine/imgui-manager.cpp"
     "engine/terrain-manager.h"
     "engine/terrain-manager.cpp"
+    "engine/graphics/aabb.h"
+    "engine/graphics/aabb.cpp"
     "engine/graphics/helpers.h"
     "engine/graphics/helpers.cpp"
     "engine/graphics/graphics.h"

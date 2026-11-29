@@ -10,7 +10,7 @@ void CameraManager::resize(unsigned int width, unsigned int height) {
 }
 
 void CameraManager::updateMainCamera() {
-    if (!(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))) return;
+    //if (!(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))) return;
 
     float speed = cameraSpeed * Application::instance->frameTimer.deltaTime;
 

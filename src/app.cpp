@@ -35,7 +35,7 @@ void Application::init() {
         }
     });
 
-    graphics.registerShaderResource("instance", {
+    auto* instShader = graphics.registerShaderResource("instance", {
         .vertexShaderData = instance_vs_shader,
         .vertexShaderSize = sizeof(instance_vs_shader),
         .pixelShaderData = ps_shader,
@@ -100,6 +100,9 @@ void Application::init() {
         20,21,22,22,23,20
     };
 
+    /*constexpr int cubePerLine{ 1000 };
+    constexpr int cubeAmount{ cubePerLine * cubePerLine };
+
     MeshResource* cubeMesh = new MeshResource{};
     cubeMesh->init({
         .vertices = (unsigned char*)vertices,
@@ -110,15 +113,25 @@ void Application::init() {
         .vertexStride = 12,
         .indices = cubeIndices,
         .indexCount = 36,
-        .shaderResource = basicShader
+        .shaderResource = instShader
     }, graphics.renderContext);
     graphics.meshResources.push_back(cubeMesh);
 
     Model* model = new Model{};
-    model->meshResource = cubeMesh;
-    auto& inst = model->instances.emplace_back();
-    inst.worldMatrix = glm::mat4x4{ 1 };
-    graphics.models.push_back(model);
+    std::vector<ModelInstance> instances{};
+
+    for (auto x = 0; x < cubeAmount; x++) {
+        auto& instance = instances.emplace_back();
+        instance.worldMatrix = glm::translate(glm::mat4(1), glm::vec3{ (x%cubePerLine)*2, 0, (x/cubePerLine)*2 });
+    }
+
+    model->init({
+        .meshResources = {
+            cubeMesh
+        },
+        .instances = instances
+    }, graphics.renderContext);
+    graphics.models.push_back(model);*/
 
     instance = this;
 }

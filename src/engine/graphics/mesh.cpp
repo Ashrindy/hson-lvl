@@ -19,6 +19,16 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     vertexBuffer = createBuffer(renderContext, vertices, verticesSize);
     vertexBufferView = plume::RenderVertexBufferView{ { vertexBuffer.get() }, verticesSize };
 
+    int positionOffset{ 0 };
+    for (auto& element : vertexLayout) {
+        if (strcmp(element.semanticName, "POSITION") == 0) {
+            positionOffset = element.alignedByteOffset;
+            break;
+        }
+    }
+
+    aabb.calc(vertices, vertexCount, vertexStride, positionOffset);
+
     indices = description.indices;
     indexCount = description.indexCount;
 
