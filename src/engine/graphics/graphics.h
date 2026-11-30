@@ -1,7 +1,11 @@
 #pragma once
 #include <plume_render_interface.h>
 #include "model.h"
+#include "mesh.h"
+#include "shader.h"
 #include "pipeline-worker.h"
+
+#define FRAMES_IN_FLIGHT 2
 
 class Pipeline;
 
@@ -11,8 +15,16 @@ struct RenderContext {
 	std::unique_ptr<plume::RenderCommandQueue> commandQueue;
     plume::RenderTexture* swapChainTexture;
     plume::RenderFramebuffer* swapChainFrameBuffer;
+    int currentFrame{ 0 };
+    unsigned int width{ 1280 }, height{ 720 };
 
     void init();
+};
+
+class GraphicsListener {
+public:
+    virtual void meshResourceAdded(MeshResource* resource) {}
+    virtual void shaderResourceAdded(const char* name, ShaderResource* resource) {}
 };
 
 class Graphics {
@@ -26,17 +38,19 @@ public:
     std::vector<std::unique_ptr<plume::RenderTextureView>> depthTextureViews;
     std::vector<std::unique_ptr<plume::RenderFramebuffer>> framebuffers;
 
-    std::unique_ptr<plume::RenderCommandFence> fence;
-    std::unique_ptr<plume::RenderCommandSemaphore> acquireSemaphore;
-	std::vector<std::unique_ptr<plume::RenderCommandSemaphore>> releaseSemaphores;
+    std::unique_ptr<plume::RenderCommandFence> fences[FRAMES_IN_FLIGHT];
+    std::unique_ptr<plume::RenderCommandSemaphore> acquireSemaphores[FRAMES_IN_FLIGHT];
+	std::unique_ptr<plume::RenderCommandSemaphore> releaseSemaphores[FRAMES_IN_FLIGHT];
 
-    std::vector<plume::RenderCommandList*> commandLists;
+    std::vector<plume::RenderCommandList*> commandLists[FRAMES_IN_FLIGHT];
     std::vector<Pipeline*> pipelines;
     std::vector<PipelineWorker> pipelineWorkers;
 
     std::unordered_map<std::string, ShaderResource*> shaderResources;
     std::vector<MeshResource*> meshResources;
     std::vector<Model*> models;
+
+    std::vector<GraphicsListener*> listeners{};
 
     void init();
     void render();
@@ -50,7 +64,10 @@ public:
         addPipeline(pipeline);
         return pipeline;
     }
+    void addListener(GraphicsListener* listener);
+    void removeListener(GraphicsListener* listener);
 
+    MeshResource* registerMeshResource(const MeshDescription& description);
     ShaderResource* registerShaderResource(const char* name, const ShaderDescription& description);
     inline ShaderResource* getShaderResource(const char* name) {
         return shaderResources[name];

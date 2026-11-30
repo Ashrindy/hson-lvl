@@ -217,18 +217,17 @@ void TerrainManager::load(const std::filesystem::path& path) {
                 unsigned short* indices = new unsigned short[indicesSize];
                 memcpy(indices, mesh.faces.data(), indicesSize);
 
-                meshResource->init({
-                    .vertices = vertices,
-                    .vertexCount = mesh.vertexCount,
-                    .vertexLayout = vertexLayout,
-                    .vertexStride = stride,
-                    .indices = indices,
-                    .indexCount = mesh.faces.size(),
-                    .shaderResource = shader
-                }, Graphics::instance->renderContext);
-
-				Graphics::instance->meshResources.push_back(meshResource);
-				meshResources.push_back(meshResource);
+				meshResources.push_back(Graphics::instance->registerMeshResource(
+					{
+						.vertices = vertices,
+						.vertexCount = mesh.vertexCount,
+						.vertexLayout = vertexLayout,
+						.vertexStride = stride,
+						.indices = indices,
+						.indexCount = mesh.faces.size(),
+						.shaderResource = shader
+					}
+				));
             }
 
 			model->init({

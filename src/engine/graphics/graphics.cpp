@@ -37,11 +37,11 @@ void Graphics::createFramebuffers() {
         dtexDesc.arraySize = 1;
         dtexDesc.depth = 1;
         dtexDesc.mipLevels = 1;
-        dtexDesc.format = plume::RenderFormat::D32_FLOAT;
+        dtexDesc.format = plume::RenderFormat::D32_FLOAT_S8_UINT;
         dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
         depthTextures[i] = renderContext.device->createTexture(dtexDesc);
 
-        plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT) };
+        plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT_S8_UINT) };
         dtexViewDesc.mipLevels = 1;
         depthTextureViews[i] = depthTextures[i]->createTextureView(dtexViewDesc);
 
@@ -60,13 +60,14 @@ void Graphics::init() {
 
     renderWindow = (plume::RenderWindow)Window::instance->getNativeWindow();
 
-    swapChain = renderContext.commandQueue->createSwapChain(renderWindow, 2, plume::RenderFormat::B8G8R8A8_UNORM, 2);
+    swapChain = renderContext.commandQueue->createSwapChain({ renderWindow, plume::RenderFormat::B8G8R8A8_UNORM, FRAMES_IN_FLIGHT });
     swapChain->resize();
 
     createFramebuffers();
 
-    fence = renderContext.device->createCommandFence();
-    acquireSemaphore = renderContext.device->createCommandSemaphore();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i] = renderContext.device->createCommandFence(true);
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i] = renderContext.device->createCommandSemaphore();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i] = renderContext.device->createCommandSemaphore();
 
     instance = this;
 }
@@ -74,35 +75,41 @@ void Graphics::init() {
 void Graphics::render() {
     static unsigned int imageIndex{ 0 };
 
-    swapChain->acquireTexture(acquireSemaphore.get(), &imageIndex);
+    auto* fence = fences[renderContext.currentFrame].get();
+
+    renderContext.commandQueue->waitForCommandFence(fence);
+
+    auto* acquireSemaphore = acquireSemaphores[renderContext.currentFrame].get();
+
+    swapChain->acquireTexture(acquireSemaphore, &imageIndex);
     renderContext.swapChainTexture = swapChain->getTexture(imageIndex);
     renderContext.swapChainFrameBuffer = framebuffers[imageIndex].get();
+
+    auto* releaseSemaphore = releaseSemaphores[imageIndex].get();
 
     for (auto& x : pipelineWorkers) x.execute(renderContext);
     //for (auto& x : pipelineWorkers) x.hold();
 
-    while (releaseSemaphores.size() < swapChain->getTextureCount())
-        releaseSemaphores.emplace_back(renderContext.device->createCommandSemaphore());
+    auto* waitSemaphore = acquireSemaphore;
+    auto* signalSemaphore = releaseSemaphore;
 
-    plume::RenderCommandSemaphore* waitSemaphore = acquireSemaphore.get();
-    plume::RenderCommandSemaphore* signalSemaphore = releaseSemaphores[imageIndex].get();
+    auto& commandList = commandLists[renderContext.currentFrame];
 
-    renderContext.commandQueue->executeCommandLists((const plume::RenderCommandList**)commandLists.data(), (unsigned int)commandLists.size(), &waitSemaphore, 1u, &signalSemaphore, 1u, fence.get());
+    renderContext.commandQueue->executeCommandLists((const plume::RenderCommandList**)commandList.data(), (unsigned int)commandList.size(), &waitSemaphore, 1u, &signalSemaphore, 1u, fence);
 
     swapChain->present(imageIndex, &signalSemaphore, 1);
-    renderContext.commandQueue->waitForCommandFence(fence.get());
+
+    renderContext.currentFrame = (renderContext.currentFrame + 1) % FRAMES_IN_FLIGHT;
 }
 
 void Graphics::shutdown() {
     if (auto* vkDevice = dynamic_cast<plume::VulkanDevice*>(renderContext.device.get()))
         vkDeviceWaitIdle(vkDevice->vk);
 
-    depthTextureViews.clear();
-    depthTextures.clear();
-
     for (auto* pipeline : pipelines) {
         pipeline->shutdown();
-        pipeline->commandList.reset();
+        for (int i = 0; i < FRAMES_IN_FLIGHT; i++)
+            pipeline->commandLists[i].reset();
         delete pipeline;
     }
 
@@ -119,11 +126,15 @@ void Graphics::shutdown() {
         delete shader;
     }
 
-    fence.reset();
-    acquireSemaphore.reset();
-    releaseSemaphores.clear();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i].reset();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i].reset();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i].reset();
 
     framebuffers.clear();
+
+    depthTextureViews.clear();
+    depthTextures.clear();
+
     swapChain.reset();
 
     renderContext.commandQueue.reset();
@@ -133,22 +144,45 @@ void Graphics::shutdown() {
 
 void Graphics::resize() {
     swapChain->resize();
+    renderContext.width = swapChain->getWidth();
+    renderContext.height = swapChain->getHeight();
     createFramebuffers();
 }
 
 void Graphics::addPipeline(Pipeline* pipeline) {
-    pipeline->commandList = renderContext.commandQueue->createCommandList();
     pipelines.push_back(pipeline);
-    commandLists.push_back(pipeline->commandList.get());
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
+        pipeline->commandLists[i] = renderContext.commandQueue->createCommandList();
+        commandLists[i].push_back(pipeline->commandLists[i].get());
+    }
     pipeline->init(renderContext);
 
     auto& worker = pipelineWorkers.emplace_back();
     worker.init(pipeline);
 }
 
+void Graphics::addListener(GraphicsListener* listener) {
+    listeners.push_back(listener);
+}
+
+void Graphics::removeListener(GraphicsListener* listener) {
+    listeners.erase(std::find(listeners.begin(), listeners.end(), listener));
+}
+
+MeshResource* Graphics::registerMeshResource(const MeshDescription& description) {
+    MeshResource* mesh = new MeshResource{};
+    mesh->init(description, renderContext);
+    meshResources.push_back(mesh);
+    for (auto* listener : listeners)
+        listener->meshResourceAdded(mesh);
+    return mesh;
+}
+
 ShaderResource* Graphics::registerShaderResource(const char* name, const ShaderDescription& description) {
     ShaderResource* shader = new ShaderResource{};
     shader->init(description, renderContext);
     shaderResources[name] = shader;
+    for (auto* listener : listeners)
+        listener->shaderResourceAdded(name, shader);
     return shader;
 }

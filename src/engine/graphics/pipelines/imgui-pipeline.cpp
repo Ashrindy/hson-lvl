@@ -28,7 +28,7 @@ void ImGuiPipeline::render(RenderContext& context) {
 
     ImGui::Render();
 
-    ImGui_ImplPlume_RenderDrawData(ImGui::GetDrawData(), commandList.get());
+    ImGui_ImplPlume_RenderDrawData(ImGui::GetDrawData(), commandList);
 }
 
 void ImGuiPipeline::shutdown() {

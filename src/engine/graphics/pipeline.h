@@ -9,7 +9,8 @@ struct PipelineInfo {
 
 class Pipeline {
 public:
-    std::unique_ptr<plume::RenderCommandList> commandList;
+    std::unique_ptr<plume::RenderCommandList> commandLists[FRAMES_IN_FLIGHT];
+    plume::RenderCommandList* commandList;
     PipelineInfo pipelineInfo{};
 
     virtual void init(RenderContext& context) = 0;

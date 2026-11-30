@@ -59,12 +59,19 @@ void BasicPipeline::init(RenderContext& context) {
 
     pipelineInfo.camera = new Camera{};
     pipelineInfo.camera->setPosition({ 1, 1, -10 });
+
+    Graphics::instance->addListener(this);
 }
 
 void BasicPipeline::render(RenderContext& context) {
     commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
     commandList->clearDepth();
     commandList->clearDepthStencil();
+
+    plume::RenderViewport viewport{};
+    viewport.width = context.width;
+    viewport.height = context.height;
+    commandList->setViewports(viewport);
 
     auto* graphics = Graphics::instance;
 
@@ -100,7 +107,6 @@ void BasicPipeline::render(RenderContext& context) {
 
             commandList->setIndexBuffer(&meshResource->indexBufferView);
 
-            meshResource->shaderResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
             commandList->setGraphicsDescriptorSet(meshResource->shaderResource->descriptors[0].get(), 0);
 
             commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
@@ -124,4 +130,9 @@ void BasicPipeline::render(RenderContext& context) {
 void BasicPipeline::shutdown() {
     mainCBuffer.reset();
     delete pipelineInfo.camera;
+    Graphics::instance->removeListener(this);
+}
+
+void BasicPipeline::shaderResourceAdded(const char* name, ShaderResource* shaderResource) {
+    shaderResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
 }

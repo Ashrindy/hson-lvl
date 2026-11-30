@@ -1,7 +1,7 @@
 #pragma once
 #include "../pipeline.h"
 
-class BasicPipeline : public Pipeline {
+class BasicPipeline : public Pipeline, public GraphicsListener {
 public:
     std::unique_ptr<plume::RenderBuffer> mainCBuffer;
     /*std::unique_ptr<plume::RenderTexture> screenTex;
@@ -14,4 +14,5 @@ public:
     virtual void render(RenderContext& context) override;
     //virtual void execute(RenderContext& context) override;
     virtual void shutdown() override;
+    virtual void shaderResourceAdded(const char* name, ShaderResource* meshResource) override;
 };

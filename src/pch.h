@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <filesystem>
 #include <cstring>
+#include <unordered_map>
+#include <chrono>
 
 #include "log.h"
 
