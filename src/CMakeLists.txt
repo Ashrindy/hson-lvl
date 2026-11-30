@@ -8,6 +8,10 @@ add_executable(hson-lvl
     "log.h"
     "log.cpp"
 
+    "io/needle-archive.h"
+    "io/needle-archive.cpp"
+    "io/mirage-model.h"
+    "io/mirage-model.cpp"
     "engine/window.h"
     "engine/window.cpp"
     "engine/camera.h"

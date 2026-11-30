@@ -1,0 +1,128 @@
+#include "mirage-model.h"
+#include "../engine/graphics/graphics.h"
+#include "../engine/graphics/helpers.h"
+#include <hedgelib/materials/hl_hh_material.h>
+
+constexpr static plume::RenderFormat toPlume(const hl::hh::mirage::raw_vertex_format format) {
+	switch (format) {
+	case hl::hh::mirage::raw_vertex_format::float1: return plume::RenderFormat::R32_FLOAT;
+	case hl::hh::mirage::raw_vertex_format::float2: return plume::RenderFormat::R32G32_FLOAT;
+	case hl::hh::mirage::raw_vertex_format::float3: return plume::RenderFormat::R32G32B32_FLOAT;
+	case hl::hh::mirage::raw_vertex_format::float4: return plume::RenderFormat::R32G32B32A32_FLOAT;
+
+	case hl::hh::mirage::raw_vertex_format::int1: 
+	case hl::hh::mirage::raw_vertex_format::int1_norm: return plume::RenderFormat::R32_SINT;
+	case hl::hh::mirage::raw_vertex_format::int2: 
+	case hl::hh::mirage::raw_vertex_format::int2_norm: return plume::RenderFormat::R32G32_SINT;
+	case hl::hh::mirage::raw_vertex_format::int4: 
+	case hl::hh::mirage::raw_vertex_format::int4_norm: return plume::RenderFormat::R32G32B32A32_SINT;
+
+	case hl::hh::mirage::raw_vertex_format::uint1: 
+	case hl::hh::mirage::raw_vertex_format::uint1_norm: return plume::RenderFormat::R32_UINT;
+	case hl::hh::mirage::raw_vertex_format::uint2: 
+	case hl::hh::mirage::raw_vertex_format::uint2_norm: return plume::RenderFormat::R32G32_UINT;
+	case hl::hh::mirage::raw_vertex_format::uint4: 
+	case hl::hh::mirage::raw_vertex_format::uint4_norm: return plume::RenderFormat::R32G32B32A32_UINT;
+
+	case hl::hh::mirage::raw_vertex_format::byte4:
+	case hl::hh::mirage::raw_vertex_format::byte4_norm: return plume::RenderFormat::R8G8B8A8_SINT;
+
+	case hl::hh::mirage::raw_vertex_format::d3d_color:
+	case hl::hh::mirage::raw_vertex_format::ubyte4:
+	case hl::hh::mirage::raw_vertex_format::ubyte4_norm: return plume::RenderFormat::R8G8B8A8_UINT;
+
+	case hl::hh::mirage::raw_vertex_format::short2: return plume::RenderFormat::R16G16_SINT;
+	case hl::hh::mirage::raw_vertex_format::short2_norm: return plume::RenderFormat::R16G16_SNORM;
+	case hl::hh::mirage::raw_vertex_format::short4: return plume::RenderFormat::R16G16B16A16_SINT;
+	case hl::hh::mirage::raw_vertex_format::short4_norm: return plume::RenderFormat::R16G16B16A16_SNORM;
+
+	case hl::hh::mirage::raw_vertex_format::ushort2: return plume::RenderFormat::R16G16_UINT;
+	case hl::hh::mirage::raw_vertex_format::ushort2_norm: return plume::RenderFormat::R16G16_UNORM;
+	case hl::hh::mirage::raw_vertex_format::ushort4: return plume::RenderFormat::R16G16B16A16_UINT;
+	case hl::hh::mirage::raw_vertex_format::ushort4_norm: return plume::RenderFormat::R16G16B16A16_UNORM;
+
+	case hl::hh::mirage::raw_vertex_format::udec3:
+	case hl::hh::mirage::raw_vertex_format::udec3_norm: return plume::RenderFormat::R32_UINT;
+
+	case hl::hh::mirage::raw_vertex_format::dec3:
+	case hl::hh::mirage::raw_vertex_format::dec3_norm: return plume::RenderFormat::R32_SINT;
+
+	case hl::hh::mirage::raw_vertex_format::uhend3:
+	case hl::hh::mirage::raw_vertex_format::uhend3_norm:
+	case hl::hh::mirage::raw_vertex_format::udhen3:
+	case hl::hh::mirage::raw_vertex_format::udhen3_norm: return plume::RenderFormat::R32_UINT;
+
+	case hl::hh::mirage::raw_vertex_format::hend3:
+	case hl::hh::mirage::raw_vertex_format::hend3_norm:
+	case hl::hh::mirage::raw_vertex_format::dhen3:
+	case hl::hh::mirage::raw_vertex_format::dhen3_norm: return plume::RenderFormat::R32_SINT;
+
+	case hl::hh::mirage::raw_vertex_format::float16_2: return plume::RenderFormat::R16G16_FLOAT;
+	case hl::hh::mirage::raw_vertex_format::float16_4: return plume::RenderFormat::R16G16B16A16_FLOAT;
+
+	default: return plume::RenderFormat::UNKNOWN;
+	}
+}
+
+constexpr static const char* toPlume(const hl::hh::mirage::raw_vertex_type type) {
+	switch (type) {
+	case hl::hh::mirage::raw_vertex_type::position:     return "POSITION";
+	case hl::hh::mirage::raw_vertex_type::blend_weight: return "BLENDWEIGHT";
+	case hl::hh::mirage::raw_vertex_type::blend_indices:return "BLENDINDICES";
+	case hl::hh::mirage::raw_vertex_type::normal:       return "NORMAL";
+	case hl::hh::mirage::raw_vertex_type::psize:        return "PSIZE";
+	case hl::hh::mirage::raw_vertex_type::texcoord:     return "TEXCOORD";
+	case hl::hh::mirage::raw_vertex_type::tangent:      return "TANGENT";
+	case hl::hh::mirage::raw_vertex_type::binormal:     return "BINORMAL";
+	case hl::hh::mirage::raw_vertex_type::tess_factor:  return "TESSFACTOR";
+	case hl::hh::mirage::raw_vertex_type::position_t:   return "POSITIONT";
+	case hl::hh::mirage::raw_vertex_type::color:        return "COLOR";
+	case hl::hh::mirage::raw_vertex_type::fog:          return "FOG";
+	case hl::hh::mirage::raw_vertex_type::depth:        return "DEPTH";
+	case hl::hh::mirage::raw_vertex_type::sample:       return "SAMPLE";
+	default: return "";
+	}
+}
+
+std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model& terrainModel, ShaderResource* shader) {
+    std::vector<MeshResource*> meshResources{};
+    for (auto& mesh : terrainModel.meshGroups[0].opaq) {
+        std::vector<plume::RenderInputElement> vertexLayout;
+		unsigned int elementIndex{ 0 };
+		unsigned int positionOffset{ 0 };
+        for (auto& elem : mesh.vertexElements) {
+            vertexLayout.emplace_back(toPlume(elem.type), elem.index, elementIndex, toPlume(elem.format), 0, elem.offset);
+			if (elem.type == hl::hh::mirage::raw_vertex_type::position)
+				positionOffset = elem.offset;
+			elementIndex++;
+		}
+		int stride{ getStride(vertexLayout) };
+
+        size_t verticesSize = stride * mesh.vertexCount;
+        unsigned char* vertices = new unsigned char[verticesSize];
+        memcpy(vertices, mesh.vertices.get(), verticesSize);
+	    for (auto x = 0; x < mesh.vertexCount; x++) {
+	    	float* posX = (float*)&vertices[(x * stride) + positionOffset];
+	    	(*posX) *= -1;
+	    }
+
+        size_t indicesSize = mesh.faces.size() * sizeof(unsigned short);
+        unsigned short* indices = new unsigned short[indicesSize];
+        memcpy(indices, mesh.faces.data(), indicesSize);
+
+		meshResources.push_back(Graphics::instance->registerMeshResource(
+			{
+				.vertices = vertices,
+				.vertexCount = mesh.vertexCount,
+				.vertexLayout = vertexLayout,
+				.vertexStride = stride,
+				.indices = indices,
+				.indexCount = mesh.faces.size(),
+				.shaderResource = shader
+			}
+		));
+    }
+
+    return meshResources;
+}
+
