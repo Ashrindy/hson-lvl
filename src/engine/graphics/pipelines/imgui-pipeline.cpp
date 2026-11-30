@@ -10,7 +10,8 @@ void ImGuiPipeline::init(RenderContext& context) {
     ImGui_ImplSDL3_InitForOther(Window::instance->window);
     ImGui_ImplPlume_InitInfo initInfo{
         .rInterface = context.renderInterface.get(),
-        .device = context.device.get()
+        .device = context.device.get(),
+        .imageCount = FRAMES_IN_FLIGHT
     };
     ImGui_ImplPlume_Init(initInfo);
     ImGui_ImplPlume_CreateFontsTexture();

@@ -7,16 +7,16 @@ void PipelineWorker::init(Pipeline* pipeline) {
 }
 
 void executePipeline(Pipeline* pipeline, RenderContext& context) {
+    pipeline->commandList = pipeline->commandLists[context.currentFrame].get();
     pipeline->execute(context);
 }
 
 void PipelineWorker::execute(RenderContext& context) {
     //workerThread = std::thread{ executePipeline, pipeline, std::ref(context) };
-    pipeline->commandList = pipeline->commandLists[context.currentFrame].get();
-    pipeline->execute(context);
+    executePipeline(pipeline, context);
 }
 
 void PipelineWorker::hold() {
-    /*if (workerThread.joinable())
-        workerThread.join();*/
+    if (workerThread.joinable())
+        workerThread.join();
 }

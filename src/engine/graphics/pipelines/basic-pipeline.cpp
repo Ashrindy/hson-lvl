@@ -30,11 +30,11 @@ void BasicPipeline::init(RenderContext& context) {
     dtexDesc.arraySize = 1;
     dtexDesc.depth = 1;
     dtexDesc.mipLevels = 1;
-    dtexDesc.format = plume::RenderFormat::D32_FLOAT;
+    dtexDesc.format = plume::RenderFormat::D32_FLOAT_S8_UINT;
     dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
     screenDTex = context.device->createTexture(dtexDesc);
 
-    plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT) };
+    plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT_S8_UINT) };
     dtexViewDesc.mipLevels = 1;
     screenDTexView = screenDTex->createTextureView(dtexViewDesc);
 
@@ -68,10 +68,8 @@ void BasicPipeline::render(RenderContext& context) {
     commandList->clearDepth();
     commandList->clearDepthStencil();
 
-    plume::RenderViewport viewport{};
-    viewport.width = context.width;
-    viewport.height = context.height;
-    commandList->setViewports(viewport);
+    commandList->setViewports({ 0, 0, (float)context.width, (float)context.height });
+    commandList->setScissors({ 0, 0, (int)context.width, (int)context.height });
 
     auto* graphics = Graphics::instance;
 
@@ -115,14 +113,15 @@ void BasicPipeline::render(RenderContext& context) {
 }
 
 /*void BasicPipeline::execute(RenderContext& context) {
+    if (pipelineInfo.camera)
+        pipelineInfo.viewportData = pipelineInfo.camera->getViewportData();
+
     commandList->begin();
-    commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ screenDTex.get(), plume::RenderTextureLayout::COLOR_WRITE });
+    commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ screenTex.get(), plume::RenderTextureLayout::COLOR_WRITE });
 
     commandList->setFramebuffer(screenFb.get());
 
     render(context);
-
-    commandList->barriers(plume::RenderBarrierStage::NONE, plume::RenderTextureBarrier{ screenDTex.get(), plume::RenderTextureLayout::PRESENT });
 
     commandList->end();
 }*/
