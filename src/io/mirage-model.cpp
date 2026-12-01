@@ -226,18 +226,20 @@ std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model&
                         textureResources.push_back(texture);
                     else {
                         dds::Image image;
-                        dds::readFile(diffusePath.string(), &image);
+                        dds::ReadResult result = dds::readFile(diffusePath.string(), &image);
 
-                        textureResources.push_back(
-                        Graphics::instance->registerTextureResource(diffusePath.stem().string().c_str(),
-                        {
-                            .data = image.mipmaps[0].data(),
-                            .size = image.mipmaps[0].size_bytes(),
-                            .width = image.width,
-                            .height = image.height,
-                            .textureFormat = toPlume(image.format),
-                            .textureDimension = plume::RenderTextureDimension::TEXTURE_2D
-                        }));
+                        if (result == dds::ReadResult::Success) {
+                            textureResources.push_back(
+                            Graphics::instance->registerTextureResource(diffusePath.stem().string().c_str(),
+                            {
+                                .data = image.mipmaps[0].data(),
+                                .size = image.mipmaps[0].size_bytes(),
+                                .width = image.width,
+                                .height = image.height,
+                                .textureFormat = toPlume(image.format),
+                                .textureDimension = plume::RenderTextureDimension::TEXTURE_2D
+                            }));
+                        }
                     }
                 }
             }
