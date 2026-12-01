@@ -53,6 +53,8 @@ add_executable(hson-lvl
     "ui/panel.cpp"
     "ui/panels/test-panel.h"
     "ui/panels/test-panel.cpp"
+    "ui/panels/terrain-hierarchy.h"
+    "ui/panels/terrain-hierarchy.cpp"
 )
 
 set_property(TARGET hson-lvl PROPERTY CXX_STANDARD 20)

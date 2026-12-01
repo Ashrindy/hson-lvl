@@ -7,6 +7,7 @@
 #include <ps_texture.h>
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
+#include "ui/panels/terrain-hierarchy.h"
 
 Application* Application::instance = nullptr;
 
@@ -17,6 +18,7 @@ void Application::init() {
 
     imguiManager.init();
     imguiManager.desktop->addPanel<TestPanel>();
+    imguiManager.desktop->addPanel<TerrainHierarchy>();
 
     graphics.init();
     graphics.addPipeline<BasicPipeline>()->pipelineInfo.camera = cameraManager.mainCamera;

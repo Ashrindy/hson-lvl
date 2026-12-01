@@ -62,7 +62,6 @@ struct PointCloud {
 };
 HL_STATIC_ASSERT_SIZE(PointCloud, 0x18);
 
-// Test code, TODO is to register all the instances to have control over them.
 void TerrainManager::load(const std::filesystem::path& path) {
 	auto& includeManager = Application::instance->includeManager;
 	includeManager.registerDirectory(path.parent_path());
@@ -77,6 +76,8 @@ void TerrainManager::load(const std::filesystem::path& path) {
         pointsByName[point.resourceName.get()].emplace_back(point);
     }
 
+    auto& terrainSet = terrainSets.emplace_back();
+    terrainSet.name = path.stem().string();
     for (auto& set : pointsByName) {
         std::filesystem::path modelPath{ includeManager.getFilepath(std::string{ set.first } + ".terrain-model") };
 
@@ -94,6 +95,9 @@ void TerrainManager::load(const std::filesystem::path& path) {
 
             std::vector<ModelInstance> instances{};
 
+            Model* model = new Model{};
+
+            unsigned int instanceIndex{ 0 };
             for (auto& instance : set.second) {
                 auto& newInstance = instances.emplace_back();
                 newInstance.worldMatrix = 
@@ -103,14 +107,14 @@ void TerrainManager::load(const std::filesystem::path& path) {
 				glm::mat4x4 flipX{ 1 };
 				flipX[0][0] = -1;
 				newInstance.worldMatrix = flipX * newInstance.worldMatrix * flipX;
+
+                auto& terrainInstance = terrainSet.instances.emplace_back();
+                terrainInstance.name = instance.instanceName.get();
+                terrainInstance.model = model;
+                terrainInstance.instanceIndex = instanceIndex;
+                instanceIndex++;
             }
 
-			ShaderResource* shader = Graphics::instance->getShaderResource("basic");
-			if (instances.size() > 1)
-				shader = Graphics::instance->getShaderResource("instance");
-
-            Model* model = new Model{};
-			
 			model->init({
                 .meshResources = loadMirageTerrainModel(terrainModel, instances.size() > 1),
                 .instances = instances
