@@ -6,7 +6,7 @@ void AABB::calc(void* vertices, size_t count, int stride, int positionOffset) {
     max = glm::vec3(std::numeric_limits<float>::lowest());
 
     for (int i = 0; i < count; i++) {
-        glm::vec3* pos = (glm::vec3*)(vertices + (i * stride) + positionOffset);
+        glm::vec3* pos = (glm::vec3*)((int64_t)vertices + (i * stride) + positionOffset);
         min = glm::min(min, *pos);
         max = glm::max(max, *pos);
     }
