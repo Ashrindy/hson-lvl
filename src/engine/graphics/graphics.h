@@ -71,13 +71,11 @@ public:
 
     MeshResource* registerMeshResource(const MeshDescription& description);
     ShaderResource* registerShaderResource(const char* name, const ShaderDescription& description);
-    inline ShaderResource* getShaderResource(const char* name) {
-        return shaderResources[name];
-    }
+    inline ShaderResource* getShaderResource(const char* name) { return shaderResources[name]; }
+    inline ShaderResource* getShaderResource(const std::string& name) { return shaderResources[name]; }
     TextureResource* registerTextureResource(const char* name, const TextureDescription& description);
-    inline TextureResource* getTextureResource(const char* name) {
-        return textureResources[name];
-    }
+    inline TextureResource* getTextureResource(const char* name) { return textureResources[name]; }
+    inline TextureResource* getTextureResource(const std::string& name) { return textureResources[name]; }
 
     static Graphics* instance;
 

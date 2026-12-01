@@ -94,30 +94,26 @@ constexpr static plume::RenderFormat toPlume(const DXGI_FORMAT format) {
     }
 }
 
-TextureResource* loadNTSITexture(const std::filesystem::path& path) {
-    std::string textureName{ path.stem().string() };
-
-    FILE* file = fopen(path.string().c_str(), "rb");
+TextureResource* loadNTSITexture(IFile* file) {
+    std::string textureName{ file->getName() };
 
     NTSIHeader ntsiHeader;
-    fread(&ntsiHeader, sizeof(NTSIHeader), 1, file);
+    file->read(&ntsiHeader, sizeof(NTSIHeader), 1);
 
     char name[0x50];
-    fread(name, ntsiHeader.nameSize, 1, file);
+    file->read(name, ntsiHeader.nameSize, 1);
     auto mips = Application::instance->textureStreamingManager.getImageData(name, textureName);
 
-    fseek(file, ntsiHeader.defaultMipSize, SEEK_CUR);
+    file->skip(ntsiHeader.defaultMipSize);
 
     if (mips.size() != 0) {
         unsigned char ddsHeader[0x94];
-        fread(ddsHeader, sizeof(ddsHeader), 1, file);
+        file->read(ddsHeader, sizeof(ddsHeader), 1);
 
         dds::Image image;
         dds::ReadResult result = dds::readImage(ddsHeader, sizeof(ddsHeader), &image);
 
         if (result == dds::ReadResult::Success) {
-            fclose(file);
-
             return Graphics::instance->registerTextureResource(textureName.c_str(),
             {
                 .mipmaps = mips,
@@ -129,16 +125,15 @@ TextureResource* loadNTSITexture(const std::filesystem::path& path) {
         }
     }
 
-    fclose(file);
-
     return nullptr;
 }
 
-TextureResource* loadDDSTexture(const std::filesystem::path& path) {
-    std::string textureName{ path.stem().string() };
+TextureResource* loadDDSTexture(IFile* file) {
+    std::string textureName{ file->getName() };
 
     dds::Image image;
-    dds::ReadResult result = dds::readFile(path.string(), &image);
+    std::vector<char> fileData = file->getFileData();
+    dds::ReadResult result = dds::readImage((unsigned char*)fileData.data(), fileData.size(), &image);
 
     if (result == dds::ReadResult::Success) {
         std::vector<std::pair<void*, size_t>> mips{};
@@ -159,20 +154,18 @@ TextureResource* loadDDSTexture(const std::filesystem::path& path) {
     return nullptr;
 }
 
-TextureResource* loadTexture(const std::filesystem::path& path) {
-    std::string textureName{ path.stem().string() };
+TextureResource* loadTexture(IFile* file) {
+    std::string textureName{ file->getName() };
 
-    if (auto* texture = Graphics::instance->getTextureResource(path.string().c_str()))
+    if (auto* texture = Graphics::instance->getTextureResource(textureName))
         return texture;
 
-    FILE* file = fopen(path.string().c_str(), "rb");
     char signature[4];
-    fread(signature, sizeof(signature), 1, file);
-    fclose(file);
+    file->read(signature, sizeof(signature), 1, false);
     if (memcmp(signature, "NTSI", 4) == 0) 
-        return loadNTSITexture(path);
+        return loadNTSITexture(file);
     else
-        return loadDDSTexture(path);
+        return loadDDSTexture(file);
 
     return nullptr;
 }

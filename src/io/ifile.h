@@ -1,0 +1,22 @@
+#pragma once
+
+// TODO: Make a proper virtual directory system. Pain.
+class IFile {
+public:
+    enum class SeekType {
+        START,
+        CURRENT,
+        END
+    };
+
+    virtual void read(void* dst, size_t size, size_t count, bool move = true) = 0;
+    virtual void seek(size_t offset, SeekType type) = 0;
+    inline void skip(size_t offset) { seek(offset, SeekType::CURRENT); }
+    virtual size_t getCurrentPosition() = 0;
+    virtual void close() = 0;
+    virtual std::string getName() = 0;
+    virtual std::string getExtension() = 0;
+    virtual size_t getFileSize() = 0;
+    virtual std::vector<char> getFileData() = 0;
+    virtual ~IFile() = default;
+};

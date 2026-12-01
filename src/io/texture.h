@@ -1,4 +1,5 @@
 #pragma once
 #include "../engine/graphics/texture.h"
+#include "ifile.h"
 
-TextureResource* loadTexture(const std::filesystem::path& path);
+TextureResource* loadTexture(IFile* file);

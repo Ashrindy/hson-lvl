@@ -4,6 +4,8 @@
 #include "../engine/graphics/graphics.h"
 #include "../engine/graphics/helpers.h"
 #include <hedgelib/materials/hl_hh_material.h>
+#include "hedgelib-helpers.h"
+#include "file.h"
 
 constexpr static plume::RenderFormat toPlume(const hl::hh::mirage::raw_vertex_format format) {
 	switch (format) {
@@ -86,12 +88,13 @@ constexpr static const char* toPlume(const hl::hh::mirage::raw_vertex_type type)
 	}
 }
 
-inline std::vector<TextureResource*> loadMirageMaterial(const std::filesystem::path& path) {
+inline std::vector<TextureResource*> loadMirageMaterial(IFile* file) {
     std::vector<TextureResource*> textureResources;
 
-    std::filesystem::path diffusePath{};
-    hl::hh::mirage::material material{ path.wstring() };
+    std::vector<char> fileData = file->getFileData();
+    LOAD_HEDGELIB_FORMAT(hl::hh::mirage::material, material, fileData.data());
 
+    std::filesystem::path diffusePath{};
     auto& includeManager = Application::instance->includeManager;
     for (auto& tex : material.texset) {
         if (tex.type == "diffuse") {
@@ -100,8 +103,11 @@ inline std::vector<TextureResource*> loadMirageMaterial(const std::filesystem::p
         }
     }
 
-    if (std::filesystem::exists(diffusePath))
-        textureResources.push_back(loadTexture(diffusePath));
+    if (std::filesystem::exists(diffusePath)) {
+        // TODO: Make a general function that will decide this on its own, based on the needed type (whether it's a real file or not).
+        File textureFile{ diffusePath, "rb" };
+        textureResources.push_back(loadTexture(&textureFile));
+    }
     
     return textureResources;
 }
@@ -142,8 +148,11 @@ std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model&
 
         std::vector<TextureResource*> textureResources{};
         std::filesystem::path materialPath{ includeManager.getFilepath(mesh.material.name() + ".material") };
-        if (std::filesystem::exists(materialPath))
-            textureResources = loadMirageMaterial(materialPath);
+        if (std::filesystem::exists(materialPath)) {
+            // TODO: Make a general function that will decide this on its own, based on the needed type (whether it's a real file or not).
+            File materialFile{ materialPath, "rb" };
+            textureResources = loadMirageMaterial(&materialFile);
+        }
 
 		meshResources.push_back(Graphics::instance->registerMeshResource(
 			{

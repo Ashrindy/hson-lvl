@@ -1,6 +1,7 @@
 #include "needle-archive.h"
 #include <hedgelib/hh/hl_hh_needle.h>
 #include <hedgelib/io/hl_file.h>
+#include "hedgelib-helpers.h"
 
 // Taken directly from HedgeLib's HedgeNeedle tool.
 hl::hh::mirage::terrain_model loadTerrainNeedleArchive(const hl::nchar* filePath) {
@@ -59,9 +60,7 @@ hl::hh::mirage::terrain_model loadTerrainNeedleArchive(const hl::nchar* filePath
                 offPtr->endian_swap<true>();
             }
 
-            hl::hh::mirage::terrain_model model{};
-            model.fix(rawArcEntry.data());
-            model.parse(rawArcEntry.data(), "");
+            LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, model, rawArcEntry.data());
             return model;
         }
     }
