@@ -64,7 +64,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.vertexShader = shaderResource->vertexShader.get();
     pipelineDesc.pixelShader = shaderResource->pixelShader.get();
     pipelineDesc.renderTargetFormat[0] = plume::RenderFormat::B8G8R8A8_UNORM;
-    pipelineDesc.renderTargetBlend[0] = plume::RenderBlendDesc::Copy();
+    pipelineDesc.renderTargetBlend[0] = plume::RenderBlendDesc::AlphaBlend();
     pipelineDesc.renderTargetCount = 1;
     // Here, no one gets to choose the culling mode..
     pipelineDesc.cullMode = plume::RenderCullMode::BACK;

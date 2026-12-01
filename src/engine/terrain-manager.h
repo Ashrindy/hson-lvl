@@ -18,5 +18,6 @@ public:
 
     void init();
     void load(const std::filesystem::path& path);
+    void loadFolder(const std::filesystem::path& path);
 };
 

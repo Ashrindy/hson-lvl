@@ -112,6 +112,52 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file) {
     return textureResources;
 }
 
+void loadMeshSlot(hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources) {
+    std::vector<plume::RenderInputElement> vertexLayout;
+	unsigned int elementIndex{ 0 };
+	unsigned int positionOffset{ 0 };
+    for (auto& elem : mesh.vertexElements) {
+        vertexLayout.emplace_back(toPlume(elem.type), elem.index, elementIndex, toPlume(elem.format), 0, elem.offset);
+		if (elem.type == hl::hh::mirage::raw_vertex_type::position)
+			positionOffset = elem.offset;
+		elementIndex++;
+	}
+	int stride{ getStride(vertexLayout) };
+
+    size_t verticesSize = stride * mesh.vertexCount;
+    unsigned char* vertices = new unsigned char[verticesSize];
+    memcpy(vertices, mesh.vertices.get(), verticesSize);
+	for (auto x = 0; x < mesh.vertexCount; x++) {
+		float* posX = (float*)&vertices[(x * stride) + positionOffset];
+		(*posX) *= -1;
+	}
+
+    size_t indicesSize = mesh.faces.size() * sizeof(unsigned short);
+    unsigned short* indices = new unsigned short[indicesSize];
+    memcpy(indices, mesh.faces.data(), indicesSize);
+
+    std::vector<TextureResource*> textureResources{};
+    std::filesystem::path materialPath{ Application::instance->includeManager.getFilepath(mesh.material.name() + ".material") };
+    if (std::filesystem::exists(materialPath)) {
+        // TODO: Make a general function that will decide this on its own, based on the needed type (whether it's a real file or not).
+        File materialFile{ materialPath, "rb" };
+        textureResources = loadMirageMaterial(&materialFile);
+    }
+
+	meshResources.push_back(Graphics::instance->registerMeshResource(
+		{
+			.vertices = vertices,
+			.vertexCount = mesh.vertexCount,
+			.vertexLayout = vertexLayout,
+			.vertexStride = stride,
+			.indices = indices,
+			.indexCount = mesh.faces.size(),
+			.shaderResource = textureResources.size() == 0 ? shader : textureShader,
+            .textures = textureResources
+		}
+	));
+}
+
 std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model& terrainModel, bool instanced) {
     ShaderResource* shader = Graphics::instance->getShaderResource("basic");
     ShaderResource* textureShader = Graphics::instance->getShaderResource("texture_basic");
@@ -120,53 +166,10 @@ std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model&
 		textureShader = Graphics::instance->getShaderResource("texture_instance");
     }
 
-    auto& includeManager = Application::instance->includeManager;
     std::vector<MeshResource*> meshResources{};
-    for (auto& mesh : terrainModel.meshGroups[0].opaq) {
-        std::vector<plume::RenderInputElement> vertexLayout;
-		unsigned int elementIndex{ 0 };
-		unsigned int positionOffset{ 0 };
-        for (auto& elem : mesh.vertexElements) {
-            vertexLayout.emplace_back(toPlume(elem.type), elem.index, elementIndex, toPlume(elem.format), 0, elem.offset);
-			if (elem.type == hl::hh::mirage::raw_vertex_type::position)
-				positionOffset = elem.offset;
-			elementIndex++;
-		}
-		int stride{ getStride(vertexLayout) };
-
-        size_t verticesSize = stride * mesh.vertexCount;
-        unsigned char* vertices = new unsigned char[verticesSize];
-        memcpy(vertices, mesh.vertices.get(), verticesSize);
-	    for (auto x = 0; x < mesh.vertexCount; x++) {
-	    	float* posX = (float*)&vertices[(x * stride) + positionOffset];
-	    	(*posX) *= -1;
-	    }
-
-        size_t indicesSize = mesh.faces.size() * sizeof(unsigned short);
-        unsigned short* indices = new unsigned short[indicesSize];
-        memcpy(indices, mesh.faces.data(), indicesSize);
-
-        std::vector<TextureResource*> textureResources{};
-        std::filesystem::path materialPath{ includeManager.getFilepath(mesh.material.name() + ".material") };
-        if (std::filesystem::exists(materialPath)) {
-            // TODO: Make a general function that will decide this on its own, based on the needed type (whether it's a real file or not).
-            File materialFile{ materialPath, "rb" };
-            textureResources = loadMirageMaterial(&materialFile);
-        }
-
-		meshResources.push_back(Graphics::instance->registerMeshResource(
-			{
-				.vertices = vertices,
-				.vertexCount = mesh.vertexCount,
-				.vertexLayout = vertexLayout,
-				.vertexStride = stride,
-				.indices = indices,
-				.indexCount = mesh.faces.size(),
-				.shaderResource = textureResources.size() == 0 ? shader : textureShader,
-                .textures = textureResources
-			}
-		));
-    }
+    for (auto& mesh : terrainModel.meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources);
+    for (auto& mesh : terrainModel.meshGroups[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResources);
+    for (auto& mesh : terrainModel.meshGroups[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResources);
 
     return meshResources;
 }

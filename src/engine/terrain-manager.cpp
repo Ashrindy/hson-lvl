@@ -124,3 +124,9 @@ void TerrainManager::load(const std::filesystem::path& path) {
         }
     }
 }
+
+void TerrainManager::loadFolder(const std::filesystem::path& path) {
+    for (auto file : std::filesystem::directory_iterator{ path })
+        if (file.path().extension() == ".pcmodel")
+            load(file.path());
+}
