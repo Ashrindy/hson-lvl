@@ -14,6 +14,6 @@
 	path = external/hedgelib/HedgeLib
 	url = https://github.com/ThisKwasior/HedgeLib-MinGW
 	branch = MinGW-Upstream
-[submodule "ddsimage"]
+[submodule "dds_image"]
 	path = external/dds_image
 	url = https://github.com/angryzor/dds_image
