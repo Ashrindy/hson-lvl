@@ -102,10 +102,9 @@ TextureResource* loadNTSITexture(const std::filesystem::path& path) {
     NTSIHeader ntsiHeader;
     fread(&ntsiHeader, sizeof(NTSIHeader), 1, file);
 
-    const char* name = new char[ntsiHeader.nameSize];
-    fread((char*)name, ntsiHeader.nameSize, 1, file);
+    char name[0x50];
+    fread(name, ntsiHeader.nameSize, 1, file);
     auto mips = Application::instance->textureStreamingManager.getImageData(name, textureName);
-    delete[] name;
 
     fseek(file, ntsiHeader.defaultMipSize, SEEK_CUR);
 
