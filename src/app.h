@@ -5,6 +5,7 @@
 #include "engine/imgui-manager.h"
 #include "engine/terrain-manager.h"
 #include "engine/include-manager.h"
+#include "engine/texture-streaming-manager.h"
 #include "frame-timer.h"
 
 class Application {
@@ -16,6 +17,7 @@ public:
     ImGuiManager imguiManager{};
     TerrainManager terrainManager{};
     IncludeManager includeManager{};
+    TextureStreamingManager textureStreamingManager{};
     FrameTimer frameTimer{};
 
     void init();
