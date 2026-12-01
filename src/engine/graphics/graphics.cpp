@@ -21,13 +21,15 @@ void RenderContext::init() {
 
 void Graphics::createFramebuffers() {
     framebuffers.clear();
-
+    
     depthTextureViews.clear();
     depthTextures.clear();
-    depthTextureViews.resize(swapChain->getTextureCount());
-    depthTextures.resize(swapChain->getTextureCount());
 
-    for (unsigned int i = 0; i < swapChain->getTextureCount(); i++) {
+    unsigned int textureCount{ swapChain->getTextureCount() };
+    depthTextureViews.resize(textureCount);
+    depthTextures.resize(textureCount);
+
+    for (unsigned int i = 0; i < textureCount; i++) {
         const plume::RenderTexture* colorAttachment = swapChain->getTexture(i);
 
         plume::RenderTextureDesc dtexDesc{};
