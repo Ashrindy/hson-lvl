@@ -2,14 +2,14 @@
 #include "graphics.h"
 #include "helpers.h"
 
-#define PITCH_ALIGNMENT 0x100
-
 void TextureResource::init(const TextureDescription& description, RenderContext& context) {
+    size_t mipCount{ Graphics::instance->enabledMipmaps ? description.mipmaps.size() : 1 };
+
     texture = context.device->createTexture(
         plume::RenderTextureDesc::Texture(
             description.textureDimension, 
             description.width, description.height, 
-            1, 1, 1, 
+            1, mipCount, 1, 
             description.textureFormat
         )
     );
@@ -17,26 +17,46 @@ void TextureResource::init(const TextureDescription& description, RenderContext&
     plume::RenderTextureViewDesc textureViewDesc{};
     textureViewDesc.format = description.textureFormat;
     textureViewDesc.dimension = (plume::RenderTextureViewDimension)(int)description.textureDimension;
-    textureViewDesc.mipLevels = 1;
+    textureViewDesc.mipLevels = mipCount;
     textureViewDesc.arraySize = 1;
     textureView = texture->createTextureView(textureViewDesc);
 
     plume::RenderSamplerDesc samplerDesc{};
     samplerDesc.anisotropyEnabled = true;
+    samplerDesc.maxAnisotropy = 4;
+    samplerDesc.maxLOD = 1000.0f;
     sampler = context.device->createSampler(samplerDesc);
 
-    unsigned int rowPitch = (description.width * 4 + PITCH_ALIGNMENT - 1) & ~(PITCH_ALIGNMENT - 1);
+    size_t dataSize{ 0 };
+    for (size_t x = 0; x < mipCount; x++)
+        dataSize += description.mipmaps[x].second;
 
-    std::unique_ptr<plume::RenderBuffer> buffer = createBuffer(context, description.data, description.size);
+    std::unique_ptr<plume::RenderBuffer> buffer = context.device->createBuffer(plume::RenderBufferDesc::VertexBuffer(dataSize, plume::RenderHeapType::UPLOAD));
+    void* bufferData = buffer->map();
+    for (size_t x = 0; x < mipCount; x++) {
+        auto& mip = description.mipmaps[x];
+        memcpy(bufferData, mip.first, mip.second);
+        bufferData = (void*)((size_t)bufferData + mip.second);
+    }
+    buffer->unmap();
 
     std::unique_ptr<plume::RenderCommandList> cmdList = context.commandQueue->createCommandList();
     cmdList->begin();
 
     cmdList->barriers(plume::RenderBarrierStage::COPY, plume::RenderTextureBarrier{ texture.get(), plume::RenderTextureLayout::COPY_DEST });
-    cmdList->copyTextureRegion(
-        plume::RenderTextureCopyLocation::Subresource(texture.get()),
-        plume::RenderTextureCopyLocation::PlacedFootprint(buffer.get(), description.textureFormat, description.width, description.height, 1, rowPitch / 4)
-    );
+    size_t currentDataOffset{ 0 };
+    unsigned int width{ description.width }, height{ description.height };
+    for (size_t i = 0; i < mipCount; i++) {
+        auto& mip = description.mipmaps[i];
+        cmdList->copyTextureRegion(
+            plume::RenderTextureCopyLocation::Subresource(texture.get(), i),
+            plume::RenderTextureCopyLocation::PlacedFootprint(buffer.get(), description.textureFormat, width, height, 1, 0, currentDataOffset)
+        );
+        currentDataOffset += mip.second;
+        width /= 2;
+        height /= 2;
+    }
+    cmdList->barriers(plume::RenderBarrierStage::NONE, plume::RenderTextureBarrier{ texture.get(), plume::RenderTextureLayout::SHADER_READ });
 
     cmdList->end();
 

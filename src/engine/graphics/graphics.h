@@ -46,6 +46,7 @@ public:
     std::vector<Pipeline*> pipelines;
     std::vector<PipelineWorker> pipelineWorkers;
 
+    bool enabledMipmaps{ true };
     std::unordered_map<std::string, ShaderResource*> shaderResources;
     std::unordered_map<std::string, TextureResource*> textureResources;
     std::vector<MeshResource*> meshResources;

@@ -2,8 +2,7 @@
 #include <plume_render_interface.h>
 
 struct TextureDescription {
-    void* data{ nullptr };
-    size_t size{ 0 };
+    std::vector<std::pair<void*, size_t>> mipmaps{};
     unsigned int width{ 0 }, height{ 0 };
     plume::RenderFormat textureFormat{};
     plume::RenderTextureDimension textureDimension{};

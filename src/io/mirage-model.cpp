@@ -229,11 +229,15 @@ std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model&
                         dds::ReadResult result = dds::readFile(diffusePath.string(), &image);
 
                         if (result == dds::ReadResult::Success) {
+                            std::vector<std::pair<void*, size_t>> mips{};
+
+                            for (auto& mip : image.mipmaps)
+                                mips.emplace_back(mip.data(), mip.size_bytes());
+
                             textureResources.push_back(
                             Graphics::instance->registerTextureResource(diffusePath.stem().string().c_str(),
                             {
-                                .data = image.mipmaps[0].data(),
-                                .size = image.mipmaps[0].size_bytes(),
+                                .mipmaps = mips,
                                 .width = image.width,
                                 .height = image.height,
                                 .textureFormat = toPlume(image.format),
