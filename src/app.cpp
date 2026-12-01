@@ -210,6 +210,7 @@ void Application::loop() {
                 break;
             case SDL_EVENT_WINDOW_RESIZED:
                 Graphics::instance->resize();
+                Application::instance->cameraManager.resize(e.window.data1, e.window.data2);
                 break;
             }
             Application::instance->cameraManager.controlMainCamera(e);
