@@ -14,5 +14,5 @@ public:
     virtual void render(RenderContext& context) override;
     //virtual void execute(RenderContext& context) override;
     virtual void shutdown() override;
-    virtual void shaderResourceAdded(const char* name, ShaderResource* meshResource) override;
+    virtual void meshResourceAdded(MeshResource* meshResource) override;
 };

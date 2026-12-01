@@ -45,9 +45,15 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     inputSlots = finalInputSlots;
 
     std::vector<plume::RenderInputElement> finalLayout{};
-    finalLayout.insert(finalLayout.end(), vertexLayout.begin(), vertexLayout.end());
-    if (shaderResource->extraElements.size() > 0)
-        finalLayout.insert(finalLayout.end(), shaderResource->extraElements.begin(), shaderResource->extraElements.end());
+    for (auto& elem : shaderResource->mainElements) {
+        for (auto& otherElem : vertexLayout) {
+            if (strcmp(elem.semanticName, otherElem.semanticName) == 0 && elem.semanticIndex == otherElem.semanticIndex) {
+                finalLayout.emplace_back(elem.semanticName, elem.semanticIndex, elem.location, otherElem.format, elem.slotIndex, otherElem.alignedByteOffset);
+                break;
+            }
+        }
+    }
+    finalLayout.insert(finalLayout.end(), shaderResource->extraElements.begin(), shaderResource->extraElements.end());
 
     plume::RenderGraphicsPipelineDesc pipelineDesc{};
     pipelineDesc.inputSlots = inputSlots.data();
@@ -69,6 +75,30 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.depthTargetFormat = plume::RenderFormat::D32_FLOAT;
 
     pipeline = renderContext.device->createGraphicsPipeline(pipelineDesc);
+
+    for (auto& desc : shaderResource->descriptorDescs)
+        descriptors.push_back(std::move(renderContext.device->createDescriptorSet(desc)));
+
+    unsigned int textureIdx{ 0 };
+    unsigned int samplerIdx{ 0 };
+    unsigned int descriptorIdx{ 0 };
+    textures = description.textures;
+    for (auto& descSet : shaderResource->descriptorDescs) {
+        for (unsigned int i = 0; i < descSet.descriptorRangesCount; i++) {
+            auto& desc = descSet.descriptorRanges[i];
+            if (desc.type == plume::RenderDescriptorRangeType::TEXTURE) {
+                auto* texture = textures[textureIdx];
+                descriptors[descriptorIdx]->setTexture(desc.binding, texture->texture.get(), plume::RenderTextureLayout::SHADER_READ, texture->textureView.get());
+                textureIdx++;
+            }
+            else if (desc.type == plume::RenderDescriptorRangeType::SAMPLER) {
+                auto* texture = textures[samplerIdx];
+                descriptors[descriptorIdx]->setSampler(desc.binding, texture->sampler.get());
+                samplerIdx++;
+            }
+        }
+        descriptorIdx++;
+    }
 }
 
 void MeshResource::shutdown() {

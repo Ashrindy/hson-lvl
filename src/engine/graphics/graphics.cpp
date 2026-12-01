@@ -126,6 +126,12 @@ void Graphics::shutdown() {
         delete shader;
     }
 
+    for (const auto& [name, texture] : textureResources) {
+        if (!texture) continue;
+        texture->shutdown();
+        delete texture;
+    }
+
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i].reset();
@@ -185,4 +191,11 @@ ShaderResource* Graphics::registerShaderResource(const char* name, const ShaderD
     for (auto* listener : listeners)
         listener->shaderResourceAdded(name, shader);
     return shader;
+}
+
+TextureResource* Graphics::registerTextureResource(const char* name, const TextureDescription& description) {
+    TextureResource* texture = new TextureResource{};
+    texture->init(description, renderContext);
+    textureResources[name] = texture;
+    return texture;
 }

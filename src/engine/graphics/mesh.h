@@ -1,6 +1,7 @@
 #pragma once
 #include <plume_render_interface.h>
 #include "shader.h"
+#include "texture.h"
 #include "aabb.h"
 
 struct MeshDescription {
@@ -12,6 +13,7 @@ struct MeshDescription {
     size_t indexCount{ 0 };
     ShaderResource* shaderResource{ nullptr };
     std::vector<plume::RenderInputSlot> inputSlots{};
+    std::vector<TextureResource*> textures{};
 };
 
 class MeshResource {
@@ -35,6 +37,9 @@ public:
     ShaderResource* shaderResource{ nullptr };
     std::unique_ptr<plume::RenderPipeline> pipeline{};
     AABB aabb{};
+
+    std::vector<std::unique_ptr<plume::RenderDescriptorSet>> descriptors{};
+    std::vector<TextureResource*> textures{};
 
     void init(const MeshDescription& description, RenderContext& renderContext);
     void shutdown();

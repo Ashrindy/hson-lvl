@@ -4,6 +4,7 @@
 #include <vs.h>
 #include <instance_vs.h>
 #include <ps.h>
+#include <ps_texture.h>
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
 
@@ -32,6 +33,10 @@ void Application::init() {
         },
         .pushConstantDescs = {
             { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
+        },
+        .mainElements = {
+            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
+            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
         }
     });
 
@@ -48,16 +53,75 @@ void Application::init() {
         .extraInputSlots = {
             { 1, sizeof(glm::mat4x4), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
         },
+        .mainElements = {
+            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
+            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
+        },
         .extraElements = {
-            { "MAT41",    0, 1, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
-            { "MAT42",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
-            { "MAT43",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
-            { "MAT44",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
+            { "MAT41",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
+            { "MAT42",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
+            { "MAT43",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
+            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
         }
     });
 
+
+    plume::RenderDescriptorRange textureDescriptorDescs[]{ 
+        cbufferDesc, 
+        { plume::RenderDescriptorRangeType::TEXTURE, 1, 1 },
+        { plume::RenderDescriptorRangeType::SAMPLER, 2, 1 }
+    };
+    graphics.registerShaderResource("texture_basic", {
+        .vertexShaderData = vs_shader,
+        .vertexShaderSize = sizeof(vs_shader),
+        .pixelShaderData = ps_texture_shader,
+        .pixelShaderSize = sizeof(ps_texture_shader),
+        .descriptorSetDescs = {
+            { textureDescriptorDescs, 3 }
+        },
+        .pushConstantDescs = {
+            { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
+        },
+        .mainElements = {
+            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
+            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
+        }
+    });
+
+    graphics.registerShaderResource("texture_instance", {
+        .vertexShaderData = instance_vs_shader,
+        .vertexShaderSize = sizeof(instance_vs_shader),
+        .pixelShaderData = ps_texture_shader,
+        .pixelShaderSize = sizeof(ps_texture_shader),
+        .descriptorSetDescs = {
+            { textureDescriptorDescs, 3 }
+        },
+        .pushConstantDescs = {
+        },
+        .extraInputSlots = {
+            { 1, sizeof(glm::mat4x4), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
+        },
+        .mainElements = {
+            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
+            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
+        },
+        .extraElements = {
+            { "MAT41",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
+            { "MAT42",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
+            { "MAT43",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
+            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
+        }
+    });
+
+    instance = this;
+
+    includeManager.registerDirectory("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6_common");
+
     terrainManager.init();
-    terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\minecraftsonic\\raw\\stage\\w6d10\\w6d10_trr_s00\\main.pcmodel");
+    //terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\minecraftsonic\\raw\\stage\\w6d10\\w6d10_trr_s00\\main.pcmodel");
+    terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00\\w6d01_course.pcmodel");
+    terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00\\w6d01_place_near.pcmodel");
+    terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00\\w6d01_place_far.pcmodel");
 
     glm::vec3 vertices[] {
         { -0.5f, -0.5f,  0.5f },
@@ -132,8 +196,6 @@ void Application::init() {
         .instances = instances
     }, graphics.renderContext);
     graphics.models.push_back(model);*/
-
-    instance = this;
 }
 
 void Application::loop() {

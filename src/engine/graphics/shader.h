@@ -10,6 +10,7 @@ struct ShaderDescription {
     std::vector<plume::RenderDescriptorSetDesc> descriptorSetDescs{};
     std::vector<plume::RenderPushConstantRange> pushConstantDescs{};
     std::vector<plume::RenderInputSlot> extraInputSlots{};
+    std::vector<plume::RenderInputElement> mainElements{};
     std::vector<plume::RenderInputElement> extraElements{};
 };
 
@@ -20,7 +21,8 @@ public:
     std::unique_ptr<plume::RenderShader> vertexShader{};
     std::unique_ptr<plume::RenderShader> pixelShader{};
 
-    std::vector<std::unique_ptr<plume::RenderDescriptorSet>> descriptors{};
+    std::vector<plume::RenderDescriptorSetDesc> descriptorDescs{};
+    std::vector<plume::RenderInputElement> mainElements{};
     std::vector<plume::RenderInputElement> extraElements{};
     std::vector<Buffer> pushConstants{};
     std::vector<plume::RenderInputSlot> extraInputSlots{};

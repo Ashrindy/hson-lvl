@@ -22,8 +22,7 @@ void ShaderResource::init(const ShaderDescription& description, RenderContext& r
     vertexShader = createShader(renderContext, description.vertexShaderData, description.vertexShaderSize);
     pixelShader = createShader(renderContext, description.pixelShaderData, description.pixelShaderSize);
 
-    for (auto& desc : description.descriptorSetDescs)
-        descriptors.push_back(std::move(renderContext.device->createDescriptorSet(desc)));
+    descriptorDescs = description.descriptorSetDescs;
 
     for (auto& desc : description.pushConstantDescs)
         pushConstants.emplace_back(desc.size);
@@ -38,6 +37,7 @@ void ShaderResource::init(const ShaderDescription& description, RenderContext& r
     pipelineLayoutDesc.pushConstantRangesCount = description.pushConstantDescs.size();
     pipelineLayout = renderContext.device->createPipelineLayout(pipelineLayoutDesc);
 
+    mainElements = description.mainElements;
     extraElements = description.extraElements;
 }
 
@@ -45,5 +45,4 @@ void ShaderResource::shutdown() {
     pipelineLayout.reset();
     vertexShader.reset();
     pixelShader.reset();
-    descriptors.clear();
 }

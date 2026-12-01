@@ -4,6 +4,7 @@
 #include "engine/camera-manager.h"
 #include "engine/imgui-manager.h"
 #include "engine/terrain-manager.h"
+#include "engine/include-manager.h"
 #include "frame-timer.h"
 
 class Application {
@@ -14,6 +15,7 @@ public:
     CameraManager cameraManager{};
     ImGuiManager imguiManager{};
     TerrainManager terrainManager{};
+    IncludeManager includeManager{};
     FrameTimer frameTimer{};
 
     void init();

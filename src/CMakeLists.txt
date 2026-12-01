@@ -20,6 +20,8 @@ add_executable(hson-lvl
     "engine/camera-manager.cpp"
     "engine/imgui-manager.h"
     "engine/imgui-manager.cpp"
+    "engine/include-manager.h"
+    "engine/include-manager.cpp"
     "engine/terrain-manager.h"
     "engine/terrain-manager.cpp"
     "engine/graphics/aabb.h"
@@ -28,6 +30,8 @@ add_executable(hson-lvl
     "engine/graphics/helpers.cpp"
     "engine/graphics/graphics.h"
     "engine/graphics/graphics.cpp"
+    "engine/graphics/texture.h"
+    "engine/graphics/texture.cpp"
     "engine/graphics/pipeline.h"
     "engine/graphics/pipeline.cpp"
     "engine/graphics/pipeline-worker.h"
@@ -50,6 +54,8 @@ add_executable(hson-lvl
     "ui/panels/test-panel.h"
     "ui/panels/test-panel.cpp"
 )
+
+set_property(TARGET hson-lvl PROPERTY CXX_STANDARD 20)
 
 target_precompile_headers(hson-lvl PRIVATE "pch.h")
 

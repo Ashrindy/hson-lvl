@@ -64,6 +64,9 @@ HL_STATIC_ASSERT_SIZE(PointCloud, 0x18);
 
 // Test code, TODO is to register all the instances to have control over them.
 void TerrainManager::load(const std::filesystem::path& path) {
+	auto& includeManager = Application::instance->includeManager;
+	includeManager.registerDirectory(path.parent_path());
+
     hl::blob blob{ path.wstring().c_str() };
     const auto rawPointCloud = hl::bina::fix64<PointCloud>(blob);
     
@@ -75,8 +78,7 @@ void TerrainManager::load(const std::filesystem::path& path) {
     }
 
     for (auto& set : pointsByName) {
-        std::filesystem::path modelPath{ path.parent_path() / std::filesystem::path{ set.first } };
-        modelPath += ".terrain-model";
+        std::filesystem::path modelPath{ includeManager.getFilepath(std::string{ set.first } + ".terrain-model") };
 
         if (std::filesystem::exists(modelPath)) {
             hl::hh::mirage::terrain_model terrainModel{};
@@ -88,7 +90,7 @@ void TerrainManager::load(const std::filesystem::path& path) {
 			if (memcmp(signature, "NEDARCV1", 8) == 0) 
 				terrainModel = loadTerrainNeedleArchive(modelPath.wstring().c_str());
 			else
-				terrainModel = { modelPath.wstring().c_str() };
+				terrainModel = { modelPath.wstring() };
 
             std::vector<ModelInstance> instances{};
 
@@ -110,7 +112,7 @@ void TerrainManager::load(const std::filesystem::path& path) {
             Model* model = new Model{};
 			
 			model->init({
-                .meshResources = loadMirageTerrainModel(terrainModel, shader),
+                .meshResources = loadMirageTerrainModel(terrainModel, instances.size() > 1),
                 .instances = instances
             }, Graphics::instance->renderContext);
 

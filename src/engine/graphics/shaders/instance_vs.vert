@@ -1,11 +1,14 @@
 #version 460 core
 layout(location = 0) in vec3 pos;
-layout(location = 0) out vec3 fragPos;
+layout(location = 1) in vec2 uv;
 
-layout(location = 1) in vec4 inWorldCol0;
-layout(location = 2) in vec4 inWorldCol1;
-layout(location = 3) in vec4 inWorldCol2;
-layout(location = 4) in vec4 inWorldCol3;
+layout(location = 0) out vec3 fragPos;
+layout(location = 1) out vec2 outUv;
+
+layout(location = 2) in vec4 inWorldCol0;
+layout(location = 3) in vec4 inWorldCol1;
+layout(location = 4) in vec4 inWorldCol2;
+layout(location = 5) in vec4 inWorldCol3;
 
 layout(std140, binding = 0) uniform mainCbuffer {
     mat4 view;
@@ -20,4 +23,5 @@ void main() {
     vec4 worldPos = world * vec4(pos, 1.0);
     gl_Position = projection * view * worldPos;
     fragPos = worldPos.xyz;
+    outUv = uv;
 }

@@ -105,7 +105,7 @@ void BasicPipeline::render(RenderContext& context) {
 
             commandList->setIndexBuffer(&meshResource->indexBufferView);
 
-            commandList->setGraphicsDescriptorSet(meshResource->shaderResource->descriptors[0].get(), 0);
+            commandList->setGraphicsDescriptorSet(meshResource->descriptors[0].get(), 0);
 
             commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
         }
@@ -132,6 +132,6 @@ void BasicPipeline::shutdown() {
     Graphics::instance->removeListener(this);
 }
 
-void BasicPipeline::shaderResourceAdded(const char* name, ShaderResource* shaderResource) {
-    shaderResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
+void BasicPipeline::meshResourceAdded(MeshResource* meshResource) {
+    meshResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
 }

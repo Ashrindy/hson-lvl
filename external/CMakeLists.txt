@@ -12,5 +12,6 @@ add_subdirectory("plume")
 add_subdirectory("imgui")
 add_subdirectory("imgui-impl-plume")
 add_subdirectory("hedgelib")
+add_subdirectory("dds_image")
 
-target_link_libraries(hson-lvl PRIVATE imgui imgui-impl-plume glm plume Vulkan::Vulkan SDL3::SDL3 HedgeLib)
+target_link_libraries(hson-lvl PRIVATE imgui imgui-impl-plume glm plume Vulkan::Vulkan SDL3::SDL3 HedgeLib dds_image)
