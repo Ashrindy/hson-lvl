@@ -68,8 +68,9 @@ void TerrainManager::load(const std::filesystem::path& path) {
 	auto& includeManager = Application::instance->includeManager;
 	includeManager.registerDirectory(path.parent_path());
 
-    hl::blob blob{ path.wstring().c_str() };
-    const auto rawPointCloud = hl::bina::fix64<PointCloud>(blob);
+    File file{ path, "rb" };
+    auto fileData = file.getFileData();
+    const auto rawPointCloud = hl::bina::fix64<PointCloud>(fileData.data(), fileData.size());
     
     std::unordered_map<const char*, std::vector<Point>> pointsByName{};
 
