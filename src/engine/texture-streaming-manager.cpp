@@ -22,7 +22,6 @@ void TextureStreamingManager::registerPackage(const std::filesystem::path& path)
     if (mioError) return;
 
     const char* data = package.file.data();
-    size_t curPos{ 0 };
 
     if (memcmp(data, "PSTN", 4) != 0) {
         package.file.unmap();
