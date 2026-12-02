@@ -1,4 +1,5 @@
 #include "file.h"
+#include "directory.h"
 
 void File::read(void* dst, size_t size, size_t count, bool move) {
     fread(dst, size, count, file);
@@ -42,6 +43,10 @@ std::vector<char> File::getFileData() {
     data.resize(getFileSize());
     read(data.data(), data.size(), 1, false);
     return data;
+}
+
+std::unique_ptr<IDirectory> File::getParent() {
+    return std::make_unique<Directory>(filepath.parent_path());
 }
 
 File::File(const std::filesystem::path& filepath, const char* mode) : filepath{ filepath } {

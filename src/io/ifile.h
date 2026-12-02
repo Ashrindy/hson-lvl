@@ -1,5 +1,7 @@
 #pragma once
 
+class IDirectory;
+
 // TODO: Make a proper virtual directory system. Pain.
 class IFile {
 public:
@@ -18,5 +20,8 @@ public:
     virtual std::string getExtension() = 0;
     virtual size_t getFileSize() = 0;
     virtual std::vector<char> getFileData() = 0;
+    virtual std::unique_ptr<IDirectory> getParent() = 0;
     virtual ~IFile() = default;
+
+    static std::unique_ptr<IFile> getFile(const std::filesystem::path& path);
 };

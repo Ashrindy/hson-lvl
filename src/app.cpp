@@ -122,7 +122,7 @@ void Application::init() {
 
     terrainManager.init();
     //terrainManager.loadFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
-    terrainManager.loadFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d10\\w6d10_trr_s00");
+    terrainManager.loadDir("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d10\\w6d10_trr_s00");
 
     glm::vec3 vertices[] {
         { -0.5f, -0.5f,  0.5f },

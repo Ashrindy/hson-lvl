@@ -1,17 +1,15 @@
 #include "include-manager.h"
 
 void IncludeManager::registerDirectory(const std::filesystem::path& directory) {
-    if (std::find(includeDirectories.begin(), includeDirectories.end(), directory) != includeDirectories.end()) 
-        return;
+    for (auto& dir : includeDirectories) if (dir->getFullPath() == directory) return;
         
-    includeDirectories.push_back(directory);
+    includeDirectories.push_back(std::move(IDirectory::getDirectory(directory)));
 }
 
 std::filesystem::path IncludeManager::getFilepath(const std::string& filename) const {
     for (auto& dir : includeDirectories) {
-        auto filepath = dir / filename;
-        if (std::filesystem::exists(filepath))
-            return filepath;
+        if (dir->containsFile(filename))
+            return dir->getFullPath() / filename;
     }
 
     return {};

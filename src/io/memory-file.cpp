@@ -1,4 +1,5 @@
 #include "memory-file.h"
+#include "idirectory.h"
 
 void MemoryFile::read(void* dst, size_t size, size_t count, bool move) {
     size_t totalSize{ size * count };
@@ -37,6 +38,10 @@ size_t MemoryFile::getFileSize() {
 
 std::vector<char> MemoryFile::getFileData() {
     return data;
+}
+
+std::unique_ptr<IDirectory> MemoryFile::getParent() {
+    return {};
 }
 
 MemoryFile::~MemoryFile() {

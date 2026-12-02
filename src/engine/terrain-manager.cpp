@@ -1,8 +1,4 @@
 #include "terrain-manager.h"
-#include <hedgelib/io/hl_bina.h>
-#include <hedgelib/io/hl_file.h>
-#include <hedgelib/hl_memory.h>
-#include <hedgelib/hl_math.h>
 #include <hedgelib/models/hl_hh_model.h>
 #include <hedgelib/hh/hl_hh_needle.h>
 #include "graphics/model.h"
@@ -12,6 +8,7 @@
 #include "../app.h"
 #include "../io/file.h"
 #include "../io/memory-file.h"
+#include "../io/pointcloud.h"
 
 void TerrainSet::setVisible(bool visibility) {
     if (visible == visibility) return;
@@ -25,59 +22,11 @@ void TerrainManager::init() {
 
 }
 
-struct Point {
-    hl::off64<const char> instanceName;
-    hl::off64<const char> resourceName;
-    hl::vec3 position;
-    hl::vec3 rotation;
-    int rotationOrder;
-    hl::vec3 scale;
-    long long unk;
-
-    template<bool swapOffsets = true>
-	inline void endian_swap() noexcept
-	{
-		hl::endian_swap<swapOffsets>(instanceName);
-		hl::endian_swap<swapOffsets>(resourceName);
-		hl::endian_swap(position);
-		hl::endian_swap(rotation);
-		hl::endian_swap(rotationOrder);
-		hl::endian_swap(scale);
-		hl::endian_swap(unk);
-	}
-
-    inline void fix(hl::bina::endian_flag endianFlag) {
-        
-    }
-};
-HL_STATIC_ASSERT_SIZE(Point, 0x40);
-
-struct PointCloud {
-    int magic;
-    int version;
-    hl::off64<Point> points;
-    int count;
-
-    template<bool swapOffsets = true>
-	inline void endian_swap() noexcept
-	{
-		hl::endian_swap(magic);
-		hl::endian_swap(version);
-		hl::endian_swap<swapOffsets>(points);
-	}
-
-    inline void fix(hl::bina::endian_flag endianFlag) {
-
-    }
-};
-HL_STATIC_ASSERT_SIZE(PointCloud, 0x18);
-
-void TerrainManager::load(const std::filesystem::path& path) {
+void TerrainManager::load(IFile* file) {
 	auto& includeManager = Application::instance->includeManager;
-	includeManager.registerDirectory(path.parent_path());
+	includeManager.registerDirectory(file->getParent()->getFullPath());
 
-    File file{ path, "rb" };
-    auto fileData = file.getFileData();
+    auto fileData = file->getFileData();
     const auto rawPointCloud = hl::bina::fix64<PointCloud>(fileData.data(), fileData.size());
     
     std::unordered_map<const char*, std::vector<Point>> pointsByName{};
@@ -88,7 +37,7 @@ void TerrainManager::load(const std::filesystem::path& path) {
     }
 
     auto& terrainSet = terrainSets.emplace_back();
-    terrainSet.name = path.stem().string();
+    terrainSet.name = file->getName();
     for (auto& set : pointsByName) {
         std::filesystem::path modelPath{ includeManager.getFilepath(std::string{ set.first } + ".terrain-model") };
 
@@ -99,13 +48,13 @@ void TerrainManager::load(const std::filesystem::path& path) {
             std::vector<char> modelData{};
 
             {
-                File file{ modelPath, "rb" };
+                auto file{ IFile::getFile(modelPath) };
                 char signature[8];
-                file.read(signature, sizeof(signature), 1, false);
+                file->read(signature, sizeof(signature), 1, false);
                 if (memcmp(signature, "NEDARCV1", 8) == 0)
-                    modelData = loadNeedleArchive(&file);
+                    modelData = loadNeedleArchive(file.get());
                 else
-                    modelData = file.getFileData();
+                    modelData = file->getFileData();
             }
             
             std::vector<hl::hh::mirage::mesh_group> meshGroups{};
@@ -152,8 +101,8 @@ void TerrainManager::load(const std::filesystem::path& path) {
     }
 }
 
-void TerrainManager::loadFolder(const std::filesystem::path& path) {
-    for (auto file : std::filesystem::directory_iterator{ path })
-        if (file.path().extension() == ".pcmodel")
-            load(file.path());
+void TerrainManager::loadDir(IDirectory* path) {
+    auto pcmodels = path->getFilesByExtension(".pcmodel");
+    for (auto& file : pcmodels)
+        load(file.get());
 }

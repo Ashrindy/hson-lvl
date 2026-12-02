@@ -13,6 +13,7 @@ public:
     virtual std::string getExtension() override;
     virtual size_t getFileSize() override;
     virtual std::vector<char> getFileData() override;
+    virtual std::unique_ptr<IDirectory> getParent() override;
     virtual ~MemoryFile() override;
 
     inline MemoryFile(const std::vector<char>& data) : data{ data } {}

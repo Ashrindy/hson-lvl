@@ -104,9 +104,8 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file) {
     }
 
     if (std::filesystem::exists(diffusePath)) {
-        // TODO: Make a general function that will decide this on its own, based on the needed type (whether it's a real file or not).
-        File textureFile{ diffusePath, "rb" };
-        textureResources.push_back(loadTexture(&textureFile));
+        auto textureFile{ IFile::getFile(diffusePath) };
+        textureResources.push_back(loadTexture(textureFile.get()));
     }
     
     return textureResources;
@@ -139,9 +138,8 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
     std::vector<TextureResource*> textureResources{};
     std::filesystem::path materialPath{ Application::instance->includeManager.getFilepath(mesh.material.name() + ".material") };
     if (std::filesystem::exists(materialPath)) {
-        // TODO: Make a general function that will decide this on its own, based on the needed type (whether it's a real file or not).
-        File materialFile{ materialPath, "rb" };
-        textureResources = loadMirageMaterial(&materialFile);
+        auto materialFile{ IFile::getFile(materialPath) };
+        textureResources = loadMirageMaterial(materialFile.get());
     }
 
 	meshResources.push_back(Graphics::instance->registerMeshResource(
