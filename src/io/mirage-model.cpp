@@ -153,7 +153,8 @@ void loadMeshSlot(hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderReso
 			.indices = indices,
 			.indexCount = mesh.faces.size(),
 			.shaderResource = textureResources.size() == 0 ? shader : textureShader,
-            .textures = textureResources
+            .textures = textureResources,
+			.enableAlphaBlending = true
 		}
 	));
 }

@@ -14,6 +14,7 @@ struct MeshDescription {
     ShaderResource* shaderResource{ nullptr };
     std::vector<plume::RenderInputSlot> inputSlots{};
     std::vector<TextureResource*> textures{};
+    bool enableAlphaBlending{ false };
 };
 
 class MeshResource {
