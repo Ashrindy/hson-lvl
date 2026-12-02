@@ -1,14 +1,17 @@
 #include "memory-file.h"
 
 void MemoryFile::read(void* dst, size_t size, size_t count, bool move) {
-
+    size_t totalSize{ size * count };
+    memcpy(dst, data.data() + currentPosition, totalSize);
+    if (move)
+        currentPosition += totalSize;
 }
 
 void MemoryFile::seek(size_t offset, SeekType type) {
     switch(type) {
     case SeekType::START: currentPosition = offset; break;
     case SeekType::CURRENT: currentPosition += offset; break;
-    case SeekType::END: currentPosition = dataSize + offset; break;
+    case SeekType::END: currentPosition = data.size() + offset; break;
     }
 }
 
@@ -29,11 +32,11 @@ std::string MemoryFile::getExtension() {
 }
 
 size_t MemoryFile::getFileSize() {
-    return dataSize;
+    return data.size();
 }
 
 std::vector<char> MemoryFile::getFileData() {
-    return {};
+    return data;
 }
 
 MemoryFile::~MemoryFile() {

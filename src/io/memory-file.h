@@ -3,7 +3,7 @@
 
 class MemoryFile : public IFile {
     size_t currentPosition{ 0 };
-    size_t dataSize{ 0 };
+    std::vector<char> data{};
 public:
     virtual void read(void* dst, size_t size, size_t count, bool move = true) override;
     virtual void seek(size_t offset, SeekType type) override;
@@ -14,4 +14,6 @@ public:
     virtual size_t getFileSize() override;
     virtual std::vector<char> getFileData() override;
     virtual ~MemoryFile() override;
+
+    inline MemoryFile(const std::vector<char>& data) : data{ data } {}
 };
