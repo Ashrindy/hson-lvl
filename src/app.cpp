@@ -121,7 +121,7 @@ void Application::init() {
     textureStreamingManager.registerPackageFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\texture_streaming");
 
     terrainManager.init();
-    //terrainManager.load("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\minecraftsonic\\raw\\stage\\w6d10\\w6d10_trr_s00\\main.pcmodel");
+    //terrainManager.loadFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
     terrainManager.loadFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d10\\w6d10_trr_s00");
 
     glm::vec3 vertices[] {

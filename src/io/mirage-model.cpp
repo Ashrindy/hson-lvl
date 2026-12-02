@@ -112,7 +112,7 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file) {
     return textureResources;
 }
 
-void loadMeshSlot(hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources) {
+void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources) {
     std::vector<plume::RenderInputElement> vertexLayout;
 	unsigned int elementIndex{ 0 };
 	unsigned int positionOffset{ 0 };
@@ -159,7 +159,7 @@ void loadMeshSlot(hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderReso
 	));
 }
 
-std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model& terrainModel, bool instanced) {
+std::vector<MeshResource*> loadMirageModel(const std::vector<hl::hh::mirage::mesh_group>& meshGroups, bool instanced) {
     ShaderResource* shader = Graphics::instance->getShaderResource("basic");
     ShaderResource* textureShader = Graphics::instance->getShaderResource("texture_basic");
 	if (instanced) {
@@ -168,10 +168,40 @@ std::vector<MeshResource*> loadMirageTerrainModel(hl::hh::mirage::terrain_model&
     }
 
     std::vector<MeshResource*> meshResources{};
-    for (auto& mesh : terrainModel.meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources);
-    for (auto& mesh : terrainModel.meshGroups[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResources);
-    for (auto& mesh : terrainModel.meshGroups[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResources);
+    for (auto& mesh : meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources);
+    for (auto& mesh : meshGroups[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResources);
+    for (auto& mesh : meshGroups[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResources);
 
     return meshResources;
 }
 
+bool isTerrainModel(IFile* file) {
+	file->seek(8, IFile::SeekType::START);
+	int offsetsOffset;
+	file->read(&offsetsOffset, sizeof(int), 1);
+	int offsetsCount;
+	file->read(&offsetsCount, sizeof(int), 1);
+
+	hl::endian_swap(offsetsOffset);
+	hl::endian_swap(offsetsCount);
+	if (offsetsCount == 0 || offsetsOffset == 0)
+		return false;
+	
+	file->seek(offsetsOffset, IFile::SeekType::START);
+	
+	unsigned int maxOffsetCount = std::min(offsetsCount, 5);
+	int* offsets = new int[maxOffsetCount];
+	file->read(offsets, sizeof(int), maxOffsetCount);
+
+	int mainOffset = offsets[0];
+	hl::endian_swap(mainOffset);
+	for (unsigned int i = 1; i < maxOffsetCount; i++) {
+		int offsetValue = offsets[i];
+		hl::endian_swap(offsetValue);
+		if ((offsetValue - mainOffset) == 0x10)
+			return false;
+	}
+	
+	delete[] offsets;
+	return true;
+}

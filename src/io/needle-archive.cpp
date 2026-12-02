@@ -4,12 +4,9 @@
 #include "hedgelib-helpers.h"
 
 // Taken directly from HedgeLib's HedgeNeedle tool.
-hl::hh::mirage::terrain_model loadTerrainNeedleArchive(const hl::nchar* filePath) {
-    hl::blob rawData{ filePath };
-    
-    const auto rawArc = rawData.data<hl::hh::needle::raw_archive>();
-
-    size_t mdlCount{ 0 };
+std::vector<char> loadNeedleArchive(IFile* file) {
+    std::vector<char> fileData{ file->getFileData() };
+    const auto rawArc = (hl::hh::needle::raw_archive*)fileData.data();
 
     rawArc->endian_swap();
 
@@ -60,8 +57,10 @@ hl::hh::mirage::terrain_model loadTerrainNeedleArchive(const hl::nchar* filePath
                 offPtr->endian_swap<true>();
             }
 
-            LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, model, rawArcEntry.data());
-            return model;
+            std::vector<char> data{};
+            data.resize(rawArcEntry.size());
+            memcpy(data.data(), rawArcEntry.data(), data.size());
+            return data;
         }
     }
 

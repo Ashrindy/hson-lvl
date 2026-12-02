@@ -10,6 +10,8 @@
 #include "../io/needle-archive.h"
 #include "../io/mirage-model.h"
 #include "../app.h"
+#include "../io/file.h"
+#include "../io/memory-file.h"
 
 void TerrainManager::init() {
 
@@ -81,17 +83,33 @@ void TerrainManager::load(const std::filesystem::path& path) {
     for (auto& set : pointsByName) {
         std::filesystem::path modelPath{ includeManager.getFilepath(std::string{ set.first } + ".terrain-model") };
 
-        if (std::filesystem::exists(modelPath)) {
-            hl::hh::mirage::terrain_model terrainModel{};
+        if (!std::filesystem::exists(modelPath))
+            modelPath = includeManager.getFilepath(std::string{ set.first } + ".model");
 
-			FILE* file = fopen(modelPath.string().c_str(), "rb");
-			char signature[8];
-			fread(signature, sizeof(signature), 1, file);
-			fclose(file);
-			if (memcmp(signature, "NEDARCV1", 8) == 0) 
-				terrainModel = loadTerrainNeedleArchive(modelPath.wstring().c_str());
-			else
-				terrainModel = { modelPath.wstring() };
+        if (std::filesystem::exists(modelPath)) {
+            std::vector<char> modelData{};
+
+            {
+                File file{ modelPath, "rb" };
+                char signature[8];
+                file.read(signature, sizeof(signature), 1, false);
+                if (memcmp(signature, "NEDARCV1", 8) == 0)
+                    modelData = loadNeedleArchive(&file);
+                else
+                    modelData = file.getFileData();
+            }
+            
+            std::vector<hl::hh::mirage::mesh_group> meshGroups{};
+
+            MemoryFile memFile{ modelData };
+            if (isTerrainModel(&memFile)) {
+                LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, modelData.data());
+                meshGroups = std::move(terrainModel.meshGroups);
+            }
+            else {
+                LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, modelData.data());
+                meshGroups = std::move(skeletalModel.meshGroups);
+            }
 
             std::vector<ModelInstance> instances{};
 
@@ -116,7 +134,7 @@ void TerrainManager::load(const std::filesystem::path& path) {
             }
 
 			model->init({
-                .meshResources = loadMirageTerrainModel(terrainModel, instances.size() > 1),
+                .meshResources = loadMirageModel(meshGroups, instances.size() > 1),
                 .instances = instances
             }, Graphics::instance->renderContext);
 
