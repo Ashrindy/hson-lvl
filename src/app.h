@@ -7,6 +7,8 @@
 #include "engine/include-manager.h"
 #include "engine/texture-streaming-manager.h"
 #include "frame-timer.h"
+#include <queue>
+#include <functional>
 
 class Application {
 public:
@@ -20,9 +22,15 @@ public:
     TextureStreamingManager textureStreamingManager{};
     FrameTimer frameTimer{};
 
+    std::queue<std::function<void()>> preRenderActions{};
+
     void init();
     void loop();
     void shutdown();
+
+    inline void enqueueAction(const std::function<void()>& function) {
+        preRenderActions.push(function);
+    }
 
     static Application* instance;
 };

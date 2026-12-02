@@ -10,6 +10,9 @@ struct TerrainInstance {
 struct TerrainSet {
     std::string name{};
     std::vector<TerrainInstance> instances{};
+    bool visible{ true };
+
+    void setVisible(bool visiblity);
 };
 
 class TerrainManager {

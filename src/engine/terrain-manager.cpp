@@ -13,6 +13,14 @@
 #include "../io/file.h"
 #include "../io/memory-file.h"
 
+void TerrainSet::setVisible(bool visibility) {
+    if (visible == visibility) return;
+
+    visible = visibility;
+    for (auto& instance : instances)
+        instance.model->visible = visibility;
+}
+
 void TerrainManager::init() {
 
 }

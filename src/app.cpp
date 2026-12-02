@@ -201,6 +201,12 @@ void Application::init() {
 
 void Application::loop() {
     while (isRunning) {
+        while (preRenderActions.size() > 0) {
+            auto& action = preRenderActions.front();
+            action();
+            preRenderActions.pop();
+        }
+
         frameTimer.update();
 
         window.poll([](SDL_Event e) {

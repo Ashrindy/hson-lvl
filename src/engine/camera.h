@@ -15,7 +15,7 @@ public:
     float fov{ 70 };
     float aspectRatio{ 16.0f/9.0f };
     float nearZ{ 0.1f };
-    float farZ{ 10000 };
+    float farZ{ 100000 };
 
 private:
     ViewportData viewportData{};

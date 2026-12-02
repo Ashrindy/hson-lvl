@@ -84,7 +84,7 @@ void BasicPipeline::render(RenderContext& context) {
     mainCBuffer->unmap();
 
     for (auto* model : graphics->models) {
-        if (model->meshResources.size() == 0 || model->instances.size() == 0) continue;
+        if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
         for (auto* meshResource : model->meshResources) {
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
