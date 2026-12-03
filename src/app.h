@@ -35,4 +35,5 @@ public:
     }
 
     static Application* instance;
+    static double loadTime;
 };

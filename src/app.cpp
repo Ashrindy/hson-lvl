@@ -10,6 +10,7 @@
 #include "ui/panels/terrain-hierarchy.h"
 
 Application* Application::instance = nullptr;
+double Application::loadTime{ 0 };
 
 void Application::init() {
     window.init("hson-lvl");
@@ -117,12 +118,15 @@ void Application::init() {
 
     instance = this;
 
-    includeManager.registerDirectory("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6_common");
+	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
+    includeManager.registerDirectory("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6_common.pac");
     textureStreamingManager.registerPackageFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\texture_streaming");
 
     terrainManager.init();
     //terrainManager.loadFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
-    terrainManager.loadDir("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d10\\w6d10_trr_s00");
+    terrainManager.loadDir("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d10\\w6d10_trr_s00.pac");
+    std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
+    loadTime = loadDelta.count();
 
     glm::vec3 vertices[] {
         { -0.5f, -0.5f,  0.5f },
