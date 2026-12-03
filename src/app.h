@@ -6,6 +6,7 @@
 #include "engine/terrain-manager.h"
 #include "engine/include-manager.h"
 #include "engine/texture-streaming-manager.h"
+#include "engine/pac-manager.h"
 #include "frame-timer.h"
 #include <queue>
 #include <functional>
@@ -20,6 +21,7 @@ public:
     TerrainManager terrainManager{};
     IncludeManager includeManager{};
     TextureStreamingManager textureStreamingManager{};
+    PACManager pacManager{};
     FrameTimer frameTimer{};
 
     std::queue<std::function<void()>> preRenderActions{};

@@ -94,19 +94,16 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file) {
     std::vector<char> fileData = file->getFileData();
     LOAD_HEDGELIB_FORMAT(hl::hh::mirage::material, material, fileData.data());
 
-    std::filesystem::path diffusePath{};
-    auto& includeManager = Application::instance->includeManager;
+    std::string diffuseFilename{};
     for (auto& tex : material.texset) {
         if (tex.type == "diffuse") {
-            diffusePath = includeManager.getFilepath(tex.texName + ".dds");
+            diffuseFilename = tex.texName + ".dds";
             break;
         }
     }
 
-    if (std::filesystem::exists(diffusePath)) {
-        auto textureFile{ IFile::getFile(diffusePath) };
+	if (auto textureFile = Application::instance->includeManager.getFile(diffuseFilename))
         textureResources.push_back(loadTexture(textureFile.get()));
-    }
     
     return textureResources;
 }
@@ -136,11 +133,8 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
     memcpy(indices, mesh.faces.data(), indicesSize);
 
     std::vector<TextureResource*> textureResources{};
-    std::filesystem::path materialPath{ Application::instance->includeManager.getFilepath(mesh.material.name() + ".material") };
-    if (std::filesystem::exists(materialPath)) {
-        auto materialFile{ IFile::getFile(materialPath) };
+    if (auto materialFile = Application::instance->includeManager.getFile(mesh.material.name() + ".material"))
         textureResources = loadMirageMaterial(materialFile.get());
-    }
 
 	meshResources.push_back(Graphics::instance->registerMeshResource(
 		{

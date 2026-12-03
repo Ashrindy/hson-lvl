@@ -39,23 +39,20 @@ void TerrainManager::load(IFile* file) {
     auto& terrainSet = terrainSets.emplace_back();
     terrainSet.name = file->getName();
     for (auto& set : pointsByName) {
-        std::filesystem::path modelPath{ includeManager.getFilepath(std::string{ set.first } + ".terrain-model") };
+        std::unique_ptr<IFile> file{ includeManager.getFile(std::string{ set.first } + ".terrain-model") };
 
-        if (!std::filesystem::exists(modelPath))
-            modelPath = includeManager.getFilepath(std::string{ set.first } + ".model");
+        if (!file)
+            file = includeManager.getFile(std::string{ set.first } + ".model");
 
-        if (std::filesystem::exists(modelPath)) {
+        if (file) {
             std::vector<char> modelData{};
 
-            {
-                auto file{ IFile::getFile(modelPath) };
-                char signature[8];
-                file->read(signature, sizeof(signature), 1, false);
-                if (memcmp(signature, "NEDARCV1", 8) == 0)
-                    modelData = loadNeedleArchive(file.get());
-                else
-                    modelData = file->getFileData();
-            }
+            char signature[8];
+            file->read(signature, sizeof(signature), 1, false);
+            if (memcmp(signature, "NEDARCV1", 8) == 0)
+                modelData = loadNeedleArchive(file.get());
+            else
+                modelData = file->getFileData();
             
             std::vector<hl::hh::mirage::mesh_group> meshGroups{};
 
