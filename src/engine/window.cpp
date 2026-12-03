@@ -30,7 +30,7 @@ plume::RenderWindow AppWindow::getNativeWindow() const {
         return nullptr;
     }
 
-    return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    return (plume::RenderWindow)SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 #else
     return window;
 #endif
