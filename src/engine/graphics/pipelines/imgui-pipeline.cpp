@@ -7,7 +7,7 @@
 
 void ImGuiPipeline::init(RenderContext& context) {
     ImGui::CreateContext();
-    ImGui_ImplSDL3_InitForOther(Window::instance->window);
+    ImGui_ImplSDL3_InitForOther(AppWindow::instance->window);
     ImGui_ImplPlume_InitInfo initInfo{
         .rInterface = context.renderInterface.get(),
         .device = context.device.get(),

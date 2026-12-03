@@ -7,7 +7,7 @@ find_package(Vulkan REQUIRED)
 
 set(SDL_TESTS OFF CACHE BOOL "")
 set(SDL_EXAMPLES OFF CACHE BOOL "")
-set(SDL_VULKAN_ENABLED ON CACHE BOOL "")
+set(PLUME_SDL3_VULKAN_ENABLED ON CACHE BOOL "")
 set(PLUME_BUILD_D3D12 OFF CACHE BOOL "")
 add_subdirectory("SDL")
 add_subdirectory("plume")

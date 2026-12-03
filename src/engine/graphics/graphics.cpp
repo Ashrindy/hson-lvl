@@ -6,11 +6,7 @@
 Graphics* Graphics::instance = nullptr;
 
 namespace plume {
-#ifdef WIN32
     extern std::unique_ptr<RenderInterface> CreateVulkanInterface();
-#else
-    extern std::unique_ptr<RenderInterface> CreateVulkanInterface(RenderWindow sdlWindow);
-#endif
 }
 
 void RenderContext::init() {
@@ -60,7 +56,7 @@ void Graphics::createFramebuffers() {
 void Graphics::init() {
     renderContext.init();
 
-    renderWindow = (plume::RenderWindow)Window::instance->getNativeWindow();
+    renderWindow = (plume::RenderWindow)AppWindow::instance->getNativeWindow();
 
     swapChain = renderContext.commandQueue->createSwapChain({ renderWindow, plume::RenderFormat::B8G8R8A8_UNORM, FRAMES_IN_FLIGHT });
     swapChain->resize();

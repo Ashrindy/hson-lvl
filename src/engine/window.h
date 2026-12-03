@@ -1,14 +1,15 @@
 #pragma once
 #include <SDL3/SDL.h>
+#include <plume_render_interface.h>
 
-class Window {
+class AppWindow {
 public:
     SDL_Window* window{ nullptr };
 
     void init(const char* name);
     void poll(void (*func)(SDL_Event e));
-    void* getNativeWindow() const;
-    ~Window();
+    plume::RenderWindow getNativeWindow() const;
+    ~AppWindow();
 
-    static Window* instance;
+    static AppWindow* instance;
 };

@@ -21,7 +21,6 @@ struct Point {
 		hl::endian_swap(rotation);
 		hl::endian_swap(rotationOrder);
 		hl::endian_swap(scale);
-		hl::endian_swap(unk);
 	}
 
     inline void fix(hl::bina::endian_flag endianFlag) {

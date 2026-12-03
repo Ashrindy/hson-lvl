@@ -13,7 +13,7 @@
 class Application {
 public:
     bool isRunning{ true };
-    Window window{};
+    AppWindow window{};
     Graphics graphics{};
     CameraManager cameraManager{};
     ImGuiManager imguiManager{};
