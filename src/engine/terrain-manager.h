@@ -5,7 +5,9 @@
 struct TerrainInstance {
     std::string name{};
     Model* model{ nullptr };
-    unsigned int instanceIndex{ 0 };
+
+    void setPosition(const glm::vec3& position);
+    glm::vec3 getPosition();
 };
 
 struct TerrainSet {

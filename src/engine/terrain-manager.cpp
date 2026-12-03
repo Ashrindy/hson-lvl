@@ -10,6 +10,19 @@
 #include "../io/memory-file.h"
 #include "../io/pointcloud.h"
 
+void TerrainInstance::setPosition(const glm::vec3& position) {
+    glm::mat4x4 worldMat{ model->getWorldMatrix(name) };
+    worldMat[3].x = position.x;
+    worldMat[3].y = position.y;
+    worldMat[3].z = position.z;
+    model->setWorldMatrix(name, worldMat);
+}
+
+glm::vec3 TerrainInstance::getPosition() {
+    glm::mat4x4 worldMat{ model->getWorldMatrix(name) };
+    return { worldMat[3].x, worldMat[3].y, worldMat[3].z };
+}
+
 void TerrainSet::setVisible(bool visibility) {
     if (visible == visibility) return;
 
@@ -66,13 +79,13 @@ void TerrainManager::load(IFile* file) {
                 meshGroups = std::move(skeletalModel.meshGroups);
             }
 
-            std::vector<ModelInstance> instances{};
+            std::unordered_map<std::string, ModelInstance> instances{};
 
             Model* model = new Model{};
 
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set.second) {
-                auto& newInstance = instances.emplace_back();
+                auto& newInstance = instances[instance.instanceName.get()];
                 newInstance.worldMatrix = 
                     glm::translate(glm::mat4(1), *(glm::vec3*)&instance.position) *
                     glm::toMat4(glm::quat(*(glm::vec3*)&instance.rotation)) *
@@ -84,7 +97,6 @@ void TerrainManager::load(IFile* file) {
                 auto& terrainInstance = terrainSet.instances.emplace_back();
                 terrainInstance.name = instance.instanceName.get();
                 terrainInstance.model = model;
-                terrainInstance.instanceIndex = instanceIndex;
                 instanceIndex++;
             }
 

@@ -100,7 +100,7 @@ void BasicPipeline::render(RenderContext& context) {
             else {
                 commandList->setVertexBuffers(0, &meshResource->vertexBufferView, 1, meshResource->inputSlots.data());
 
-                commandList->setGraphicsPushConstants(0, &model->instances[0]);
+                commandList->setGraphicsPushConstants(0, &model->instances.begin()->second);
             }
 
             commandList->setIndexBuffer(&meshResource->indexBufferView);
