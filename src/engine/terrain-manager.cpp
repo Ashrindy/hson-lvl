@@ -190,7 +190,7 @@ void TerrainManager::loadDensity(IDirectory* path) {
     }
 }
 
-void TerrainManager::loadDir(IDirectory* path) {
+void TerrainManager::loadSector(IDirectory* path) {
     auto pcmodels = path->getFilesByExtension(".pcmodel");
     for (auto& file : pcmodels)
         loadPointcloudModel(file.get());
