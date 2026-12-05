@@ -29,6 +29,17 @@ bool PACDirectory::containsFile(const std::string& name) {
     });
 }
 
+std::unique_ptr<IFile> PACDirectory::getFileByExtension(const std::string& extension) {
+    std::wstring convExt{ std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(extension) };
+    for (auto& x : pac.archive) {
+        std::wstring filename{ x.name() };
+        if (filename.ends_with(convExt))
+            return std::move(std::make_unique<PACFile>(path / x.name(), x));
+    }
+
+    return {};
+}
+
 std::vector<std::unique_ptr<IFile>> PACDirectory::getFilesByExtension(const std::string& extension) {
     std::vector<std::unique_ptr<IFile>> files{};
 

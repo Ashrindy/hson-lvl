@@ -102,6 +102,7 @@ TextureResource* loadNTSITexture(IFile* file) {
 
     char name[0x50];
     file->read(name, ntsiHeader.nameSize, 1);
+
     auto mips = Application::instance->textureStreamingManager.getImageData(name, textureName);
 
     file->skip(ntsiHeader.defaultMipSize);
@@ -136,19 +137,16 @@ TextureResource* loadDDSTexture(IFile* file) {
     dds::ReadResult result = dds::readImage((unsigned char*)fileData.data(), fileData.size(), &image);
 
     if (result == dds::ReadResult::Success) {
-        std::vector<std::pair<void*, size_t>> mips{};
+        TextureDescription textureDesc{};
+        textureDesc.width = image.width;
+        textureDesc.height = image.height;
+        textureDesc.textureFormat = toPlume(image.format);
+        textureDesc.textureDimension = plume::RenderTextureDimension::TEXTURE_2D;
 
         for (auto& mip : image.mipmaps)
-            mips.emplace_back(mip.data(), mip.size_bytes());
+            textureDesc.mipmaps.emplace_back(mip.data(), mip.size_bytes());
 
-        return Graphics::instance->registerTextureResource(textureName.c_str(),
-        {
-            .mipmaps = mips,
-            .width = image.width,
-            .height = image.height,
-            .textureFormat = toPlume(image.format),
-            .textureDimension = plume::RenderTextureDimension::TEXTURE_2D
-        });
+        return Graphics::instance->registerTextureResource(textureName.c_str(), textureDesc);
     }
 
     return nullptr;

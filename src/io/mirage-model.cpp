@@ -88,11 +88,12 @@ constexpr static const char* toPlume(const hl::hh::mirage::raw_vertex_type type)
 	}
 }
 
-inline std::vector<TextureResource*> loadMirageMaterial(IFile* file) {
+inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling) {
     std::vector<TextureResource*> textureResources;
 
     std::vector<char> fileData = file->getFileData();
     LOAD_HEDGELIB_FORMAT(hl::hh::mirage::material, material, fileData.data());
+	backculling = !material.noBackfaceCulling;
 
     std::string diffuseFilename{};
     for (auto& tex : material.texset) {
@@ -132,32 +133,35 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
     unsigned short* indices = new unsigned short[indicesSize];
     memcpy(indices, mesh.faces.data(), indicesSize);
 
-    std::vector<TextureResource*> textureResources{};
-    if (auto materialFile = Application::instance->includeManager.getFile(mesh.material.name() + ".material"))
-        textureResources = loadMirageMaterial(materialFile.get());
+	MeshDescription meshDesc {
+		.vertices = vertices,
+		.vertexCount = mesh.vertexCount,
+		.vertexLayout = vertexLayout,
+		.vertexStride = stride,
+		.indices = indices,
+		.indexCount = mesh.faces.size(),
+	};
 
-	meshResources.push_back(Graphics::instance->registerMeshResource(
-		{
-			.vertices = vertices,
-			.vertexCount = mesh.vertexCount,
-			.vertexLayout = vertexLayout,
-			.vertexStride = stride,
-			.indices = indices,
-			.indexCount = mesh.faces.size(),
-			.shaderResource = textureResources.size() == 0 ? shader : textureShader,
-            .textures = textureResources,
-			.enableAlphaBlending = true
-		}
-	));
+    if (auto materialFile = Application::instance->includeManager.getFile(mesh.material.name() + ".material"))
+        meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling);
+
+	meshDesc.enableAlphaBlending = true;
+	meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
+
+	meshResources.push_back(Graphics::instance->registerMeshResource(meshDesc));
 }
 
 std::vector<MeshResource*> loadMirageModel(const std::vector<hl::hh::mirage::mesh_group>& meshGroups, bool instanced) {
-    ShaderResource* shader = Graphics::instance->getShaderResource("basic");
-    ShaderResource* textureShader = Graphics::instance->getShaderResource("texture_basic");
+	auto* graphics = Graphics::instance;
+    ShaderResource* shader{ nullptr };
+    ShaderResource* textureShader{ nullptr };
 	if (instanced) {
-        shader = Graphics::instance->getShaderResource("instance");
-		textureShader = Graphics::instance->getShaderResource("texture_instance");
-    }
+        shader = graphics->getShaderResource("instance");
+		textureShader = graphics->getShaderResource("texture_instance");
+    } else {
+		shader = graphics->getShaderResource("basic");
+		textureShader = graphics->getShaderResource("texture_basic");
+	}
 
     std::vector<MeshResource*> meshResources{};
     for (auto& mesh : meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources);

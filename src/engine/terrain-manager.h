@@ -23,11 +23,16 @@ public:
     std::vector<TerrainSet> terrainSets{};
 
     void init();
-    void load(IFile* file);
-    void loadDir(IDirectory* path);
-    inline void loadDir(const std::filesystem::path& path) {
+    void loadPointcloudModel(IFile* file);
+    void loadDensity(IDirectory* path);
+    inline void loadDensity(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);
-        loadDir(dir.get());
+        loadDensity(dir.get());
+    }
+    void loadSector(IDirectory* path);
+    inline void loadSector(const std::filesystem::path& path) {
+        auto dir = IDirectory::getDirectory(path);
+        loadSector(dir.get());
     }
 };
 

@@ -2,7 +2,6 @@
 
 class IDirectory;
 
-// TODO: Make a proper virtual directory system. Pain.
 class IFile {
 public:
     enum class SeekType {

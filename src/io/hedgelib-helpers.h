@@ -5,3 +5,5 @@
     TYPE NAME{}; \
     NAME.fix(DATA); \
     NAME.parse(DATA, "");
+
+#define CONV_HL_MATH(TYPE, NAME) *(TYPE*)&NAME

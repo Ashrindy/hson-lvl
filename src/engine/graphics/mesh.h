@@ -15,6 +15,7 @@ struct MeshDescription {
     std::vector<plume::RenderInputSlot> inputSlots{};
     std::vector<TextureResource*> textures{};
     bool enableAlphaBlending{ false };
+    bool enableBackCulling{ true };
 };
 
 class MeshResource {

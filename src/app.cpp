@@ -123,8 +123,9 @@ void Application::init() {
     textureStreamingManager.registerPackageFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\texture_streaming");
 
     terrainManager.init();
-    //terrainManager.loadFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
-    terrainManager.loadDir("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d10\\w6d10_trr_s00.pac");
+    //terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
+    terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00.pac");
+    terrainManager.loadDensity("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_density.pac");
     std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
     loadTime = loadDelta.count();
 

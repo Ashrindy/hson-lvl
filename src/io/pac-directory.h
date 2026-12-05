@@ -9,6 +9,7 @@ public:
     virtual std::vector<std::unique_ptr<IFile>> getFiles() override;
     virtual std::unique_ptr<IFile> getFile(const std::string& name) override;
     virtual bool containsFile(const std::string& name) override;
+    virtual std::unique_ptr<IFile> getFileByExtension(const std::string& extension) override;
     virtual std::vector<std::unique_ptr<IFile>> getFilesByExtension(const std::string& extension) override;
     virtual std::vector<std::unique_ptr<IDirectory>> getDirectories() override;
     virtual std::filesystem::path getFullPath() override;

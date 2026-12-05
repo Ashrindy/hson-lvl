@@ -23,6 +23,8 @@ add_executable(hson-lvl
     "io/file.h"
     "io/file.cpp"
     "io/pointcloud.h"
+    "io/density-pointcloud.h"
+    "io/density-setting.h"
     "io/memory-file.h"
     "io/memory-file.cpp"
     "io/pac-file.h"

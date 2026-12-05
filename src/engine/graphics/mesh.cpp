@@ -66,8 +66,8 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.renderTargetFormat[0] = plume::RenderFormat::B8G8R8A8_UNORM;
     pipelineDesc.renderTargetBlend[0] = description.enableAlphaBlending ? plume::RenderBlendDesc::AlphaBlend() : plume::RenderBlendDesc::Copy();
     pipelineDesc.renderTargetCount = 1;
-    // Here, no one gets to choose the culling mode..
-    pipelineDesc.cullMode = plume::RenderCullMode::BACK;
+    // Here, no one gets to choose the culling mode.. nvm.
+    pipelineDesc.cullMode = description.enableBackCulling ? plume::RenderCullMode::BACK : plume::RenderCullMode::NONE;
     pipelineDesc.primitiveTopology = plume::RenderPrimitiveTopology::TRIANGLE_LIST;
     pipelineDesc.depthEnabled = true;
     pipelineDesc.depthFunction = plume::RenderComparisonFunction::LESS;
