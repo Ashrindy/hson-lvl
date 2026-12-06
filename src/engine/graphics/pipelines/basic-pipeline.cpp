@@ -83,7 +83,7 @@ void BasicPipeline::render(RenderContext& context) {
     memcpy(mappedData, &cbuffer, sizeof(MainCBuffer));
     mainCBuffer->unmap();
 
-    for (auto* model : graphics->models) {
+    for (const auto& [name, model] : graphics->models) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
         for (auto* meshResource : model->meshResources) {

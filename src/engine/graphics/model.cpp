@@ -8,13 +8,13 @@ void Model::init(const ModelDescription& description, RenderContext& context) {
 
     unsigned int index{ 0 };
     for (const auto& [name, instance] : instances) {
-        auto& aabbs = meshAabbs.emplace_back();
+        auto& instanceInfo = instanceInfos[name];
         for (auto* meshResource : meshResources) {
-            auto& aabb = aabbs.emplace_back();
+            auto& aabb = instanceInfo.aabbs.emplace_back();
             aabb = meshResource->aabb;
             aabb.transform(instance.worldMatrix);
         }
-        instanceIndices[name] = index;
+        instanceInfo.bufferIndex = index;
         index++;
     }
 
@@ -46,18 +46,20 @@ void Model::updateGPUInstanceBuffer(unsigned int index) {
 
 void Model::createInstanceBuffer() {
     instanceBuffer.clear();
-    instanceIndices.clear();
 
     unsigned int index{ 0 };
     for (const auto& [name, instance] : instances) {
-        instanceBuffer.emplace_back(instance);
-        instanceIndices[name] = index;
-        index++;
+        auto& instanceInfo = instanceInfos[name];
+        if (instanceInfo.visible) {
+            instanceInfo.bufferIndex = index;
+            instanceBuffer.emplace_back(instance);
+            index++;
+        }
     }
 }
 
 void Model::setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatrix) {
-    unsigned int instanceIndex = instanceIndices[name];
+    unsigned int instanceIndex = instanceInfos[name].bufferIndex;
     auto& instance = instances[name];
     instance.worldMatrix = worldMatrix;
     if (instances.size() > 1) {
@@ -71,6 +73,27 @@ void Model::addInstance(const std::string& name, const glm::mat4x4& worldMatrix)
 
     auto& instance = instances[name];
     instance.worldMatrix = worldMatrix;
+    auto& instanceInfo = instanceInfos[name];
+    for (auto* meshResource : meshResources) {
+        auto& aabb = instanceInfo.aabbs.emplace_back();
+        aabb = meshResource->aabb;
+        aabb.transform(instance.worldMatrix);
+    }
+
+    updateInstanceBuffer(Graphics::instance->renderContext);
+}
+
+void Model::addInstances(const std::unordered_map<std::string, ModelInstance>& newInstances) {
+    instances.insert(newInstances.begin(), newInstances.end());
+
+    for (const auto& [name, instance] : newInstances) {
+        auto& instanceInfo = instanceInfos[name];
+        for (auto* meshResource : meshResources) {
+            auto& aabb = instanceInfo.aabbs.emplace_back();
+            aabb = meshResource->aabb;
+            aabb.transform(instance.worldMatrix);
+        }
+    }
 
     updateInstanceBuffer(Graphics::instance->renderContext);
 }
@@ -87,4 +110,14 @@ const glm::mat4x4& Model::getWorldMatrix(const std::string& name) {
     if (!instances.contains(name)) return {};
 
     return instances[name].worldMatrix;
+}
+
+void Model::setVisibility(const std::string& name, bool visible) {
+    if (!instances.contains(name)) return;
+
+    auto& instanceInfo = instanceInfos[name];
+    if (instanceInfo.visible != visible) {
+        instanceInfo.visible = visible;
+        updateInstanceBuffer(Graphics::instance->renderContext);
+    }
 }

@@ -50,7 +50,7 @@ public:
     std::unordered_map<std::string, ShaderResource*> shaderResources;
     std::unordered_map<std::string, TextureResource*> textureResources;
     std::vector<MeshResource*> meshResources;
-    std::vector<Model*> models;
+    std::unordered_map<std::string, Model*> models;
 
     std::vector<GraphicsListener*> listeners{};
 
@@ -76,6 +76,9 @@ public:
     TextureResource* registerTextureResource(const char* name, const TextureDescription& description);
     inline TextureResource* getTextureResource(const char* name) { return textureResources[name]; }
     inline TextureResource* getTextureResource(const std::string& name) { return textureResources[name]; }
+    Model* registerModel(const char* name, const ModelDescription& description);
+    inline Model* getModel(const char* name) { return models[name]; }
+    inline Model* getModel(const std::string& name) { return models[name]; }
 
     static Graphics* instance;
 

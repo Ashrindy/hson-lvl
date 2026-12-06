@@ -116,19 +116,6 @@ void Application::init() {
         }
     });
 
-    instance = this;
-
-	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
-    includeManager.registerDirectory("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6_common.pac");
-    textureStreamingManager.registerPackageFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\texture_streaming");
-
-    terrainManager.init();
-    //terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
-    terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00.pac");
-    terrainManager.loadDensity("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_density.pac");
-    std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
-    loadTime = loadDelta.count();
-
     glm::vec3 vertices[] {
         { -0.5f, -0.5f,  0.5f },
         {  0.5f, -0.5f,  0.5f },
@@ -169,12 +156,8 @@ void Application::init() {
         16,17,18,18,19,16,
         20,21,22,22,23,20
     };
-
-    /*constexpr int cubePerLine{ 1000 };
-    constexpr int cubeAmount{ cubePerLine * cubePerLine };
-
-    MeshResource* cubeMesh = new MeshResource{};
-    cubeMesh->init({
+    
+    MeshResource* cubeMesh = graphics.registerMeshResource({
         .vertices = (unsigned char*)vertices,
         .vertexCount = 24,
         .vertexLayout = {
@@ -184,24 +167,26 @@ void Application::init() {
         .indices = cubeIndices,
         .indexCount = 36,
         .shaderResource = instShader
-    }, graphics.renderContext);
-    graphics.meshResources.push_back(cubeMesh);
+    });
 
-    Model* model = new Model{};
     std::vector<ModelInstance> instances{};
+    graphics.registerModel("HLVL_CUBE", {
+        .meshResources = { cubeMesh }
+    });
 
-    for (auto x = 0; x < cubeAmount; x++) {
-        auto& instance = instances.emplace_back();
-        instance.worldMatrix = glm::translate(glm::mat4(1), glm::vec3{ (x%cubePerLine)*2, 0, (x/cubePerLine)*2 });
-    }
+    instance = this;
 
-    model->init({
-        .meshResources = {
-            cubeMesh
-        },
-        .instances = instances
-    }, graphics.renderContext);
-    graphics.models.push_back(model);*/
+	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
+    includeManager.registerDirectory("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6_common.pac");
+    textureStreamingManager.registerPackageFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\texture_streaming");
+
+    terrainManager.init();
+    //terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
+    terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00.pac");
+    terrainManager.loadDensity("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_density.pac");
+    objectManager.loadSets("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\gedit\\w6d01_gedit");
+    std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
+    loadTime = loadDelta.count();
 }
 
 void Application::loop() {

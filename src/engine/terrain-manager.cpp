@@ -81,12 +81,21 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
                 meshGroups = std::move(skeletalModel.meshGroups);
             }
 
-            Model* model = new Model{};
             ModelDescription modelDesc{};
+            bool modelExists{ false };
+            auto& instances = modelDesc.instances;
+            Model* model{ nullptr };
+            if (auto* existingModel = Graphics::instance->getModel(name)) {
+                modelExists = true;
+                model = existingModel;
+            }
+            else {
+                model = new Model{};
+            }
 
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set) {
-                auto& newInstance = modelDesc.instances[instance.instanceName.get()];
+                auto& newInstance = instances[instance.instanceName.get()];
                 newInstance.worldMatrix = 
                     glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, instance.position)) *
                     glm::toMat4(glm::quat{ CONV_HL_MATH(glm::vec3, instance.rotation) }) *
@@ -101,11 +110,16 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
                 instanceIndex++;
             }
 
-            modelDesc.meshResources = loadMirageModel(meshGroups, modelDesc.instances.size() > 1);
+            if (modelExists) {
+                model->addInstances(instances);
+            }
+            else {
+                modelDesc.meshResources = loadMirageModel(meshGroups, modelDesc.instances.size() > 1);
 
-			model->init(modelDesc, Graphics::instance->renderContext);
+			    model->init(modelDesc, Graphics::instance->renderContext);
 
-			Graphics::instance->models.push_back(model);
+			    Graphics::instance->models[name] = model;
+            }
         }
     }
 }
@@ -161,12 +175,21 @@ void TerrainManager::loadDensity(IDirectory* path) {
                 meshGroups = std::move(skeletalModel.meshGroups);
             }
 
-            Model* model = new Model{};
             ModelDescription modelDesc{};
+            bool modelExists{ false };
+            auto& instances = modelDesc.instances;
+            Model* model{ nullptr };
+            if (auto* existingModel = Graphics::instance->getModel(modelName)) {
+                modelExists = true;
+                model = existingModel;
+            }
+            else {
+                model = new Model{};
+            }
 
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set) {
-                auto& newInstance = modelDesc.instances[std::to_string(instanceIndex)];
+                auto& newInstance = instances[std::to_string(instanceIndex)];
                 newInstance.worldMatrix = 
                     glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, instance.position)) *
                     glm::toMat4(glm::quat{ CONV_HL_MATH(glm::vec3, instance.rotation) }) *
@@ -181,11 +204,16 @@ void TerrainManager::loadDensity(IDirectory* path) {
                 instanceIndex++;
             }
 
-            modelDesc.meshResources = loadMirageModel(meshGroups, modelDesc.instances.size() > 1);
+            if (modelExists) {
+                model->addInstances(instances);
+            }
+            else {
+                modelDesc.meshResources = loadMirageModel(meshGroups, modelDesc.instances.size() > 1);
 
-			model->init(modelDesc, Graphics::instance->renderContext);
+			    model->init(modelDesc, Graphics::instance->renderContext);
 
-			Graphics::instance->models.push_back(model);
+			    Graphics::instance->models[modelName] = model;
+            }
         }
     }
 }

@@ -38,6 +38,8 @@ add_executable(hson-lvl
     "engine/camera.cpp"
     "engine/camera-manager.h"
     "engine/camera-manager.cpp"
+    "engine/object-manager.h"
+    "engine/object-manager.cpp"
     "engine/imgui-manager.h"
     "engine/imgui-manager.cpp"
     "engine/include-manager.h"

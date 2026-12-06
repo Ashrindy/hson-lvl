@@ -111,7 +111,7 @@ void Graphics::shutdown() {
         delete pipeline;
     }
 
-    for (auto* mdl : models)
+    for (const auto& [name, mdl] : models)
         delete mdl;
 
     for (auto* mesh : meshResources) {
@@ -196,4 +196,11 @@ TextureResource* Graphics::registerTextureResource(const char* name, const Textu
     texture->init(description, renderContext);
     textureResources[name] = texture;
     return texture;
+}
+
+Model* Graphics::registerModel(const char* name, const ModelDescription& description) {
+    Model* model = new Model{};
+    model->init(description, renderContext);
+    models[name] = model;
+    return model;
 }

@@ -13,10 +13,15 @@ struct ModelDescription {
 
 class Model {
 public:
+    struct InstanceInfo {
+        unsigned int bufferIndex{ 0 };
+        bool visible{ true };
+        std::vector<AABB> aabbs{};
+    };
+
     std::vector<MeshResource*> meshResources{};
-    std::vector<std::vector<AABB>> meshAabbs{};
     std::unordered_map<std::string, ModelInstance> instances{};
-    std::unordered_map<std::string, unsigned int> instanceIndices{};
+    std::unordered_map<std::string, InstanceInfo> instanceInfos{};
     std::vector<ModelInstance> instanceBuffer{};
 
     std::unique_ptr<plume::RenderBuffer> instanceDataBuffer{};
@@ -31,6 +36,8 @@ public:
     void createInstanceBuffer();
     void setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatrix);
     void addInstance(const std::string& name, const glm::mat4x4& worldMatrix);
+    void addInstances(const std::unordered_map<std::string, ModelInstance>& instances);
     void removeInstance(const std::string& name);
     const glm::mat4x4& getWorldMatrix(const std::string& name);
+    void setVisibility(const std::string& name, bool visible);
 };
