@@ -16,7 +16,7 @@ void Object::create(const std::string& layerName, const hl::guid& guid) {
     localMatrix = glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, hsonObject.position.value()));
     glm::quat rotation{ 1, 0, 0, 0, };
     if (hsonObject.rotation.has_value())
-        rotation = CONV_HL_MATH(glm::vec3, hsonObject.rotation.value());
+        rotation = CONV_HL_MATH(glm::quat, hsonObject.rotation.value());
     localMatrix *= glm::toMat4(rotation) * glm::scale({ 1 }, glm::vec3{ 1, 1, 1 });
 	glm::mat4x4 flipX{ 1 };
 	flipX[0][0] = -1;
