@@ -1,4 +1,5 @@
 #include "imgui-pipeline.h"
+#include "../../../app.h"
 #include "../../window.h"
 #include "../../imgui-manager.h"
 #include <imgui.h>
@@ -17,11 +18,12 @@ void ImGuiPipeline::init(RenderContext& context) {
     ImGui_ImplPlume_CreateFontsTexture();
 
     //basicPipeline = Graphics::instance->addPipeline<BasicPipeline>();
+    //basicPipeline->pipelineInfo.camera = Application::instance->cameraManager.mainCamera;
 }
 
 void ImGuiPipeline::render(RenderContext& context) {
     //commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
-
+ 
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 

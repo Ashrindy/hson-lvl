@@ -8,11 +8,13 @@ public:
 	std::unique_ptr<plume::RenderTexture> screenDTex;
 	std::unique_ptr<plume::RenderTextureView> screenDTexView;
 	std::unique_ptr<plume::RenderFramebuffer> screenFb;
-    std::unique_ptr<plume::RenderDescriptorSet> screenDs;*/
+    std::unique_ptr<plume::RenderDescriptorSet> screenDs;
+    unsigned int width{ 1280 }, height{ 720 };*/
 
     virtual void init(RenderContext& context) override;
     virtual void render(RenderContext& context) override;
     //virtual void execute(RenderContext& context) override;
     virtual void shutdown() override;
     virtual void meshResourceAdded(MeshResource* meshResource) override;
+    //void resize(unsigned int width, unsigned int height, RenderContext& context);
 };

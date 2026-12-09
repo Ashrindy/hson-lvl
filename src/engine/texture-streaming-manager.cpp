@@ -4,9 +4,10 @@
 #define READ(DATA, OFFSET, TYPE) *AT(DATA, OFFSET, TYPE*)
 
 void TextureStreamingManager::registerPackageFolder(const std::filesystem::path& path) {
-    for (auto& x : std::filesystem::directory_iterator{ path })
-        if (x.path().extension() == ".ntsp")
-            registerPackage(x.path());
+    if (std::filesystem::exists(path))
+        for (auto& x : std::filesystem::directory_iterator{ path })
+            if (x.path().extension() == ".ntsp")
+                registerPackage(x.path());
 }
 
 void TextureStreamingManager::registerPackage(const std::filesystem::path& path) {

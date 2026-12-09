@@ -8,12 +8,16 @@
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
 #include "ui/panels/terrain-hierarchy.h"
+#include "ui/panels/object-hierarchy.h"
 #include "ui/panels/log-view.h"
+//#include "ui/panels/viewport.h"
 
 Application* Application::instance = nullptr;
 double Application::loadTime{ 0 };
 
 void Application::init() {
+    instance = this;
+
     window.init("hson-lvl");
 
     cameraManager.init(1280, 720);
@@ -21,11 +25,15 @@ void Application::init() {
     imguiManager.init();
     imguiManager.desktop->addPanel<TestPanel>();
     imguiManager.desktop->addPanel<TerrainHierarchy>();
+    imguiManager.desktop->addPanel<ObjectHierarchy>();
     imguiManager.desktop->addPanel<LogView>();
+    //imguiManager.desktop->addPanel<Viewport>();
 
     graphics.init();
-    graphics.addPipeline<BasicPipeline>()->pipelineInfo.camera = cameraManager.mainCamera;
-    graphics.addPipeline<ImGuiPipeline>();
+    auto* basicPipeline = graphics.addPipeline<BasicPipeline>();
+    basicPipeline->pipelineInfo.camera = Application::instance->cameraManager.mainCamera;
+    imguiManager.imguiPipeline = graphics.addPipeline<ImGuiPipeline>();
+    //imguiManager.imguiPipeline->basicPipeline = basicPipeline;
 
     plume::RenderDescriptorRange cbufferDesc{ plume::RenderDescriptorRangeType::CONSTANT_BUFFER, 0, 1 };
     auto* basicShader = graphics.registerShaderResource("basic", {
@@ -173,20 +181,34 @@ void Application::init() {
 
     std::vector<ModelInstance> instances{};
     graphics.registerModel("HLVL_CUBE", {
-        .meshResources = { cubeMesh }
+        .meshResources = { cubeMesh },
+        .instanced = true
     });
 
-    instance = this;
+    std::filesystem::path gameFolder{ "E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw" };
+    if (std::filesystem::exists("settings.txt")) {
+        auto file = IFile::getFile("settings.txt");
+        auto fileData = file->getFileData();
+        gameFolder = fileData.data();
+    }
+
+    std::string stageId{ "w6d01" };
+    if (std::filesystem::exists("stageid.txt")) {
+        auto file = IFile::getFile("stageid.txt");
+        auto fileData = file->getFileData();
+        stageId = fileData.data();
+    }
 
 	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
-    includeManager.registerDirectory("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6_common.pac");
-    textureStreamingManager.registerPackageFolder("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\texture_streaming");
+    includeManager.registerDirectory(gameFolder / "stage\\w6_common.pac" );
+    textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
 
     terrainManager.init();
     //terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
-    terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_s00.pac");
-    terrainManager.loadDensity("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\stage\\w6d01\\w6d01_trr_density.pac");
-    objectManager.loadSets("E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw\\gedit\\w6d01_gedit");
+    terrainManager.loadSector(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_s00.pac" }));
+    terrainManager.loadDensity(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_density.pac" }));
+    templateManager.loadTemplate("templates\\rangers");
+    objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit" }));
     std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
     loadTime = loadDelta.count();
 }

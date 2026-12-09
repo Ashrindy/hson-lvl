@@ -44,6 +44,14 @@ std::unique_ptr<IDirectory> MemoryFile::getParent() {
     return {};
 }
 
+std::filesystem::path MemoryFile::getFullPath() {
+    return "";
+}
+
+bool MemoryFile::isVirtual() {
+    return true;
+}
+
 MemoryFile::~MemoryFile() {
 
 }

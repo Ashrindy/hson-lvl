@@ -2,36 +2,43 @@
 #include "../app.h"
 #include "../io/hedgelib-helpers.h"
 #include <hedgelib/hl_math.h>
+#include "../io/mirage-model.h"
 
 void Object::create(const std::string& layerName, const hl::guid& guid) {
     this->guid = guid;
     parentLayerName = layerName;
 
-    auto& objectManager = Application::instance->objectManager;
-    auto& objectLayer = objectManager.layers[layerName];
-
+    auto& objectLayer = getLayer();
     auto& hsonObject = objectLayer.hson.objects[guid];
 
-    model = Application::instance->graphics.getModel("HLVL_CUBE");
-    localMatrix = glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, hsonObject.position.value()));
-    glm::quat rotation{ 1, 0, 0, 0, };
-    if (hsonObject.rotation.has_value())
-        rotation = CONV_HL_MATH(glm::quat, hsonObject.rotation.value());
-    localMatrix *= glm::toMat4(rotation) * glm::scale({ 1 }, glm::vec3{ 1, 1, 1 });
-	glm::mat4x4 flipX{ 1 };
-	flipX[0][0] = -1;
-	localMatrix = flipX * localMatrix * flipX;
-
-    if (!hsonObject.parentID.has_value()) {
-        worldMatrix = localMatrix;
-        model->addInstance(guid.as_string(), worldMatrix);
+    auto* app = Application::instance;
+    auto& templateManager = app->templateManager;
+    if (templateManager.containsObjectType(hsonObject.type)) {
+        auto modelName = templateManager.getModelName(hsonObject.type, hsonObject.parameters);
+        modelOffsetMatrix = templateManager.getModelOffset(hsonObject.type, hsonObject.parameters);
+        if (modelName != "") {
+            model = createMirageModel(modelName, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
+            if (!model) {
+                WARNING_LOG("Failed to load model for '%s', defaulting to cube.", hsonObject.type.c_str());
+                model = app->graphics.getModel("HLVL_CUBE");
+            }
+        }
+        else {
+            model = app->graphics.getModel("HLVL_CUBE");
+        }
     }
+    else {
+        model = app->graphics.getModel("HLVL_CUBE");
+    }
+    updateLocalMatrix();
+
+    if (!hsonObject.parentID.has_value())
+        resolve();
 }
 
 void Object::resolve() {
-    worldMatrix = getAbsoluteMatrix();
-
-    model->addInstance(guid.as_string(), worldMatrix);
+    updateWorldMatrix();
+    model->addInstance(guid.as_string(), worldMatrix * modelOffsetMatrix);
 }
 
 ObjectLayer& Object::getLayer() {
@@ -45,13 +52,69 @@ glm::mat4x4 Object::getAbsoluteMatrix() {
         return localMatrix;
 }
 
+void Object::updateLocalMatrix() {
+    auto& hsonObject = getLayer().hson.objects[guid];
+    localMatrix = glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, hsonObject.position.value()));
+    glm::quat rotation{ 1, 0, 0, 0, };
+    if (hsonObject.rotation.has_value()) {
+        auto ogQuat = hsonObject.rotation.value();
+        rotation = glm::quat{ ogQuat.w, ogQuat.x, ogQuat.y, ogQuat.z };
+    }
+    localMatrix *= glm::toMat4(rotation) * glm::scale({ 1 }, glm::vec3{ 1, 1, 1 });
+	glm::mat4x4 flipZ{ 1 };
+	flipZ[2][2] = -1;
+	localMatrix = flipZ * localMatrix * flipZ;
+}
+
+void Object::updateModelInstance() {
+    model->setWorldMatrix(guid.as_string(), worldMatrix * modelOffsetMatrix);
+}
+
+void Object::setPosition(const glm::vec3& position) {
+    auto& hsonObject = getLayer().hson.objects[guid];
+    hl::vec3 hlPos{ -position.x, position.y, position.z };
+    hsonObject.position = hlPos;
+    updateLocalMatrix();
+    updateWorldMatrix();
+    updateModelInstance();
+}
+
+void Object::setModel(const std::string& modelName) {
+    auto instanceName = guid.as_string();
+    auto absoluteMatrix = getAbsoluteMatrix();
+    model->removeInstance(instanceName);
+    model = createMirageModel(modelName, [instanceName, absoluteMatrix](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+        auto& instance = instances[instanceName];
+        instance.worldMatrix = absoluteMatrix;
+    });
+}
+
+hl::hson::object& Object::getHsonObject() {
+    return getLayer().hson.objects[guid];
+}
+
 void ObjectLayer::loadHson(IFile* file) {
     auto fileData = file->getFileData();
     hson.parse(fileData.data(), fileData.size());
 
+    auto* app = Application::instance;
+    auto& templateManager = app->templateManager;
+    auto& includeManager = app->includeManager;
     std::vector<Object*> needResolveObjects{};
+    std::unordered_set<std::string> objectTypes{};
     const std::string name = file->getName();
     for (auto& object : hson.objects) {
+        auto objectType = object.second.type;
+        if (!objectTypes.contains(objectType)) {
+            auto dependencies = templateManager.getDependencies(objectType);
+            if (dependencies.size() > 0) {
+                auto gameFolder = templateManager.getGameFolder();
+                for (auto& dependency : dependencies)
+                    includeManager.registerDirectory(gameFolder / dependency);
+            }
+            objectTypes.insert(objectType);
+        }
+
         auto& newObject = objects[object.first];
         newObject = std::move(std::make_unique<Object>());
         newObject->create(name, object.first);
@@ -68,6 +131,7 @@ void ObjectLayer::loadHson(IFile* file) {
 
 void ObjectManager::loadHsonSet(IFile* file) {
     layers[file->getName()].loadHson(file);
+    INFO_LOG("(ObjectManager) Successfully loaded set '%s'", file->getFullPath().string().c_str());
 }
 
 void ObjectManager::loadSets(IDirectory* directory) {

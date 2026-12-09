@@ -6,6 +6,8 @@ void Model::init(const ModelDescription& description, RenderContext& context) {
     meshResources = description.meshResources;
     instances = description.instances;
 
+    initializedInstanced = (instances.size() > 1) || description.instanced;
+
     unsigned int index{ 0 };
     for (const auto& [name, instance] : instances) {
         auto& instanceInfo = instanceInfos[name];
@@ -22,7 +24,7 @@ void Model::init(const ModelDescription& description, RenderContext& context) {
 }
 
 void Model::updateInstanceBuffer(RenderContext& context) {
-    if (instances.size() > 1) {
+    if (isInstanced()) {
         if (instanceBuffer.size() != instances.size()) {
             createInstanceBuffer();
             unsigned int instanceSize{ (unsigned int)(instances.size() * sizeof(ModelInstance)) };
@@ -62,7 +64,15 @@ void Model::setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatr
     unsigned int instanceIndex = instanceInfos[name].bufferIndex;
     auto& instance = instances[name];
     instance.worldMatrix = worldMatrix;
-    if (instances.size() > 1) {
+
+    auto& instanceInfo = instanceInfos[name];
+    for (auto* meshResource : meshResources) {
+        auto& aabb = instanceInfo.aabbs.emplace_back();
+        aabb = meshResource->aabb;
+        aabb.transform(instance.worldMatrix);
+    }
+
+    if (isInstanced()) {
         instanceBuffer[instanceIndex].worldMatrix = worldMatrix;
         updateGPUInstanceBuffer(instanceIndex);
     }
@@ -120,4 +130,11 @@ void Model::setVisibility(const std::string& name, bool visible) {
         instanceInfo.visible = visible;
         updateInstanceBuffer(Graphics::instance->renderContext);
     }
+}
+
+void Model::changeInstanceName(const std::string& oldName, const std::string& newName) {
+    instances[newName] = instances[oldName];
+    instanceInfos[newName] = instanceInfos[oldName];
+    instances.erase(oldName);
+    instanceInfos.erase(oldName);
 }

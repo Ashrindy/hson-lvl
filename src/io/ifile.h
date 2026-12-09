@@ -20,6 +20,8 @@ public:
     virtual size_t getFileSize() = 0;
     virtual std::vector<char> getFileData() = 0;
     virtual std::unique_ptr<IDirectory> getParent() = 0;
+    virtual std::filesystem::path getFullPath() = 0;
+    virtual bool isVirtual() = 0;
     virtual ~IFile() = default;
 
     static std::unique_ptr<IFile> getFile(const std::filesystem::path& path);

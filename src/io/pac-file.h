@@ -16,6 +16,8 @@ public:
     virtual size_t getFileSize() override;
     virtual std::vector<char> getFileData() override;
     virtual std::unique_ptr<IDirectory> getParent() override;
+    virtual std::filesystem::path getFullPath() override;
+    virtual bool isVirtual() override;
 
     inline PACFile(const std::filesystem::path& path, hl::archive_entry& archiveEntry) : path{ path }, archiveEntry{ archiveEntry } {}
 };

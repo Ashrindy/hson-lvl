@@ -1,0 +1,87 @@
+#pragma once
+#include <lua.hpp>
+#include "../object-manager.h"
+#include <hedgelib/sets/hl_hson.h>
+
+#define CHECK_CLASS(TYPE, LUANAME, INDEX) (TYPE*)luaL_checkudata(l, INDEX, LUANAME##_METATABLE)
+#define DECLARE_CLASS(TYPE, LUANAME) static constexpr const char* LUANAME##_METATABLE = #LUANAME;
+#define DECLARE_CLASS_FUNCTION(LUANAME, FUNCNAME) int LUANAME##_##FUNCNAME(lua_State* l);
+#define DECLARE_CLASS_CONSTRUCTOR(LUANAME) int LUANAME##_New(lua_State* l);
+#define DECLARE_CLASS_DESTRUCTOR(LUANAME) int LUANAME##_GC(lua_State* l);
+
+#define PUSH_CLASS(LUANAME, TYPE, VALUE) TYPE* LUANAME##UserData = (TYPE*)lua_newuserdatauv(l, sizeof(TYPE), 0); \
+    *LUANAME##UserData = VALUE; \
+    luaL_getmetatable(l, LUANAME##_METATABLE); \
+    lua_setmetatable(l, -2);
+
+#define DEFINE_CLASS_FUNCTION(LUANAME, FUNCNAME) int LUANAME##_##FUNCNAME(lua_State* l)
+#define DEFINE_CLASS_CONSTRUCTOR(LUANAME) int LUANAME##_New(lua_State* l)
+#define DEFINE_CLASS_DESTRUCTOR(LUANAME) int LUANAME##_GC(lua_State* l)
+
+#define DEFINE_CLASS(LUANAME, REGISTER_BODY) { \
+	luaL_newmetatable(l, LUANAME##_METATABLE); \
+	REGISTER_BODY \
+}
+#define CLASS_OPERATORS(REGISTER_BODY) REGISTER_BODY
+#define CLASS_FUNCTIONS(REGISTER_BODY) { \
+    lua_newtable(l); \
+    REGISTER_BODY \
+    lua_setfield(l, -2, "__index"); \
+    lua_pop(l, 1); \
+}
+#define CLASS_FUNCTION(LUANAME, FUNCNAME, LUAFUNCNAME) lua_pushcfunction(l, LUANAME##_##FUNCNAME); lua_setfield(l, -2, #LUAFUNCNAME);
+#define CLASS_CONSTRUCTOR(LUANAME) { \
+    lua_newtable(l); \
+    lua_pushcfunction(l, LUANAME##_New); \
+    lua_setfield(l, -2, "new"); \
+    lua_setglobal(l, #LUANAME); \
+}
+#define CLASS_DESTRUCTOR(LUANAME) { \
+    lua_newtable(l); \
+    lua_pushcfunction(l, LUANAME##_GC); \
+    lua_setfield(l, -2, "__gc"); \
+}
+
+// Declarations
+DECLARE_CLASS(glm::vec3, Vector3)
+DECLARE_CLASS_CONSTRUCTOR(Vector3)
+
+DECLARE_CLASS(glm::mat4x4, Matrix4x4)
+DECLARE_CLASS_CONSTRUCTOR(Matrix4x4)
+
+DECLARE_CLASS(hl::radix_tree<hl::hson::parameter>, Parameters)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterFloat)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterInt)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterUInt)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterString)
+
+DECLARE_CLASS(Object, Object)
+DECLARE_CLASS_FUNCTION(Object, GetParameters)
+
+static void registerAPI(lua_State* l) {
+    DEFINE_CLASS(
+        Vector3,
+        CLASS_FUNCTIONS()
+        CLASS_CONSTRUCTOR(Vector3)
+    );
+    DEFINE_CLASS(
+        Matrix4x4,
+        CLASS_FUNCTIONS()
+        CLASS_CONSTRUCTOR(Matrix4x4)
+    );
+    DEFINE_CLASS(
+        Parameters,
+        CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Parameters, GetParameterFloat,   getParameterFloat)
+            CLASS_FUNCTION(Parameters, GetParameterInt,     getParameterInt)
+            CLASS_FUNCTION(Parameters, GetParameterUInt,    getParameterUInt)
+            CLASS_FUNCTION(Parameters, GetParameterString,  getParameterString)
+        )
+    );
+    DEFINE_CLASS(
+        Object,
+        CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Object, GetParameters, getParameters)
+        )
+    );
+}

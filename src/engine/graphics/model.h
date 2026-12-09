@@ -9,6 +9,7 @@ struct ModelInstance {
 struct ModelDescription {
     std::vector<MeshResource*> meshResources{};
     std::unordered_map<std::string, ModelInstance> instances{};
+    bool instanced{ false };
 };
 
 class Model {
@@ -26,6 +27,7 @@ public:
 
     std::unique_ptr<plume::RenderBuffer> instanceDataBuffer{};
     plume::RenderVertexBufferView instanceDataBufferView{};
+    bool initializedInstanced{ false };
 
     bool visible{ true };
 
@@ -40,4 +42,8 @@ public:
     void removeInstance(const std::string& name);
     const glm::mat4x4& getWorldMatrix(const std::string& name);
     void setVisibility(const std::string& name, bool visible);
+    void changeInstanceName(const std::string& oldName, const std::string& newName);
+    inline bool isInstanced() const {
+        return initializedInstanced;
+    }
 };

@@ -12,53 +12,7 @@ void BasicPipeline::init(RenderContext& context) {
     cBufferDesc.heapType = plume::RenderHeapType::UPLOAD;
     mainCBuffer = context.device->createBuffer(cBufferDesc);
 
-    /*plume::RenderTextureDesc texDesc{};
-    texDesc.dimension = plume::RenderTextureDimension::TEXTURE_2D;
-    texDesc.width = 1280;
-    texDesc.height = 720;
-    texDesc.arraySize = 1;
-    texDesc.depth = 1;
-    texDesc.mipLevels = 1;
-    texDesc.format = plume::RenderFormat::B8G8R8A8_UNORM;
-    texDesc.flags = plume::RenderTextureFlag::RENDER_TARGET;
-    screenTex = context.device->createTexture(texDesc);
-
-    plume::RenderTextureDesc dtexDesc{};
-    dtexDesc.dimension = plume::RenderTextureDimension::TEXTURE_2D;
-    dtexDesc.width = 1280;
-    dtexDesc.height = 720;
-    dtexDesc.arraySize = 1;
-    dtexDesc.depth = 1;
-    dtexDesc.mipLevels = 1;
-    dtexDesc.format = plume::RenderFormat::D32_FLOAT_S8_UINT;
-    dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
-    screenDTex = context.device->createTexture(dtexDesc);
-
-    plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT_S8_UINT) };
-    dtexViewDesc.mipLevels = 1;
-    screenDTexView = screenDTex->createTextureView(dtexViewDesc);
-
-    plume::RenderFramebufferDesc fbDesc{};
-    const plume::RenderTexture* attachments = screenTex.get();
-    fbDesc.colorAttachments = &attachments;
-    fbDesc.colorAttachmentsCount = 1;
-    fbDesc.depthAttachment = screenDTex.get();
-    fbDesc.depthAttachmentView = screenDTexView.get();
-    screenFb = context.device->createFramebuffer(fbDesc);
-
-    plume::RenderDescriptorRange dr{};
-    dr.type = plume::RenderDescriptorRangeType::TEXTURE;
-    dr.count = 1;
-
-    plume::RenderDescriptorSetDesc dcDesc{};
-    dcDesc.descriptorRanges = &dr;
-    dcDesc.descriptorRangesCount = 1;
-    screenDs = context.device->createDescriptorSet(dcDesc);
-
-    screenDs->setTexture(0, screenTex.get(), plume::RenderTextureLayout::COLOR_WRITE);*/
-
-    pipelineInfo.camera = new Camera{};
-    pipelineInfo.camera->setPosition({ 1, 1, -10 });
+    //resize(1280, 720, context);
 
     Graphics::instance->addListener(this);
 }
@@ -90,7 +44,7 @@ void BasicPipeline::render(RenderContext& context) {
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
             commandList->setPipeline(meshResource->pipeline.get());
 
-            if (model->instances.size() > 1) {
+            if (model->isInstanced()) {
                 plume::RenderVertexBufferView views[2] {
                     meshResource->vertexBufferView,
                     model->instanceDataBufferView
@@ -135,3 +89,59 @@ void BasicPipeline::shutdown() {
 void BasicPipeline::meshResourceAdded(MeshResource* meshResource) {
     meshResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
 }
+
+/*void BasicPipeline::resize(unsigned int width, unsigned int height, RenderContext& context) {
+    screenDs.reset();
+    screenFb.reset();
+    screenDTexView.reset();
+    screenDTex.reset();
+    screenTex.reset();
+
+    this->width = width;
+    this->height = height;
+
+    plume::RenderTextureDesc texDesc{};
+    texDesc.dimension = plume::RenderTextureDimension::TEXTURE_2D;
+    texDesc.width = width;
+    texDesc.height = height;
+    texDesc.arraySize = 1;
+    texDesc.depth = 1;
+    texDesc.mipLevels = 1;
+    texDesc.format = plume::RenderFormat::B8G8R8A8_UNORM;
+    texDesc.flags = plume::RenderTextureFlag::RENDER_TARGET;
+    screenTex = context.device->createTexture(texDesc);
+
+    plume::RenderTextureDesc dtexDesc{};
+    dtexDesc.dimension = plume::RenderTextureDimension::TEXTURE_2D;
+    dtexDesc.width = width;
+    dtexDesc.height = height;
+    dtexDesc.arraySize = 1;
+    dtexDesc.depth = 1;
+    dtexDesc.mipLevels = 1;
+    dtexDesc.format = plume::RenderFormat::D32_FLOAT_S8_UINT;
+    dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
+    screenDTex = context.device->createTexture(dtexDesc);
+
+    plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT_S8_UINT) };
+    dtexViewDesc.mipLevels = 1;
+    screenDTexView = screenDTex->createTextureView(dtexViewDesc);
+
+    plume::RenderFramebufferDesc fbDesc{};
+    const plume::RenderTexture* attachments = screenTex.get();
+    fbDesc.colorAttachments = &attachments;
+    fbDesc.colorAttachmentsCount = 1;
+    fbDesc.depthAttachment = screenDTex.get();
+    fbDesc.depthAttachmentView = screenDTexView.get();
+    screenFb = context.device->createFramebuffer(fbDesc);
+
+    plume::RenderDescriptorRange dr{};
+    dr.type = plume::RenderDescriptorRangeType::TEXTURE;
+    dr.count = 1;
+
+    plume::RenderDescriptorSetDesc dcDesc{};
+    dcDesc.descriptorRanges = &dr;
+    dcDesc.descriptorRangesCount = 1;
+    screenDs = context.device->createDescriptorSet(dcDesc);
+
+    screenDs->setTexture(0, screenTex.get(), plume::RenderTextureLayout::SHADER_READ);
+}*/

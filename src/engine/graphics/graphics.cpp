@@ -59,6 +59,7 @@ void Graphics::init() {
     renderWindow = (plume::RenderWindow)AppWindow::instance->getNativeWindow();
 
     swapChain = renderContext.commandQueue->createSwapChain({ renderWindow, plume::RenderFormat::B8G8R8A8_UNORM, FRAMES_IN_FLIGHT });
+    swapChain->setVsyncEnabled(false);
     swapChain->resize();
 
     createFramebuffers();

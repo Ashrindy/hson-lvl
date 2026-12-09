@@ -49,3 +49,10 @@ std::unique_ptr<IDirectory> PACFile::getParent() {
     return std::move(std::make_unique<PACDirectory>(pacPath, Application::instance->pacManager.pacs[pacPath]));
 }
 
+std::filesystem::path PACFile::getFullPath() {
+    return path;
+}
+
+bool PACFile::isVirtual() {
+    return true;
+}

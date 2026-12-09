@@ -46,6 +46,13 @@ add_executable(hson-lvl
     "engine/include-manager.cpp"
     "engine/terrain-manager.h"
     "engine/terrain-manager.cpp"
+    "engine/templates/lua-api.h"
+    "engine/templates/vector3.cpp"
+    "engine/templates/matrix4x4.cpp"
+    "engine/templates/object.cpp"
+    "engine/templates/object-parameters.cpp"
+    "engine/template-manager.h"
+    "engine/template-manager.cpp"
     "engine/texture-streaming-manager.h"
     "engine/texture-streaming-manager.cpp"
     "engine/pac-manager.h"
@@ -81,8 +88,12 @@ add_executable(hson-lvl
     "ui/panels/test-panel.cpp"
     "ui/panels/terrain-hierarchy.h"
     "ui/panels/terrain-hierarchy.cpp"
+    "ui/panels/object-hierarchy.h"
+    "ui/panels/object-hierarchy.cpp"
     "ui/panels/log-view.h"
     "ui/panels/log-view.cpp"
+    "ui/panels/viewport.h"
+    "ui/panels/viewport.cpp"
 )
 
 set_property(TARGET hson-lvl PROPERTY CXX_STANDARD 20)
@@ -118,3 +129,11 @@ add_custom_target(compile_shaders
 )
 
 add_dependencies(hson-lvl compile_shaders)
+
+add_custom_command(
+    TARGET hson-lvl
+    PRE_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${HSON_LVL_TEMPLATES}
+        ${CMAKE_BINARY_DIR}/src/templates
+)

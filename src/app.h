@@ -8,6 +8,7 @@
 #include "engine/texture-streaming-manager.h"
 #include "engine/pac-manager.h"
 #include "engine/object-manager.h"
+#include "engine/template-manager.h"
 #include "frame-timer.h"
 #include <queue>
 #include <functional>
@@ -24,6 +25,7 @@ public:
     TextureStreamingManager textureStreamingManager{};
     PACManager pacManager{};
     ObjectManager objectManager{};
+    TemplateManager templateManager{};
     FrameTimer frameTimer{};
 
     std::queue<std::function<void()>> preRenderActions{};

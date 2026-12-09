@@ -15,6 +15,8 @@ public:
     virtual size_t getFileSize() override;
     virtual std::vector<char> getFileData() override;
     virtual std::unique_ptr<IDirectory> getParent() override;
+    virtual std::filesystem::path getFullPath() override;
+    virtual bool isVirtual() override;
     virtual ~File() override;
 
     File(const std::filesystem::path& filepath, const char* mode);

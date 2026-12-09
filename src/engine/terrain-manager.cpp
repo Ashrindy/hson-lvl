@@ -54,45 +54,7 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
     auto& terrainSet = terrainSets.emplace_back();
     terrainSet.name = file->getName();
     for (const auto& [name, set] : pointsByName) {
-        std::unique_ptr<IFile> file{ includeManager.getFile(std::string{ name } + ".terrain-model") };
-
-        if (!file)
-            file = includeManager.getFile(std::string{ name } + ".model");
-
-        if (file) {
-            std::vector<char> modelData{};
-
-            char signature[8];
-            file->read(signature, sizeof(signature), 1, false);
-            if (memcmp(signature, "NEDARCV1", 8) == 0)
-                modelData = loadNeedleArchive(file.get());
-            else
-                modelData = file->getFileData();
-            
-            std::vector<hl::hh::mirage::mesh_group> meshGroups{};
-
-            MemoryFile memFile{ modelData };
-            if (isTerrainModel(&memFile)) {
-                LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, modelData.data());
-                meshGroups = std::move(terrainModel.meshGroups);
-            }
-            else {
-                LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, modelData.data());
-                meshGroups = std::move(skeletalModel.meshGroups);
-            }
-
-            ModelDescription modelDesc{};
-            bool modelExists{ false };
-            auto& instances = modelDesc.instances;
-            Model* model{ nullptr };
-            if (auto* existingModel = Graphics::instance->getModel(name)) {
-                modelExists = true;
-                model = existingModel;
-            }
-            else {
-                model = new Model{};
-            }
-
+        createMirageModel(name, [&set, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set) {
                 auto& newInstance = instances[instance.instanceName.get()];
@@ -100,27 +62,15 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
                     glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, instance.position)) *
                     glm::toMat4(glm::quat{ CONV_HL_MATH(glm::vec3, instance.rotation) }) *
                     glm::scale({ 1 }, CONV_HL_MATH(glm::vec3, instance.scale));
-				glm::mat4x4 flipX{ 1 };
-				flipX[0][0] = -1;
-				newInstance.worldMatrix = flipX * newInstance.worldMatrix * flipX;
-
+                glm::mat4x4 flipZ{ 1 };
+                flipZ[2][2] = -1;
+                newInstance.worldMatrix = flipZ * newInstance.worldMatrix * flipZ;
                 auto& terrainInstance = terrainSet.instances.emplace_back();
                 terrainInstance.name = instance.instanceName.get();
                 terrainInstance.model = model;
                 instanceIndex++;
             }
-
-            if (modelExists) {
-                model->addInstances(instances);
-            }
-            else {
-                modelDesc.meshResources = loadMirageModel(meshGroups, modelDesc.instances.size() > 1);
-
-			    model->init(modelDesc, Graphics::instance->renderContext);
-
-			    Graphics::instance->models[name] = model;
-            }
-        }
+        });
     }
 }
 
@@ -148,73 +98,24 @@ void TerrainManager::loadDensity(IDirectory* path) {
     for (const auto& [id, set] : sortedInstances) {
         std::string modelName{ rawDensitySetting->models[rawDensitySetting->lodGroupReferences[rawDensitySetting->lodGroups[id].lodGroupReferenceOffset].index].name.get() };
 
-        std::unique_ptr<IFile> file{ includeManager.getFile(modelName + ".terrain-model") };
-
-        if (!file)
-            file = includeManager.getFile(modelName + ".model");
-
-        if (file) {
-            std::vector<char> modelData{};
-
-            char signature[8];
-            file->read(signature, sizeof(signature), 1, false);
-            if (memcmp(signature, "NEDARCV1", 8) == 0)
-                modelData = loadNeedleArchive(file.get());
-            else
-                modelData = file->getFileData();
-            
-            std::vector<hl::hh::mirage::mesh_group> meshGroups{};
-
-            MemoryFile memFile{ modelData };
-            if (isTerrainModel(&memFile)) {
-                LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, modelData.data());
-                meshGroups = std::move(terrainModel.meshGroups);
-            }
-            else {
-                LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, modelData.data());
-                meshGroups = std::move(skeletalModel.meshGroups);
-            }
-
-            ModelDescription modelDesc{};
-            bool modelExists{ false };
-            auto& instances = modelDesc.instances;
-            Model* model{ nullptr };
-            if (auto* existingModel = Graphics::instance->getModel(modelName)) {
-                modelExists = true;
-                model = existingModel;
-            }
-            else {
-                model = new Model{};
-            }
-
+        createMirageModel(modelName, [&set](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set) {
                 auto& newInstance = instances[std::to_string(instanceIndex)];
                 newInstance.worldMatrix = 
                     glm::translate({ 1 }, CONV_HL_MATH(glm::vec3, instance.position)) *
-                    glm::toMat4(glm::quat{ CONV_HL_MATH(glm::vec3, instance.rotation) }) *
+                    glm::toMat4(CONV_HL_MATH(glm::quat, instance.rotation)) *
                     glm::scale({ 1 }, CONV_HL_MATH(glm::vec3, instance.scale));
-				glm::mat4x4 flipX{ 1 };
-				flipX[0][0] = -1;
-				newInstance.worldMatrix = flipX * newInstance.worldMatrix * flipX;
+                glm::mat4x4 flipZ{ 1 };
+                flipZ[2][2] = -1;
+                newInstance.worldMatrix = flipZ * newInstance.worldMatrix * flipZ;
 
                 /*auto& terrainInstance = terrainSet.instances.emplace_back();
                 terrainInstance.name = instance.instanceName.get();
                 terrainInstance.model = model;*/
                 instanceIndex++;
             }
-
-            if (modelExists) {
-                model->addInstances(instances);
-            }
-            else {
-                modelDesc.meshResources = loadMirageModel(meshGroups, modelDesc.instances.size() > 1);
-
-			    model->init(modelDesc, Graphics::instance->renderContext);
-
-			    Graphics::instance->models[modelName] = model;
-            }
-        }
+        });
     }
 }
 

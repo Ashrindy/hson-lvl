@@ -11,6 +11,7 @@ endif()
 project("hson-lvl")
 
 set(HSON_LVL_TOOLS ${CMAKE_SOURCE_DIR}/tools)
+set(HSON_LVL_TEMPLATES ${CMAKE_SOURCE_DIR}/templates)
 
 add_subdirectory("src")
 add_subdirectory("external")

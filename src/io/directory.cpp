@@ -1,5 +1,7 @@
 #include "directory.h"
+#include "pac-directory.h"
 #include "file.h"
+#include "../app.h"
 
 std::vector<std::unique_ptr<IFile>> Directory::getFiles() {
     std::vector<std::unique_ptr<IFile>> files{};
@@ -20,6 +22,10 @@ std::unique_ptr<IFile> Directory::getFile(const std::string& name) {
 }
 
 bool Directory::containsFile(const std::string& name) {
+    return std::filesystem::exists(path / name);
+}
+
+bool Directory::containsDirectory(const std::string& name) {
     return std::filesystem::exists(path / name);
 }
 
@@ -49,14 +55,19 @@ std::vector<std::unique_ptr<IFile>> Directory::getFilesByExtension(const std::st
 std::vector<std::unique_ptr<IDirectory>> Directory::getDirectories() {
     std::vector<std::unique_ptr<IDirectory>> dirs{};
     for (auto dir : std::filesystem::directory_iterator{ path }) {
-        if (dir.is_directory()) {
+        if (dir.is_directory())
             dirs.emplace_back(std::move(std::make_unique<Directory>(dir.path())));
-        }
         else if (dir.is_regular_file() && dir.path().extension() == ".pac") {
-
+            auto& pacManager = Application::instance->pacManager;
+            pacManager.registerPac(dir.path());
+            dirs.emplace_back(std::move(std::make_unique<PACDirectory>(dir.path(), pacManager.pacs[dir.path()])));
         }
     }
     return dirs;
+}
+
+std::unique_ptr<IDirectory> Directory::getDirectoryByName(const std::string& name) {
+    return IDirectory::getDirectory(path / name);
 }
 
 std::filesystem::path Directory::getFullPath() {

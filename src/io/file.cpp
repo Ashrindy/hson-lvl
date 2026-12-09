@@ -53,6 +53,14 @@ File::File(const std::filesystem::path& filepath, const char* mode) : filepath{ 
     file = fopen(filepath.string().c_str(), mode);
 }
 
+std::filesystem::path File::getFullPath() {
+    return filepath;
+}
+
+bool File::isVirtual() {
+    return false;
+}
+
 File::~File() {
     close();
 }

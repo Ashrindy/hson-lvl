@@ -17,3 +17,6 @@
 [submodule "dds_image"]
 	path = external/dds_image
 	url = https://github.com/angryzor/dds_image
+[submodule "imguizmo"]
+	path = external/imguizmo
+	url = https://github.com/CedricGuillemet/ImGuizmo

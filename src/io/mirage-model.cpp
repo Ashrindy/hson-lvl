@@ -5,7 +5,9 @@
 #include "../engine/graphics/helpers.h"
 #include <hedgelib/materials/hl_hh_material.h>
 #include "hedgelib-helpers.h"
+#include "needle-archive.h"
 #include "file.h"
+#include "memory-file.h"
 
 constexpr static plume::RenderFormat toPlume(const hl::hh::mirage::raw_vertex_format format) {
 	switch (format) {
@@ -88,6 +90,29 @@ constexpr static const char* toPlume(const hl::hh::mirage::raw_vertex_type type)
 	}
 }
 
+std::vector<hl::hh::mirage::mesh_group> loadMeshGroups(IFile* file) {
+	std::vector<char> modelData{};
+
+    char signature[8];
+    file->read(signature, sizeof(signature), 1, false);
+    if (memcmp(signature, "NEDARCV1", 8) == 0)
+        modelData = loadNeedleArchive(file);
+    else
+        modelData = file->getFileData();
+
+    MemoryFile memFile{ modelData };
+    if (isTerrainModel(&memFile)) {
+        LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, modelData.data());
+        return std::move(terrainModel.meshGroups);
+    }
+    else {
+        LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, modelData.data());
+        return std::move(skeletalModel.meshGroups);
+    }
+
+	return {};
+}
+
 inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling) {
     std::vector<TextureResource*> textureResources;
 
@@ -109,7 +134,7 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backc
     return textureResources;
 }
 
-void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources) {
+void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources, bool translucency) {
     std::vector<plume::RenderInputElement> vertexLayout;
 	unsigned int elementIndex{ 0 };
 	unsigned int positionOffset{ 0 };
@@ -125,8 +150,8 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
     unsigned char* vertices = new unsigned char[verticesSize];
     memcpy(vertices, mesh.vertices.get(), verticesSize);
 	for (auto x = 0; x < mesh.vertexCount; x++) {
-		float* posX = (float*)&vertices[(x * stride) + positionOffset];
-		(*posX) *= -1;
+		float* posZ = (float*)&vertices[(x * stride) + positionOffset + 8];
+		(*posZ) *= -1;
 	}
 
     size_t indicesSize = mesh.faces.size() * sizeof(unsigned short);
@@ -145,7 +170,7 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
     if (auto materialFile = Application::instance->includeManager.getFile(mesh.material.name() + ".material"))
         meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling);
 
-	meshDesc.enableAlphaBlending = true;
+	meshDesc.enableAlphaBlending = translucency;
 	meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
 
 	meshResources.push_back(Graphics::instance->registerMeshResource(meshDesc));
@@ -164,11 +189,57 @@ std::vector<MeshResource*> loadMirageModel(const std::vector<hl::hh::mirage::mes
 	}
 
     std::vector<MeshResource*> meshResources{};
-    for (auto& mesh : meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources);
-    for (auto& mesh : meshGroups[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResources);
-    for (auto& mesh : meshGroups[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResources);
+    for (auto& mesh : meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources, false);
+    for (auto& mesh : meshGroups[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResources, true);
+    for (auto& mesh : meshGroups[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResources, true);
 
     return meshResources;
+}
+
+Model* createMirageModel(const std::string& name, IFile* modelFile, const std::function<void(std::unordered_map<std::string, ModelInstance>&, Model*)>& instanceCreation, bool forceInstance) {
+	auto meshGroups = loadMeshGroups(modelFile);
+
+    ModelDescription modelDesc{};
+    bool modelExists{ false };
+    auto& instances = modelDesc.instances;
+    Model* model{ nullptr };
+    if (auto* existingModel = Graphics::instance->getModel(name)) {
+        modelExists = true;
+        model = existingModel;
+    }
+    else {
+        model = new Model{};
+    }
+
+	instanceCreation(instances, model);
+
+    if (modelExists) {
+        model->addInstances(instances);
+    }
+    else {
+		bool instanced = (modelDesc.instances.size() > 1) || forceInstance;
+        modelDesc.meshResources = loadMirageModel(meshGroups, instanced);
+		modelDesc.instanced = forceInstance;
+	    model->init(modelDesc, Graphics::instance->renderContext);
+	    Graphics::instance->models[name] = model;
+    }
+
+	return model;
+}
+
+Model* createMirageModel(const std::string& name, const std::function<void(std::unordered_map<std::string, ModelInstance>&, Model*)>& instanceCreation, bool forceInstance) {
+	auto& includeManager = Application::instance->includeManager;
+	Model* model{ nullptr };
+
+	std::unique_ptr<IFile> file{ includeManager.getFile(std::string{ name } + ".terrain-model") };
+
+    if (!file)
+        file = includeManager.getFile(std::string{ name } + ".model");
+
+    if (file)
+        model = createMirageModel(name, file.get(), instanceCreation, forceInstance);
+
+	return model;
 }
 
 bool isTerrainModel(IFile* file) {
