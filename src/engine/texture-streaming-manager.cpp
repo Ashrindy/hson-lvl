@@ -12,6 +12,8 @@ void TextureStreamingManager::registerPackageFolder(const std::filesystem::path&
 void TextureStreamingManager::registerPackage(const std::filesystem::path& path) {
     if (!std::filesystem::exists(path)) return;
 
+    INFO_LOG("(TextureStreamingManager) Successfully loaded texture streaming package '%s'", path.string().c_str());
+
     std::string packageName = path.stem().string();
     if (packages.contains(packageName)) return;
 

@@ -6,4 +6,5 @@ void PACManager::registerPac(const std::filesystem::path& path) {
 
     auto& pac = pacs[path];
     pac.archive = hl::pacx::load(path);
+    INFO_LOG("(PACManager) Successfully loaded PAC '%s'", path.string().c_str());
 }

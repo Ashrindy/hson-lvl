@@ -1,10 +1,22 @@
 #include "log.h"
 #include <cstdarg>
 
+LogHandler handler{};
+LogHandler* LogHandler::instance = &handler;
+
+#define INFO_STRING "[INFO] "
+#define INFO_STRING_LENGTH 7
 void vInfo(const char* log, va_list args) {
-	printf("[INFO] ");
+	printf(INFO_STRING);
 
 	vprintf(log, args);
+	int size = vsnprintf(nullptr, 0, log, args) + INFO_STRING_LENGTH;
+	if (size > INFO_STRING_LENGTH) {
+		std::string result{ INFO_STRING };
+		result.resize((size_t)size);
+		vsnprintf(result.data() + INFO_STRING_LENGTH, result.size() + 1, log, args);
+		handler.logInfo(result);
+	}
 
 	printf("\n");
 }
@@ -18,12 +30,22 @@ void info(const char* log, ...) {
 
 void info(const std::string& log) {
 	printf("[INFO] %s\n", log.c_str());
+	handler.logInfo(log);
 }
 
+#define ERROR_STRING "[ERROR] "
+#define ERROR_STRING_LENGTH 8
 void vError(const char* log, va_list args) {
-	printf("[ERROR] ");
+	printf(ERROR_STRING);
 
 	vprintf(log, args);
+	int size = vsnprintf(nullptr, 0, log, args) + ERROR_STRING_LENGTH;
+	if (size > ERROR_STRING_LENGTH) {
+		std::string result{ ERROR_STRING };
+		result.resize((size_t)size);
+		vsnprintf(result.data() + ERROR_STRING_LENGTH, result.size() + 1, log, args);
+		handler.logError(result);
+	}
 
 	printf("\n");
 }
@@ -37,4 +59,34 @@ void error(const char* log, ...) {
 
 void error(const std::string& log) {
 	printf("[ERROR] %s\n", log.c_str());
+	handler.logError(log);
+}
+
+#define WARNING_STRING "[WARNING] "
+#define WARNING_STRING_LENGTH 10
+void vWarning(const char* log, va_list args) {
+	printf(WARNING_STRING);
+
+	vprintf(log, args);
+	int size = vsnprintf(nullptr, 0, log, args) + WARNING_STRING_LENGTH;
+	if (size > WARNING_STRING_LENGTH) {
+		std::string result{ WARNING_STRING };
+		result.resize((size_t)size);
+		vsnprintf(result.data() + WARNING_STRING_LENGTH, result.size() + 1, log, args);
+		handler.logWarning(result);
+	}
+
+	printf("\n");
+}
+
+void warning(const char* log, ...) {
+    va_list args;
+	va_start(args, log);
+	vWarning(log, args);
+	va_end(args);
+}
+
+void warning(const std::string& log) {
+	printf("[WARNING] %s\n", log.c_str());
+	handler.logWarning(log);
 }

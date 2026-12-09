@@ -5,6 +5,7 @@ void IncludeManager::registerDirectory(const std::filesystem::path& directory) {
     for (auto& dir : includeDirectories) if (dir->getFullPath() == directory) return;
         
     includeDirectories.push_back(std::move(IDirectory::getDirectory(directory)));
+    INFO_LOG("(IncludeManager) Successfully registered include '%s'", directory.string().c_str());
 }
 
 std::unique_ptr<IFile> IncludeManager::getFile(const std::string& filename) const {

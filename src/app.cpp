@@ -8,6 +8,7 @@
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
 #include "ui/panels/terrain-hierarchy.h"
+#include "ui/panels/log-view.h"
 
 Application* Application::instance = nullptr;
 double Application::loadTime{ 0 };
@@ -20,6 +21,7 @@ void Application::init() {
     imguiManager.init();
     imguiManager.desktop->addPanel<TestPanel>();
     imguiManager.desktop->addPanel<TerrainHierarchy>();
+    imguiManager.desktop->addPanel<LogView>();
 
     graphics.init();
     graphics.addPipeline<BasicPipeline>()->pipelineInfo.camera = cameraManager.mainCamera;
