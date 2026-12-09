@@ -26,10 +26,10 @@ A wrapper for `hl::radix_tree<hl::hson::parameter>`.
 
 #### Functions
 
-- `GetParameterFloat(string name)` - get the value of a float parameter based on name
-- `GetParameterInt(string name)` - get the value of a int parameter based on name
-- `GetParameterUInt(string name)` - get the value of a uint parameter based on name
-- `GetParameterString(string name)` - get the value of a string parameter based on name
+- `getParameterFloat(string name)` - get the value of a float parameter based on name
+- `getParameterInt(string name)` - get the value of a int parameter based on name
+- `getParameterUInt(string name)` - get the value of a uint parameter based on name
+- `getParameterString(string name)` - get the value of a string parameter based on name
 
 ### Object
 
@@ -37,7 +37,7 @@ A wrapper for `Object`.
 
 #### Functions
 
-- `parameters()` - get the parameters of the object (returns the custom [ObjectParameters](#ObjectParameters) class)
+- `getParameters()` - get the parameters of the object (returns the custom [ObjectParameters](#ObjectParameters) class)
 
 ## Interface
 
