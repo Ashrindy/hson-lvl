@@ -64,4 +64,4 @@ It's done this way, to make it easier to store variables, for i.e. animations. T
 
 - `getModelName(ObjectParameters obj)` - called, when the editor is loading the object type, for getting the model name. Returns a string.
 - `getModelOffset(ObjectParameters obj)` - called, when the editor is loading the object type, for getting the model position, rotation and scale offset. Returns [Matrix4x4](#Matrix4x4).
-- `getDependencies()` - called before loading object model, to load the necessary directories. Returns one or more strings, contains paths relative to the game folder.
+- `getDependencies()` - called before loading object model, to load the necessary directories. Returns one or more strings, containing paths relative to the game folder.
