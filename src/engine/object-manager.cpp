@@ -14,21 +14,11 @@ void Object::create(const std::string& layerName, const hl::guid& guid) {
     auto* app = Application::instance;
     auto& templateManager = app->templateManager;
     if (templateManager.containsObjectType(hsonObject.type)) {
-        auto modelName = templateManager.getModelName(hsonObject.type, hsonObject.parameters);
-        modelOffsetMatrix = templateManager.getModelOffset(hsonObject.type, hsonObject.parameters);
-        if (modelName != "") {
-            model = createMirageModel(modelName, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
-            if (!model) {
-                WARNING_LOG("Failed to load model for '%s', defaulting to cube.", hsonObject.type.c_str());
-                model = app->graphics.getModel("HLVL_CUBE");
-            }
-        }
-        else {
-            model = app->graphics.getModel("HLVL_CUBE");
-        }
+        templateManager.initializeObject(hsonObject.type, this);
     }
     else {
-        model = app->graphics.getModel("HLVL_CUBE");
+        auto& visual = visualModels["BASE"];
+        visual.model = app->graphics.getModel("HLVL_CUBE");
     }
     updateLocalMatrix();
 
@@ -38,7 +28,8 @@ void Object::create(const std::string& layerName, const hl::guid& guid) {
 
 void Object::resolve() {
     updateWorldMatrix();
-    model->addInstance(guid.as_string(), worldMatrix * modelOffsetMatrix);
+    for (const auto& [name, visual] : visualModels)
+        visual.model->addInstance(guid.as_string(), worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
 }
 
 ObjectLayer& Object::getLayer() {
@@ -66,8 +57,9 @@ void Object::updateLocalMatrix() {
 	localMatrix = flipZ * localMatrix * flipZ;
 }
 
-void Object::updateModelInstance() {
-    model->setWorldMatrix(guid.as_string(), worldMatrix * modelOffsetMatrix);
+void Object::updateModelInstances() {
+    for (const auto& [name, visual] : visualModels)
+        visual.model->setWorldMatrix(guid.as_string(), worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
 }
 
 void Object::setPosition(const glm::vec3& position) {
@@ -76,17 +68,53 @@ void Object::setPosition(const glm::vec3& position) {
     hsonObject.position = hlPos;
     updateLocalMatrix();
     updateWorldMatrix();
-    updateModelInstance();
+    updateModelInstances();
 }
 
-void Object::setModel(const std::string& modelName) {
-    auto instanceName = guid.as_string();
-    auto absoluteMatrix = getAbsoluteMatrix();
-    model->removeInstance(instanceName);
-    model = createMirageModel(modelName, [instanceName, absoluteMatrix](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
-        auto& instance = instances[instanceName];
-        instance.worldMatrix = absoluteMatrix;
-    });
+void Object::addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix) {
+    if (visualModels.contains(name)) return;
+
+    auto& hsonObject = getHsonObject();
+
+    auto* app = Application::instance;
+    auto& visual = visualModels[name];
+    if (modelName != "") {
+        auto* model = createMirageModel(modelName, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
+        if (!model) {
+            WARNING_LOG("Failed to load model for '%s', defaulting to cube.", hsonObject.type.c_str());
+            visual.model = app->graphics.getModel("HLVL_CUBE");
+        }
+        else {
+            visual.model = model;
+        }
+    }
+    else
+        visual.model = app->graphics.getModel("HLVL_CUBE");
+    
+    visual.modelOffsetMatrix = offsetMatrix;
+}
+
+void Object::setVisualModel(const std::string& name, const std::string& modelName) {
+    if (!visualModels.contains(name)) return;
+
+    auto& visual = visualModels[name];
+    visual.model->removeInstance(guid.as_string());
+    visual.model->addInstance(name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+}
+
+void Object::setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix) {
+    if (!visualModels.contains(name)) return;
+
+    auto& visual = visualModels[name];
+    visual.modelOffsetMatrix = offsetMatrix;
+    visual.model->setWorldMatrix(name, worldMatrix * offsetMatrix * modelOffsetMatrix);
+}
+
+void Object::removeVisual(const std::string& name) {
+    if (visualModels.contains(name)) return;
+
+    visualModels[name].model->removeInstance(guid.as_string());
+    visualModels.erase(name);
 }
 
 hl::hson::object& Object::getHsonObject() {

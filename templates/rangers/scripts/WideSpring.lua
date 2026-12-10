@@ -1,9 +1,5 @@
-function getModelName(objectParameters)
-    return "cmn_obj_widespring"
-end
-
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(1)
+function initializeObject(object)
+    object:addVisual("main", "cmn_obj_widespring")
 end
 
 function getDependencies()

@@ -26,10 +26,12 @@ A wrapper for `hl::radix_tree<hl::hson::parameter>`.
 
 #### Functions
 
-- `getParameterFloat(string name)` - get the value of a float parameter based on name
-- `getParameterInt(string name)` - get the value of a int parameter based on name
-- `getParameterUInt(string name)` - get the value of a uint parameter based on name
-- `getParameterString(string name)` - get the value of a string parameter based on name
+- `getParameterFloat(string name)` - get the value of a float parameter based on name.
+- `getParameterInt(string name)` - get the value of a int parameter based on name.
+- `getParameterUInt(string name)` - get the value of a uint parameter based on name.
+- `getParameterString(string name)` - get the value of a string parameter based on name.
+- `getParameterArray(string name)` - get the value of an array parameter based on name.
+- `getParameterObject(string name)` - get the value of an object parameter based on name. Returns [ObjectParameters](#objectparameters).
 
 ### Object
 
@@ -37,31 +39,32 @@ A wrapper for `Object`.
 
 #### Functions
 
-- `getParameters()` - get the parameters of the object (returns the custom [ObjectParameters](#ObjectParameters) class)
+- `getParameters()` - get the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
+- `addVisual(string visualName, string objectName, Matrix4x4 offset)` - adds a visual (usually a model) to the object. Offset is optional.
 
 ## Interface
 
 The editor calls certain functions for its template functionality. The functions are called based on the name of the lua files, they have to match the object type name they represent, such as:
 
 ```lua
--- DashPanel.lua
-function getModelName(objectParameters)
-    local size = objectParameters:getParameterString("size")
+-- JumpBoard.lua
+function initializeObject(object)
+    local size = object:getParameters():getParameterString("size")
+    local mainModelName = "cmn_obj_jumppanel30M"
 
     if (size == "SIZE_S") then
-        return "cmn_obj_jumppanel30S"
+        mainModelName = "cmn_obj_jumppanel30S"
     elseif (size == "SIZE_M") then
-        return "cmn_obj_jumppanel30M"
+        mainModelName = "cmn_obj_jumppanel30M"
     elseif (size == "SIZE_L") then
-        return "cmn_obj_jumppanel30L"
+        mainModelName = "cmn_obj_jumppanel30L"
     end
 
-    return "cmn_obj_jumppanel30M" -- Fallback
+    object:addVisual("main", mainModelName, Matrix4x4.new(Vector3.new(0), Vector3.new(0, 180, 0), Vector3.new(1)))
 end
 ```
 
 It's done this way, to make it easier to store variables, for i.e. animations. The functions that are supported are:
 
-- `getModelName(ObjectParameters obj)` - called, when the editor is loading the object type, for getting the model name. Returns a string.
-- `getModelOffset(ObjectParameters obj)` - called, when the editor is loading the object type, for getting the model position, rotation and scale offset. Returns [Matrix4x4](#Matrix4x4).
+- `initializeObject(Object obj)` - called, when the editor is loading an object.
 - `getDependencies()` - called before loading object model, to load the necessary directories. Returns one or more strings, containing paths relative to the game folder.

@@ -1,7 +1,3 @@
-function getModelName(objectParameters)
-    return objectParameters:getParameterString("name") -- Temporary for testing
-end
-
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(1)
+function initializeObject(object)
+    object:addVisual("main", object:getParameters():getParameterString("name"))
 end

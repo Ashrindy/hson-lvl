@@ -1,9 +1,5 @@
-function getModelName(objectParameters)
-    return "enm_motora"
-end
-
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(1)
+function initializeObject(object)
+    object:addVisual("main", "enm_motora")
 end
 
 function getDependencies()

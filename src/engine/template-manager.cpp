@@ -1,4 +1,5 @@
 #include "template-manager.h"
+#include "object-manager.h"
 #include "../log.h"
 #include "templates/lua-api.h"
 
@@ -69,49 +70,18 @@ std::vector<std::string> Template::getDependencies(const std::string& objectType
     return dependencies;
 }
 
-std::string Template::getModelName(const std::string& objectType, hl::radix_tree<hl::hson::parameter>& parameters) {
-    if (!loadScript(objectType)) return "";
+void Template::initializeObject(const std::string& objectType, Object* object) {
+    if (!loadScript(objectType)) return;
     auto* l = luaState;
 
-    lua_getglobal(l, "getModelName");
-    PUSH_CLASS(Parameters, hl::radix_tree<hl::hson::parameter>*, &parameters);
+    lua_getglobal(l, "initializeObject");
+    PUSH_CLASS(Object, Object*, object);
 
-    if (lua_pcall(l, 1, 1, 0) != LUA_OK) {
-        ERROR_LOG("(Template) Failed to execute 'getModelName' - '%s.lua': %s", objectType.c_str(), lua_tostring(l, -1));
+    if (lua_pcall(l, 1, 0, 0) != LUA_OK) {
+        ERROR_LOG("(Template) Failed to execute 'initializeObject' - '%s.lua': %s", objectType.c_str(), lua_tostring(l, -1));
         lua_pop(l, 1);
-        return "";
+        return;
     }
-
-    size_t length = 0;
-    const char* result = lua_tolstring(l, -1, &length);
-
-    std::string modelPath = "";
-    if (result)
-        modelPath = { result, length };
-
-    lua_pop(l, 1);
-
-    return modelPath;
-}
-
-glm::mat4x4 Template::getModelOffset(const std::string& objectType, hl::radix_tree<hl::hson::parameter>& parameters) {
-    if (!loadScript(objectType)) return { 1 };
-    auto* l = luaState;
-
-    lua_getglobal(l, "getModelOffset");
-    PUSH_CLASS(Parameters, hl::radix_tree<hl::hson::parameter>*, &parameters);
-
-    if (lua_pcall(l, 1, 1, 0) != LUA_OK) {
-        ERROR_LOG("(Template) Failed to execute 'getModelOffset' - '%s.lua': %s", objectType.c_str(), lua_tostring(l, -1));
-        lua_pop(l, 1);
-        return { 1 };
-    }
-
-    glm::mat4x4& retValue = *CHECK_CLASS(glm::mat4x4, Matrix4x4, -1);
-
-    lua_pop(l, 1);
-
-    return retValue;
 }
 
 void TemplateManager::loadTemplate(IDirectory* directory) {

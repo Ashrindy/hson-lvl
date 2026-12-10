@@ -54,9 +54,12 @@ DECLARE_CLASS_FUNCTION(Parameters, GetParameterFloat)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterInt)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterUInt)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterString)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterArray)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterObject)
 
 DECLARE_CLASS(Object, Object)
 DECLARE_CLASS_FUNCTION(Object, GetParameters)
+DECLARE_CLASS_FUNCTION(Object, AddVisual)
 
 static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
@@ -76,12 +79,15 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Parameters, GetParameterInt,     getParameterInt)
             CLASS_FUNCTION(Parameters, GetParameterUInt,    getParameterUInt)
             CLASS_FUNCTION(Parameters, GetParameterString,  getParameterString)
+            CLASS_FUNCTION(Parameters, GetParameterArray,   getParameterArray)
+            CLASS_FUNCTION(Parameters, GetParameterObject,  getParameterObject)
         )
     );
     DEFINE_CLASS(
         Object,
         CLASS_FUNCTIONS(
             CLASS_FUNCTION(Object, GetParameters, getParameters)
+            CLASS_FUNCTION(Object, AddVisual, addVisual)
         )
     );
 }

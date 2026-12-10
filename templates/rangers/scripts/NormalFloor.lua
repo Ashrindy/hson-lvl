@@ -1,4 +1,4 @@
-function getModelName(objectParameters)
+function initializeObject(object)
     local sizes = {
         SIZE_A = 1,
         SIZE_B = 2,
@@ -12,14 +12,10 @@ function getModelName(objectParameters)
         SIZE_J = 10
     }
 
-    local sizeType = objectParameters:getParameterString("sizeType")
+    local sizeType = object:getParameters():getParameterString("sizeType")
     local size = sizes[sizeType] or 0
 
-    return string.format("w6_obj_floor%02dA", size)
-end
-
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(1)
+    object:addVisual("main", string.format("w6_obj_floor%02dA", size))
 end
 
 function getDependencies()

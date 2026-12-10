@@ -1,9 +1,15 @@
-function getModelName(objectParameters)
-    return "cmn_obj_thorn"
-end
+function initializeObject(object)
+    local parameters = object:getParameters()
+    -- local size = parameters:getParameterArray("size")
+    -- local interval = parameters:getParameterArray("interval")
 
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(1)
+    -- local count = {
+    --     size[1] / interval[1],
+    --     size[2] / interval[2]
+    -- }
+
+    object:addVisual("base", "cmn_obj_thornpanel")
+    object:addVisual("spike", "cmn_obj_thorn")
 end
 
 function getDependencies()

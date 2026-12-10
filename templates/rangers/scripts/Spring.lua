@@ -1,15 +1,13 @@
-function getModelName(objectParameters)
-    local springType = objectParameters:getParameterString("visual")
+function initializeObject(object)
+    local springType = object:getParameters():getParameterString("visual")
+    local modelName = "cmn_obj_spring"
 
     if (springType == "Sky") then
-        return "cmn_obj_springair_top"
+        modelName = "cmn_obj_springair_top"
+        object:addVisual("bottom", "cmn_obj_springair_bottom")
     end
 
-    return "cmn_obj_spring"
-end
-
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(1)
+    object:addVisual("top", modelName)
 end
 
 function getDependencies()

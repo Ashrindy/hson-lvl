@@ -1,9 +1,5 @@
-function getModelName(objectParameters)
-    return "cmn_obj_redring"
-end
-
-function getModelOffset(objectParameters)
-    return Matrix4x4.new(Vector3.new(0, 1, 0), Vector3.new(0), Vector3.new(1))
+function initializeObject(object)
+    object:addVisual("main", "cmn_obj_redring", Matrix4x4.new(Vector3.new(0, 1, 0), Vector3.new(0), Vector3.new(1)))
 end
 
 function getDependencies()

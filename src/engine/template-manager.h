@@ -5,6 +5,8 @@
 #include <hedgelib/sets/hl_set_obj_type.h>
 #include <lua.hpp>
 
+class Object;
+
 class Template {
 public:
     struct Config {
@@ -20,8 +22,7 @@ public:
     void load(IDirectory* directory);
     bool loadScript(const std::string& name);
     std::vector<std::string> getDependencies(const std::string& objectType);
-    std::string getModelName(const std::string& objectType, hl::radix_tree<hl::hson::parameter>& parameters);
-    glm::mat4x4 getModelOffset(const std::string& objectType, hl::radix_tree<hl::hson::parameter>& parameters);
+    void initializeObject(const std::string& objectType, Object* object);
     inline bool containsObjectType(const std::string& objectType) {
         return scriptFiles.contains(objectType);
     }
@@ -48,13 +49,8 @@ public:
         if (selectedTemplate) return selectedTemplate->getDependencies(objectType);
         return {};
     }
-    inline std::string getModelName(const std::string& objectType, hl::radix_tree<hl::hson::parameter>& parameters) {
-        if (selectedTemplate) return selectedTemplate->getModelName(objectType, parameters);
-        return "";
-    }
-    inline glm::mat4x4 getModelOffset(const std::string& objectType, hl::radix_tree<hl::hson::parameter>& parameters) {
-        if (selectedTemplate) return selectedTemplate->getModelOffset(objectType, parameters);
-        return { 1 };
+    inline void initializeObject(const std::string& objectType, Object* object) {
+        if (selectedTemplate) selectedTemplate->initializeObject(objectType, object);
     }
     inline bool containsObjectType(const std::string& objectType) {
         if (selectedTemplate) return selectedTemplate->containsObjectType(objectType);

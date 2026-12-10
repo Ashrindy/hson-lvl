@@ -9,8 +9,13 @@ class ObjectLayer;
 
 class Object {
 public:
+    struct VisualModel {
+        Model* model{ nullptr };
+        glm::mat4x4 modelOffsetMatrix{ 1 };
+    };
+
     hl::guid guid{};
-    Model* model{ nullptr };
+    std::unordered_map<std::string, VisualModel> visualModels{};
     Object* parent{ nullptr };
     std::vector<Object*> children{};
     std::string parentLayerName{};
@@ -25,13 +30,16 @@ public:
     glm::mat4x4 getAbsoluteMatrix();
     void updateLocalMatrix();
     inline void updateWorldMatrix() { worldMatrix = getAbsoluteMatrix(); }
-    void updateModelInstance();
+    void updateModelInstances();
     void setPosition(const glm::vec3& position);
     inline glm::vec3 getPosition() const { return worldMatrix[3]; }
     void setRotation(const glm::quat& rotation);
     inline glm::quat getRotation() const { return glm::quat_cast(worldMatrix); }
     inline glm::vec3 getEulerAngles() const { return glm::eulerAngles(getRotation()); }
-    void setModel(const std::string& modelName);
+    void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix = { 1 });
+    void setVisualModel(const std::string& name, const std::string& modelName);
+    void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
+    void removeVisual(const std::string& name);
     hl::hson::object& getHsonObject();
 };
 
