@@ -29,7 +29,7 @@ void Object::create(const std::string& layerName, const hl::guid& guid) {
 void Object::resolve() {
     updateWorldMatrix();
     for (const auto& [name, visual] : visualModels)
-        visual.model->addInstance(guid.as_string(), worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+        visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
 }
 
 ObjectLayer& Object::getLayer() {
@@ -59,7 +59,7 @@ void Object::updateLocalMatrix() {
 
 void Object::updateModelInstances() {
     for (const auto& [name, visual] : visualModels)
-        visual.model->setWorldMatrix(guid.as_string(), worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+        visual.model->setWorldMatrix(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
 }
 
 void Object::setPosition(const glm::vec3& position) {
@@ -98,8 +98,8 @@ void Object::setVisualModel(const std::string& name, const std::string& modelNam
     if (!visualModels.contains(name)) return;
 
     auto& visual = visualModels[name];
-    visual.model->removeInstance(guid.as_string());
-    visual.model->addInstance(name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+    visual.model->removeInstance(guid.as_string() + name);
+    visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
 }
 
 void Object::setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix) {
@@ -107,13 +107,13 @@ void Object::setVisualMatrix(const std::string& name, const glm::mat4x4& offsetM
 
     auto& visual = visualModels[name];
     visual.modelOffsetMatrix = offsetMatrix;
-    visual.model->setWorldMatrix(name, worldMatrix * offsetMatrix * modelOffsetMatrix);
+    visual.model->setWorldMatrix(guid.as_string() + name, worldMatrix * offsetMatrix * modelOffsetMatrix);
 }
 
 void Object::removeVisual(const std::string& name) {
     if (visualModels.contains(name)) return;
 
-    visualModels[name].model->removeInstance(guid.as_string());
+    visualModels[name].model->removeInstance(guid.as_string() + name);
     visualModels.erase(name);
 }
 
