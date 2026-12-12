@@ -58,8 +58,13 @@ DECLARE_CLASS_FUNCTION(Parameters, GetParameterArray)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterObject)
 
 DECLARE_CLASS(Object, Object)
+DECLARE_CLASS_FUNCTION(Object, GetName)
 DECLARE_CLASS_FUNCTION(Object, GetParameters)
 DECLARE_CLASS_FUNCTION(Object, AddVisual)
+DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
+DECLARE_CLASS_FUNCTION(Object, SetVisualMatrix)
+DECLARE_CLASS_FUNCTION(Object, SetVisualModel)
+DECLARE_CLASS_FUNCTION(Object, ClearVisuals)
 
 static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
@@ -86,8 +91,13 @@ static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
         Object,
         CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Object, GetName, getName)
             CLASS_FUNCTION(Object, GetParameters, getParameters)
             CLASS_FUNCTION(Object, AddVisual, addVisual)
+            CLASS_FUNCTION(Object, RemoveVisual, removeVisual)
+            CLASS_FUNCTION(Object, SetVisualMatrix, setVisualMatrix)
+            CLASS_FUNCTION(Object, SetVisualModel, setVisualModel)
+            CLASS_FUNCTION(Object, ClearVisuals, clearVisuals)
         )
     );
 }

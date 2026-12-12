@@ -39,8 +39,13 @@ A wrapper for `Object`.
 
 #### Functions
 
-- `getParameters()` - get the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
-- `addVisual(string visualName, string objectName, Matrix4x4 offset)` - adds a visual (usually a model) to the object. Offset is optional.
+- `getName()` - gets the name of the object. Returns a string.
+- `getParameters()` - gets the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
+- `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual (usually a model) to the object. Offset is optional.
+- `removeVisual(string visualName)` - removes a visual from the object.
+- `setVisualMatrix(string visualName, Matrix4x4 offset)` - sets a visuals offset.
+- `setVisualModel(string visualName, string modelName)` - sets a visuals model.
+- `clearVisuals()` - removes all visuals from the object.
 
 ## Interface
 

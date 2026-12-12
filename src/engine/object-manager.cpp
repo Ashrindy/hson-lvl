@@ -30,6 +30,7 @@ void Object::resolve() {
     updateWorldMatrix();
     for (const auto& [name, visual] : visualModels)
         visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+    resolved = true;
 }
 
 ObjectLayer& Object::getLayer() {
@@ -92,6 +93,10 @@ void Object::addVisual(const std::string& name, const std::string& modelName, co
         visual.model = app->graphics.getModel("HLVL_CUBE");
     
     visual.modelOffsetMatrix = offsetMatrix;
+
+    if (resolved) {
+        visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+    }
 }
 
 void Object::setVisualModel(const std::string& name, const std::string& modelName) {
@@ -99,6 +104,22 @@ void Object::setVisualModel(const std::string& name, const std::string& modelNam
 
     auto& visual = visualModels[name];
     visual.model->removeInstance(guid.as_string() + name);
+
+    auto* app = Application::instance;
+    auto& hsonObject = getHsonObject();
+    if (modelName != "") {
+        auto* model = createMirageModel(modelName, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
+        if (!model) {
+            WARNING_LOG("Failed to load model for '%s', defaulting to cube.", hsonObject.type.c_str());
+            visual.model = app->graphics.getModel("HLVL_CUBE");
+        }
+        else {
+            visual.model = model;
+        }
+    }
+    else
+        visual.model = app->graphics.getModel("HLVL_CUBE");
+
     visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
 }
 
@@ -115,6 +136,12 @@ void Object::removeVisual(const std::string& name) {
 
     visualModels[name].model->removeInstance(guid.as_string() + name);
     visualModels.erase(name);
+}
+
+void Object::clearVisuals() {
+    for (const auto& [name, visual] : visualModels)
+        visual.model->removeInstance(guid.as_string() + name);
+    visualModels.clear();
 }
 
 hl::hson::object& Object::getHsonObject() {

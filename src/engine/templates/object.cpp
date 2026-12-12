@@ -1,5 +1,15 @@
 #include "lua-api.h"
 
+DEFINE_CLASS_FUNCTION(Object, GetName) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+
+    auto& hsonObject = object.getHsonObject();
+    auto name = hsonObject.name.value_or("");
+    lua_pushlstring(l, name.data(), name.size());
+
+    return 1;
+}
+
 DEFINE_CLASS_FUNCTION(Object, GetParameters) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
 
@@ -41,6 +51,88 @@ DEFINE_CLASS_FUNCTION(Object, AddVisual) {
     else {
         luaL_error(l, "Missing parameters for `addVisual`. Expected atleast a `visualName` and `modelName`, refer to the documentation.");
     }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, RemoveVisual) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `removeVisual`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+        object.removeVisual(visualName);
+    }
+    else {
+        luaL_error(l, "Missing parameters for `removeVisual`. Expected a `visualName`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetVisualMatrix) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setVisualMatrix`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (!luaL_testudata(l, 3, Matrix4x4_METATABLE)) {
+            luaL_error(l, "Incorrect parameters for `setVisualMatrix`. Expected a Matrix4x4 for `modelOffset`, refer to the documentation.");
+            return 0;
+        }
+
+        object.setVisualMatrix(visualName, *CHECK_CLASS(glm::mat4x4, Matrix4x4, 3));
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setVisualMatrix`. Expected a `visualName` and `modelOffset`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetVisualModel) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setVisualModel`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (lua_type(l, 3) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setVisualModel`. Expected a string for `modelName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* modelName = luaL_checkstring(l, 3);
+
+        object.setVisualModel(visualName, modelName);
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setVisualModel`. Expected a `visualName` and `modelName`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, ClearVisuals) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    
+    object.clearVisuals();
 
     return 0;
 }

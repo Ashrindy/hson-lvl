@@ -22,6 +22,7 @@ public:
     glm::mat4x4 localMatrix{ 1 };
     glm::mat4x4 modelOffsetMatrix{ 1 };
     glm::mat4x4 worldMatrix{ 1 };
+    bool resolved{ false };
 
     void create(const std::string& layerName, const hl::guid& guid);
     void resolve();
@@ -40,6 +41,7 @@ public:
     void setVisualModel(const std::string& name, const std::string& modelName);
     void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
     void removeVisual(const std::string& name);
+    void clearVisuals();
     hl::hson::object& getHsonObject();
 };
 
