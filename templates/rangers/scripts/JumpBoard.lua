@@ -1,16 +1,23 @@
-function initializeObject(object)
-    local size = object:getParameters():getParameterString("size")
-    local mainModelName = "cmn_obj_jumppanel30M"
-
+function getModelName(size)
     if (size == "SIZE_S") then
-        mainModelName = "cmn_obj_jumppanel30S"
+        return "cmn_obj_jumppanel30S"
     elseif (size == "SIZE_M") then
-        mainModelName = "cmn_obj_jumppanel30M"
+        return "cmn_obj_jumppanel30M"
     elseif (size == "SIZE_L") then
-        mainModelName = "cmn_obj_jumppanel30L"
+        return "cmn_obj_jumppanel30L"
     end
 
-    object:addVisual("main", mainModelName, Matrix4x4.new(Vector3.new(0), Vector3.new(0, 180, 0), Vector3.new(1)))
+    return "cmn_obj_jumppanel30M" -- Fallback
+end
+
+function initializeObject(object)
+    local size = object:getParameters():getParameterString("size")
+    object:addVisual("main", getModelName(size), Matrix4x4.new(Vector3.new(0), Vector3.new(0, 180, 0), Vector3.new(1)))
+end
+
+function onParameterUpdate(object)
+    local size = object:getParameters():getParameterString("size")
+    object:setVisualModel("main", getModelName(size))
 end
 
 function getDependencies()

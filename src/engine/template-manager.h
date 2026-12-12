@@ -23,6 +23,7 @@ public:
     bool loadScript(const std::string& name);
     std::vector<std::string> getDependencies(const std::string& objectType);
     void initializeObject(const std::string& objectType, Object* object);
+    void parameterUpdateCallback(const std::string& objectType, Object* object);
     inline bool containsObjectType(const std::string& objectType) {
         return scriptFiles.contains(objectType);
     }

@@ -95,6 +95,26 @@ void Template::initializeObject(const std::string& objectType, Object* object) {
     }
 }
 
+void Template::parameterUpdateCallback(const std::string& objectType, Object* object) {
+    if (!loadScript(objectType)) return;
+    auto* l = luaState;
+
+    lua_getglobal(l, "onParameterUpdate");
+
+    if (!lua_isfunction(l, -1)) {
+        lua_pop(l, 1);
+        return;
+    }
+
+    PUSH_CLASS(Object, Object*, object);
+
+    if (lua_pcall(l, 1, 0, 0) != LUA_OK) {
+        ERROR_LOG("(Template) Failed to execute 'onParameterUpdate' - '%s.lua': %s", objectType.c_str(), lua_tostring(l, -1));
+        lua_pop(l, 1);
+        return;
+    }
+}
+
 void TemplateManager::loadTemplate(IDirectory* directory) {
     auto& newTemplate = templates.emplace_back(std::move(std::make_unique<Template>()));
     newTemplate->load(directory);

@@ -1,4 +1,4 @@
-function initializeObject(object)
+function getModelName(sizeType)
     local sizes = {
         SIZE_A = 1,
         SIZE_B = 2,
@@ -11,11 +11,18 @@ function initializeObject(object)
         SIZE_I = 9,
         SIZE_J = 10
     }
-
-    local sizeType = object:getParameters():getParameterString("sizeType")
     local size = sizes[sizeType] or 0
+    return string.format("w6_obj_floor%02dA", size)
+end
 
-    object:addVisual("main", string.format("w6_obj_floor%02dA", size))
+function initializeObject(object)
+    local sizeType = object:getParameters():getParameterString("sizeType")
+    object:addVisual("main", getModelName(sizeType))
+end
+
+function onParameterUpdate(object)
+    local sizeType = object:getParameters():getParameterString("sizeType")
+    object:setVisualModel("main", getModelName(sizeType))
 end
 
 function getDependencies()
