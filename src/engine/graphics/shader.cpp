@@ -22,7 +22,13 @@ void ShaderResource::init(const ShaderDescription& description, RenderContext& r
     vertexShader = createShader(renderContext, description.vertexShaderData, description.vertexShaderSize);
     pixelShader = createShader(renderContext, description.pixelShaderData, description.pixelShaderSize);
 
-    descriptorDescs = description.descriptorSetDescs;
+    descriptorDescsAllocations = description.descriptorSetDescs;
+    for (auto& alloc : descriptorDescsAllocations) {
+        auto& desc = descriptorDescs.emplace_back();
+        desc.descriptorRangesCount = alloc.size();
+        if (desc.descriptorRangesCount > 0)
+            desc.descriptorRanges = alloc.data();
+    }
 
     for (auto& desc : description.pushConstantDescs)
         pushConstants.emplace_back(desc.size);
@@ -31,8 +37,8 @@ void ShaderResource::init(const ShaderDescription& description, RenderContext& r
 
     plume::RenderPipelineLayoutDesc pipelineLayoutDesc{};
     pipelineLayoutDesc.allowInputLayout = true;
-    pipelineLayoutDesc.descriptorSetDescs = description.descriptorSetDescs.data();
-    pipelineLayoutDesc.descriptorSetDescsCount = description.descriptorSetDescs.size();
+    pipelineLayoutDesc.descriptorSetDescs = descriptorDescs.data();
+    pipelineLayoutDesc.descriptorSetDescsCount = descriptorDescs.size();
     pipelineLayoutDesc.pushConstantRanges = description.pushConstantDescs.data();
     pipelineLayoutDesc.pushConstantRangesCount = description.pushConstantDescs.size();
     pipelineLayout = renderContext.device->createPipelineLayout(pipelineLayoutDesc);

@@ -42,7 +42,7 @@ void Application::init() {
         .pixelShaderData = ps_shader,
         .pixelShaderSize = sizeof(ps_shader),
         .descriptorSetDescs = {
-            { &cbufferDesc, 1, }
+            { cbufferDesc }
         },
         .pushConstantDescs = {
             { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
@@ -59,7 +59,7 @@ void Application::init() {
         .pixelShaderData = ps_shader,
         .pixelShaderSize = sizeof(ps_shader),
         .descriptorSetDescs = {
-            { &cbufferDesc, 1, }
+            { cbufferDesc }
         },
         .pushConstantDescs = {
         },
@@ -79,7 +79,7 @@ void Application::init() {
     });
 
 
-    plume::RenderDescriptorRange textureDescriptorDescs[]{ 
+    std::vector<plume::RenderDescriptorRange> textureDescriptorDescs{ 
         cbufferDesc, 
         { plume::RenderDescriptorRangeType::TEXTURE, 1, 1 },
         { plume::RenderDescriptorRangeType::SAMPLER, 2, 1 }
@@ -90,7 +90,7 @@ void Application::init() {
         .pixelShaderData = ps_texture_shader,
         .pixelShaderSize = sizeof(ps_texture_shader),
         .descriptorSetDescs = {
-            { textureDescriptorDescs, 3 }
+            textureDescriptorDescs
         },
         .pushConstantDescs = {
             { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
@@ -107,7 +107,7 @@ void Application::init() {
         .pixelShaderData = ps_texture_shader,
         .pixelShaderSize = sizeof(ps_texture_shader),
         .descriptorSetDescs = {
-            { textureDescriptorDescs, 3 }
+            textureDescriptorDescs
         },
         .pushConstantDescs = {
         },

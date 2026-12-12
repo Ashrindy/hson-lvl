@@ -7,7 +7,7 @@ struct ShaderDescription {
     size_t vertexShaderSize{ 0 };
     unsigned char* pixelShaderData{ nullptr };
     size_t pixelShaderSize{ 0 };
-    std::vector<plume::RenderDescriptorSetDesc> descriptorSetDescs{};
+    std::vector<std::vector<plume::RenderDescriptorRange>> descriptorSetDescs{};
     std::vector<plume::RenderPushConstantRange> pushConstantDescs{};
     std::vector<plume::RenderInputSlot> extraInputSlots{};
     std::vector<plume::RenderInputElement> mainElements{};
@@ -22,6 +22,7 @@ public:
     std::unique_ptr<plume::RenderShader> pixelShader{};
 
     std::vector<plume::RenderDescriptorSetDesc> descriptorDescs{};
+    std::vector<std::vector<plume::RenderDescriptorRange>> descriptorDescsAllocations{};
     std::vector<plume::RenderInputElement> mainElements{};
     std::vector<plume::RenderInputElement> extraElements{};
     std::vector<Buffer> pushConstants{};
