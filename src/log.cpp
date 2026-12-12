@@ -30,7 +30,7 @@ void info(const char* log, ...) {
 
 void info(const std::string& log) {
 	printf("[INFO] %s\n", log.c_str());
-	handler.logInfo(log);
+	handler.logInfo(INFO_STRING + log);
 }
 
 #define ERROR_STRING "[ERROR] "
@@ -59,7 +59,7 @@ void error(const char* log, ...) {
 
 void error(const std::string& log) {
 	printf("[ERROR] %s\n", log.c_str());
-	handler.logError(log);
+	handler.logError(ERROR_STRING + log);
 }
 
 #define WARNING_STRING "[WARNING] "
@@ -88,5 +88,5 @@ void warning(const char* log, ...) {
 
 void warning(const std::string& log) {
 	printf("[WARNING] %s\n", log.c_str());
-	handler.logWarning(log);
+	handler.logWarning(WARNING_STRING + log);
 }
