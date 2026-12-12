@@ -230,6 +230,8 @@ void Application::loop() {
                 Application::instance->isRunning = false;
                 break;
             case SDL_EVENT_WINDOW_RESIZED:
+                if (e.window.data1 == 0 || e.window.data2 == 0)
+                    break;
                 Graphics::instance->resize();
                 Application::instance->cameraManager.resize(e.window.data1, e.window.data2);
                 break;
