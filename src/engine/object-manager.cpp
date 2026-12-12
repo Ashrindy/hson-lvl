@@ -153,6 +153,7 @@ void ObjectLayer::loadHson(IFile* file) {
     hson.parse(fileData.data(), fileData.size());
 
     auto* app = Application::instance;
+    auto& objectManager = app->objectManager;
     auto& templateManager = app->templateManager;
     auto& includeManager = app->includeManager;
     std::vector<Object*> needResolveObjects{};
@@ -173,6 +174,7 @@ void ObjectLayer::loadHson(IFile* file) {
         auto& newObject = objects[object.first];
         newObject = std::move(std::make_unique<Object>());
         newObject->create(name, object.first);
+        objectManager.objects[object.first] = newObject.get();
         if (object.second.parentID.has_value())
             needResolveObjects.push_back(newObject.get());
     }

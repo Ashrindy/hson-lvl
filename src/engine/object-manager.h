@@ -46,6 +46,9 @@ public:
     }
     void clearVisuals();
     hl::hson::object& getHsonObject();
+    inline std::string getDisplayName() {
+        return getHsonObject().name.value_or("NoName");
+    }
 };
 
 class ObjectLayer {
@@ -63,6 +66,7 @@ public:
 class ObjectManager {
 public:
     std::unordered_map<std::string, ObjectLayer> layers{};
+    std::unordered_map<hl::guid, Object*> objects{};
 
     void loadHsonSet(IFile* file);
     void loadSets(IDirectory* directory);

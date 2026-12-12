@@ -6,7 +6,6 @@
 
 bool renderStruct(hl::radix_tree<hl::hson::parameter>& parameters, hl::reflect::struct_definition& structDef);
 
-// TODO: Add object references, and array value creation
 bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::field_definition& fieldDef) {
     bool changed{ false };
 	auto* app = Application::instance;
@@ -59,6 +58,45 @@ bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::fiel
 	}
 	else if (param.type() == hl::hson::parameter_type::string && !fieldDef.is_string()) {
 		if (fieldDef.is_object_reference()) {
+			auto& currentValue = param.value_string();
+
+			Object* object{ nullptr };
+			auto selectedGuid = hl::guid{ currentValue.c_str() };
+			if (objMgr.objects.contains(selectedGuid))
+				object = objMgr.objects[selectedGuid];
+
+			std::string previewString = "None";
+			if (object)
+				previewString = object->getDisplayName();
+
+			const char* previewName = previewString.c_str();
+
+			if (ImGui::BeginCombo(name, previewName)) {
+				bool noneSelected{ strcmp(previewName, "None") == 0 };
+				if (ImGui::Selectable("None", &noneSelected)) {
+					param.value_string() = hl::guid{ nullptr }.as_string();
+					changed |= true;
+				}
+
+				if (noneSelected)
+					ImGui::SetItemDefaultFocus();
+				
+				for (const auto& [guid, obj] : objMgr.objects) {
+					auto nameStr = obj->getDisplayName();
+					bool selected{ strcmp(previewName, nameStr.c_str()) == 0 };
+
+					if (ImGui::Selectable(nameStr.c_str(), &selected)) {
+						param.value_string() = obj->guid.as_string();
+						changed |= true;
+					}
+
+					if (selected)
+						ImGui::SetItemDefaultFocus();
+				}
+
+				ImGui::EndCombo();
+			}
+
 			rendered |= true;
 		}
 		else {
@@ -106,11 +144,15 @@ bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::fiel
 		bool isOpen{ ImGui::TreeNode(name) };
 
 		if (fieldDef.array_count() == 0 && ImGui::BeginPopupContextItem("Parameter array menu")) {
-			/*if (changed |= ImGui::MenuItem("Add"))
-				param.value_array().push_back(ut::createParameterByType(fieldDef.subtype().c_str()));*/
+			if (ImGui::MenuItem("Add")) {
+				param.value_array().push_back(createParameterByType(fieldDef.subtype()));
+				changed |= true;
+			}
 
-			if (changed |= ImGui::MenuItem("Clear", "", nullptr, param.value_array().size() > 0))
+			if (ImGui::MenuItem("Clear", "", nullptr, param.value_array().size() > 0)) {
 				param.value_array().clear();
+				changed |= true;
+			}
 
 			ImGui::EndPopup();
 		}
@@ -153,13 +195,13 @@ bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::fiel
 		break;
 	}
 
-	if (fieldDef.descriptions.size() > 0 && ImGui::BeginItemTooltip()) {
+	/*if (fieldDef.descriptions.size() > 0 && ImGui::BeginItemTooltip()) {
 		for (auto desc : fieldDef.descriptions) {
 			ImGui::Text("%s: %s", desc.first, desc.second);
 		}
 
 		ImGui::EndTooltip();
-	}
+	}*/
 
 	return changed;
 }
