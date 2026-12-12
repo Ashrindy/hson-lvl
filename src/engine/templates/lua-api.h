@@ -5,9 +5,12 @@
 
 #define CHECK_CLASS(TYPE, LUANAME, INDEX) (TYPE*)luaL_checkudata(l, INDEX, LUANAME##_METATABLE)
 #define DECLARE_CLASS(TYPE, LUANAME) static constexpr const char* LUANAME##_METATABLE = #LUANAME;
+#define DECLARE_FUNCTION(FUNCNAME) int FUNCNAME(lua_State* l);
 #define DECLARE_CLASS_FUNCTION(LUANAME, FUNCNAME) int LUANAME##_##FUNCNAME(lua_State* l);
 #define DECLARE_CLASS_CONSTRUCTOR(LUANAME) int LUANAME##_New(lua_State* l);
 #define DECLARE_CLASS_DESTRUCTOR(LUANAME) int LUANAME##_GC(lua_State* l);
+
+#define FUNCTION(FUNCNAME, LUAFUNCNAME) lua_pushcfunction(l, FUNCNAME); lua_setglobal(l, #LUAFUNCNAME);
 
 #define PUSH_CLASS(LUANAME, TYPE, VALUE) TYPE* LUANAME##UserData = (TYPE*)lua_newuserdatauv(l, sizeof(TYPE), 0); \
     *LUANAME##UserData = VALUE; \
@@ -15,6 +18,7 @@
     lua_setmetatable(l, -2);
 
 #define DEFINE_CLASS_FUNCTION(LUANAME, FUNCNAME) int LUANAME##_##FUNCNAME(lua_State* l)
+#define DEFINE_FUNCTION(FUNCNAME) int FUNCNAME(lua_State* l)
 #define DEFINE_CLASS_CONSTRUCTOR(LUANAME) int LUANAME##_New(lua_State* l)
 #define DEFINE_CLASS_DESTRUCTOR(LUANAME) int LUANAME##_GC(lua_State* l)
 
@@ -67,7 +71,11 @@ DECLARE_CLASS_FUNCTION(Object, SetVisualModel)
 DECLARE_CLASS_FUNCTION(Object, ClearVisuals)
 DECLARE_CLASS_FUNCTION(Object, HasVisual)
 
+DECLARE_FUNCTION(LuaPrint)
+
 static void registerAPI(lua_State* l) {
+    FUNCTION(LuaPrint, print)
+
     DEFINE_CLASS(
         Vector3,
         CLASS_FUNCTIONS()

@@ -47,6 +47,7 @@ add_executable(hson-lvl
     "engine/terrain-manager.h"
     "engine/terrain-manager.cpp"
     "engine/templates/lua-api.h"
+    "engine/templates/global.cpp"
     "engine/templates/vector3.cpp"
     "engine/templates/matrix4x4.cpp"
     "engine/templates/object.cpp"
