@@ -5,6 +5,9 @@ void Desktop::init() {
 }
 
 void Desktop::render() {
-    for (auto* panel : panels)
+    if (currentOpMode)
+        currentOpMode->render();
+
+    for (auto& panel : panels)
         panel->render();
 }

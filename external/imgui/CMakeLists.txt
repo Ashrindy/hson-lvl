@@ -4,6 +4,7 @@ file(GLOB IMGUI_SOURCES
     imgui/*.cpp
     imgui/backends/imgui_impl_vulkan.cpp
     imgui/backends/imgui_impl_sdl3.cpp
+    imgui/misc/cpp/imgui_stdlib.cpp
 )
 
 add_library(imgui STATIC ${IMGUI_SOURCES})

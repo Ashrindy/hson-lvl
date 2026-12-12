@@ -65,7 +65,7 @@ void Object::updateModelInstances() {
 
 void Object::setPosition(const glm::vec3& position) {
     auto& hsonObject = getLayer().hson.objects[guid];
-    hl::vec3 hlPos{ -position.x, position.y, position.z };
+    hl::vec3 hlPos{ position.x, position.y, position.z };
     hsonObject.position = hlPos;
     updateLocalMatrix();
     updateWorldMatrix();

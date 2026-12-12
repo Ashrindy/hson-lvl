@@ -13,9 +13,14 @@ public:
 
 	bool open{ true };
 	unsigned int id{ 0 };
+	void* owner{ nullptr };
 
 	virtual Properties getProperties() { return {}; }
 	virtual void addCallback() {}
 	virtual void renderPanel() {}
 	void render();
+	template<typename T>
+	inline T* getOwner() const {
+		return (T*)owner;
+	}
 };

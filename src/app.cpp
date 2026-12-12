@@ -8,8 +8,8 @@
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
 #include "ui/panels/terrain-hierarchy.h"
-#include "ui/panels/object-hierarchy.h"
 #include "ui/panels/log-view.h"
+#include "ui/operation-modes/object-editor/object-editor.h"
 //#include "ui/panels/viewport.h"
 
 Application* Application::instance = nullptr;
@@ -25,8 +25,8 @@ void Application::init() {
     imguiManager.init();
     imguiManager.desktop->addPanel<TestPanel>();
     imguiManager.desktop->addPanel<TerrainHierarchy>();
-    imguiManager.desktop->addPanel<ObjectHierarchy>();
     imguiManager.desktop->addPanel<LogView>();
+    imguiManager.desktop->setOpMode<ObjectEditor>();
     //imguiManager.desktop->addPanel<Viewport>();
 
     graphics.init();

@@ -67,4 +67,8 @@ public:
         auto dir = IDirectory::getDirectory(path);
         loadSets(dir.get());
     }
+    inline Object* getObject(const hl::guid& guid) { 
+        for (auto& [name, layer] : layers)
+            return layer.getObject(guid);
+    }
 };
