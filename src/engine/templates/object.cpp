@@ -59,7 +59,7 @@ DEFINE_CLASS_FUNCTION(Object, RemoveVisual) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
     int argc = lua_gettop(l) - 1;
 
-    if (argc > 1) {
+    if (argc >= 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {
             luaL_error(l, "Incorrect parameters for `removeVisual`. Expected a string for `visualName`, refer to the documentation.");
             return 0;
@@ -135,4 +135,26 @@ DEFINE_CLASS_FUNCTION(Object, ClearVisuals) {
     object.clearVisuals();
 
     return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, HasVisual) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc >= 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `hasVisual`. Expected a string for `visualName`, refer to the documentation.");
+            lua_pushboolean(l, false);
+            return 1;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+        lua_pushboolean(l, object.hasVisual(visualName));
+    }
+    else {
+        luaL_error(l, "Missing parameters for `hasVisual`. Expected a `visualName`, refer to the documentation.");
+        lua_pushboolean(l, false);
+    }
+
+    return 1;
 }

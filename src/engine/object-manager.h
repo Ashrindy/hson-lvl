@@ -41,6 +41,9 @@ public:
     void setVisualModel(const std::string& name, const std::string& modelName);
     void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
     void removeVisual(const std::string& name);
+    inline bool hasVisual(const std::string& name) const {
+        return visualModels.contains(name);
+    }
     void clearVisuals();
     hl::hson::object& getHsonObject();
 };

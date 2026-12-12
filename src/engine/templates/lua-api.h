@@ -65,6 +65,7 @@ DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
 DECLARE_CLASS_FUNCTION(Object, SetVisualMatrix)
 DECLARE_CLASS_FUNCTION(Object, SetVisualModel)
 DECLARE_CLASS_FUNCTION(Object, ClearVisuals)
+DECLARE_CLASS_FUNCTION(Object, HasVisual)
 
 static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
@@ -98,6 +99,7 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, SetVisualMatrix, setVisualMatrix)
             CLASS_FUNCTION(Object, SetVisualModel, setVisualModel)
             CLASS_FUNCTION(Object, ClearVisuals, clearVisuals)
+            CLASS_FUNCTION(Object, HasVisual, hasVisual)
         )
     );
 }

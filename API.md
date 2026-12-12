@@ -46,6 +46,7 @@ A wrapper for `Object`.
 - `setVisualMatrix(string visualName, Matrix4x4 offset)` - sets a visuals offset.
 - `setVisualModel(string visualName, string modelName)` - sets a visuals model.
 - `clearVisuals()` - removes all visuals from the object.
+- `hasVisual(string visualName)` - returns true if the object has a visual of the inputted name.
 
 ## Interface
 

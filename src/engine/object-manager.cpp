@@ -132,7 +132,7 @@ void Object::setVisualMatrix(const std::string& name, const glm::mat4x4& offsetM
 }
 
 void Object::removeVisual(const std::string& name) {
-    if (visualModels.contains(name)) return;
+    if (!visualModels.contains(name)) return;
 
     visualModels[name].model->removeInstance(guid.as_string() + name);
     visualModels.erase(name);
