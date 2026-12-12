@@ -50,6 +50,11 @@ std::vector<std::string> Template::getDependencies(const std::string& objectType
 
     lua_getglobal(l, "getDependencies");
 
+    if (!lua_isfunction(l, -1)) {
+        lua_pop(l, 1);
+        return {};
+    }
+
     if (lua_pcall(l, 0, LUA_MULTRET, 0) != LUA_OK) {
         ERROR_LOG("(Template) Failed to execute 'getDependencies' - '%s.lua': %s", objectType.c_str(), lua_tostring(l, -1));
         lua_pop(l, 1);
@@ -75,6 +80,12 @@ void Template::initializeObject(const std::string& objectType, Object* object) {
     auto* l = luaState;
 
     lua_getglobal(l, "initializeObject");
+
+    if (!lua_isfunction(l, -1)) {
+        lua_pop(l, 1);
+        return;
+    }
+
     PUSH_CLASS(Object, Object*, object);
 
     if (lua_pcall(l, 1, 0, 0) != LUA_OK) {
