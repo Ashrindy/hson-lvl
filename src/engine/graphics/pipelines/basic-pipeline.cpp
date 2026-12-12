@@ -20,7 +20,6 @@ void BasicPipeline::init(RenderContext& context) {
 void BasicPipeline::render(RenderContext& context) {
     commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
     commandList->clearDepth();
-    commandList->clearDepthStencil();
 
     commandList->setViewports({ 0, 0, (float)context.width, (float)context.height });
     commandList->setScissors({ 0, 0, (int)context.width, (int)context.height });

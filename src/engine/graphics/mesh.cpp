@@ -33,7 +33,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     indexCount = description.indexCount;
 
     const unsigned int indicesSize = indexCount * sizeof(unsigned short);
-    indexBuffer = createBuffer(renderContext, indices, indicesSize);
+    indexBuffer = createBuffer(renderContext, indices, indicesSize, true);
     indexBufferView = plume::RenderIndexBufferView{ { indexBuffer.get() }, indicesSize, plume::RenderFormat::R16_UINT };
 
     shaderResource = description.shaderResource;
@@ -73,6 +73,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.depthFunction = plume::RenderComparisonFunction::LESS;
     pipelineDesc.depthWriteEnabled = true;
     pipelineDesc.depthTargetFormat = plume::RenderFormat::D32_FLOAT;
+    pipelineDesc.depthClipEnabled = true;
 
     pipeline = renderContext.device->createGraphicsPipeline(pipelineDesc);
 

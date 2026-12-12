@@ -10,4 +10,4 @@ static int getStride(const std::vector<plume::RenderInputElement>& layout) {
     return lastElem.alignedByteOffset + plume::RenderFormatSize(lastElem.format);;
 }
 
-std::unique_ptr<plume::RenderBuffer> createBuffer(RenderContext& renderContext, void* data, size_t size);
+std::unique_ptr<plume::RenderBuffer> createBuffer(RenderContext& renderContext, void* data, size_t size, bool isIndex = false);

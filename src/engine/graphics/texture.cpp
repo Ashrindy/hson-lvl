@@ -31,7 +31,7 @@ void TextureResource::init(const TextureDescription& description, RenderContext&
     for (size_t x = 0; x < mipCount; x++)
         dataSize += description.mipmaps[x].second;
 
-    std::unique_ptr<plume::RenderBuffer> buffer = context.device->createBuffer(plume::RenderBufferDesc::VertexBuffer(dataSize, plume::RenderHeapType::UPLOAD));
+    std::unique_ptr<plume::RenderBuffer> buffer = context.device->createBuffer(plume::RenderBufferDesc::UploadBuffer(dataSize));
     void* bufferData = buffer->map();
     for (size_t x = 0; x < mipCount; x++) {
         auto& mip = description.mipmaps[x];
@@ -47,6 +47,12 @@ void TextureResource::init(const TextureDescription& description, RenderContext&
     size_t currentDataOffset{ 0 };
     unsigned int width{ description.width }, height{ description.height };
     for (size_t i = 0; i < mipCount; i++) {
+        if (width == 0)
+            width = 1;
+
+        if (height == 0)
+            height = 1;
+
         auto& mip = description.mipmaps[i];
         cmdList->copyTextureRegion(
             plume::RenderTextureCopyLocation::Subresource(texture.get(), i),
@@ -56,7 +62,7 @@ void TextureResource::init(const TextureDescription& description, RenderContext&
         width /= 2;
         height /= 2;
     }
-    cmdList->barriers(plume::RenderBarrierStage::NONE, plume::RenderTextureBarrier{ texture.get(), plume::RenderTextureLayout::SHADER_READ });
+    cmdList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ texture.get(), plume::RenderTextureLayout::SHADER_READ });
 
     cmdList->end();
 

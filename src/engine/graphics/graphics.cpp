@@ -35,13 +35,26 @@ void Graphics::createFramebuffers() {
         dtexDesc.arraySize = 1;
         dtexDesc.depth = 1;
         dtexDesc.mipLevels = 1;
-        dtexDesc.format = plume::RenderFormat::D32_FLOAT_S8_UINT;
+        dtexDesc.format = plume::RenderFormat::D32_FLOAT;
         dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
         depthTextures[i] = renderContext.device->createTexture(dtexDesc);
 
-        plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT_S8_UINT) };
+        plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT) };
         dtexViewDesc.mipLevels = 1;
         depthTextureViews[i] = depthTextures[i]->createTextureView(dtexViewDesc);
+
+        // I am not even sure if this is needed, but it does get rid of an error I think..?
+        {
+            std::unique_ptr<plume::RenderCommandList> cmdList = renderContext.commandQueue->createCommandList();
+            cmdList->begin();
+            cmdList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ depthTextures[i].get(), plume::RenderTextureLayout::DEPTH_WRITE });
+            cmdList->end();
+
+            std::unique_ptr<plume::RenderCommandFence> fence = renderContext.device->createCommandFence();
+
+            renderContext.commandQueue->executeCommandLists(cmdList.get(), fence.get());
+            renderContext.commandQueue->waitForCommandFence(fence.get());
+        }
 
         plume::RenderFramebufferDesc fbDesc;
         fbDesc.colorAttachments = &colorAttachment;
