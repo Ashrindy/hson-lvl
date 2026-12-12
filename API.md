@@ -72,4 +72,5 @@ end
 It's done this way, to make it easier to store variables, for i.e. animations. The functions that are supported are:
 
 - `initializeObject(Object obj)` - called, when the editor is loading an object.
+- `onParameterUpdate(Object obj)` - called, when the editor changes a parameter (i.e. through the Object Inspector panel).
 - `getDependencies()` - called before loading object model, to load the necessary directories. Returns one or more strings, containing paths relative to the game folder.
