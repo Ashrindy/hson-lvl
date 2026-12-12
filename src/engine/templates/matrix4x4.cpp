@@ -7,9 +7,9 @@ DEFINE_CLASS_CONSTRUCTOR(Matrix4x4) {
     // Matrix4x4(float baseValue)
     if (argc == 1) {
         if (lua_type(l, 1) == LUA_TNUMBER) {
-            float x = luaL_checknumber(l, 1);
+            double x = luaL_checknumber(l, 1);
 
-            value = glm::mat4x4{ x };
+            value = glm::mat4x4{ (float)x };
         }
     }
 

@@ -7,18 +7,18 @@ DEFINE_CLASS_CONSTRUCTOR(Vector3) {
     // Vector3(float all)
     if (argc == 1) {
         if (lua_type(l, 1) == LUA_TNUMBER) {
-            float x = luaL_checknumber(l, 1);
+            double x = luaL_checknumber(l, 1);
 
-            value = glm::vec3{ x };
+            value = glm::vec3{ (float)x };
         }
     }
 
     // Vector3(float x, float y, float z)
     if (argc == 3) {
         if (lua_type(l, 1) == LUA_TNUMBER && lua_type(l, 2) == LUA_TNUMBER && lua_type(l, 3) == LUA_TNUMBER) {
-            float x = luaL_checknumber(l, 1);
-            float y = luaL_checknumber(l, 2);
-            float z = luaL_checknumber(l, 3);
+            double x = luaL_checknumber(l, 1);
+            double y = luaL_checknumber(l, 2);
+            double z = luaL_checknumber(l, 3);
 
             value = glm::vec3{ x, y, z };
         }
