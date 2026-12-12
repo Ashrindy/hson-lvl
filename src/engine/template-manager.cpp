@@ -45,12 +45,15 @@ bool Template::loadScript(const std::string& objectType) {
 }
 
 std::vector<std::string> Template::getDependencies(const std::string& objectType) {
-    if (!loadScript(objectType)) return {};
     auto* l = luaState;
+    lua_pushnil(l);
+    lua_setglobal(l, "getDependencies");
 
-    lua_getglobal(l, "getDependencies");
+    if (!loadScript(objectType)) return {};
 
-    if (!lua_isfunction(l, -1)) {
+    auto type = lua_getglobal(l, "getDependencies");
+
+    if (type != LUA_TFUNCTION) {
         lua_pop(l, 1);
         return {};
     }
@@ -76,12 +79,15 @@ std::vector<std::string> Template::getDependencies(const std::string& objectType
 }
 
 void Template::initializeObject(const std::string& objectType, Object* object) {
-    if (!loadScript(objectType)) return;
     auto* l = luaState;
+    lua_pushnil(l);
+    lua_setglobal(l, "initializeObject");
 
-    lua_getglobal(l, "initializeObject");
+    if (!loadScript(objectType)) return;
 
-    if (!lua_isfunction(l, -1)) {
+    auto type = lua_getglobal(l, "initializeObject");
+
+    if (type != LUA_TFUNCTION) {
         lua_pop(l, 1);
         return;
     }
@@ -96,12 +102,15 @@ void Template::initializeObject(const std::string& objectType, Object* object) {
 }
 
 void Template::parameterUpdateCallback(const std::string& objectType, Object* object) {
-    if (!loadScript(objectType)) return;
     auto* l = luaState;
+    lua_pushnil(l);
+    lua_setglobal(l, "onParameterUpdate");
 
-    lua_getglobal(l, "onParameterUpdate");
+    if (!loadScript(objectType)) return;
 
-    if (!lua_isfunction(l, -1)) {
+    auto type = lua_getglobal(l, "onParameterUpdate");
+
+    if (type != LUA_TFUNCTION) {
         lua_pop(l, 1);
         return;
     }
