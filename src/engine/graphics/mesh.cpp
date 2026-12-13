@@ -75,7 +75,6 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     pipelineDesc.depthWriteEnabled = description.depthWriting;
     pipelineDesc.depthTargetFormat = plume::RenderFormat::D32_FLOAT;
     pipelineDesc.depthClipEnabled = description.depthWriting;
-    pipelineDesc.wireframe = description.wireframe;
 
     pipeline = renderContext.device->createGraphicsPipeline(pipelineDesc);
 

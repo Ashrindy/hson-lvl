@@ -16,7 +16,6 @@ struct MeshDescription {
     std::vector<TextureResource*> textures{};
     bool enableAlphaBlending{ false };
     bool enableBackCulling{ true };
-    bool wireframe{ false };
     bool depthWriting{ true };
 };
 
