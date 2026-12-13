@@ -82,6 +82,7 @@ void PrimitiveShapesManager::init() {
         .instanced = true
     });
 
+    // TODO: Smooth out the icosahedron, so that it's an actual icosphere
     MeshResource* sphereMesh = graphics->registerMeshResource({
         .vertices = (unsigned char*)sphereVertices,
         .vertexCount = 12,
@@ -140,6 +141,9 @@ void PrimitiveShapesManager::setWorldMatrix(const std::string& name, const glm::
     switch (primitive->type) {
     case Primitive::Type::CUBE:
         cubeModel->setWorldMatrix(name, primitive->computeFinalMatrix());
+        break;
+    case Primitive::Type::SPHERE:
+        sphereModel->setWorldMatrix(name, primitive->computeFinalMatrix());
         break;
     }
 }
