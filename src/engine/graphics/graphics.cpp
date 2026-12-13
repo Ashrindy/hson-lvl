@@ -13,6 +13,7 @@ void RenderContext::init() {
     renderInterface = plume::CreateVulkanInterface();
     device = renderInterface->createDevice();
     commandQueue = device->createCommandQueue(plume::RenderCommandListType::DIRECT);
+    copyCommandQueue = device->createCommandQueue(plume::RenderCommandListType::COPY);
 }
 
 void Graphics::createFramebuffers() {
@@ -69,10 +70,10 @@ void Graphics::createFramebuffers() {
 void Graphics::init() {
     renderContext.init();
 
-    renderWindow = (plume::RenderWindow)AppWindow::instance->getNativeWindow();
+    renderWindow = AppWindow::instance->getNativeWindow();
 
     swapChain = renderContext.commandQueue->createSwapChain({ renderWindow, plume::RenderFormat::B8G8R8A8_UNORM, FRAMES_IN_FLIGHT });
-    swapChain->setVsyncEnabled(false);
+    swapChain->setVsyncEnabled(true);
     swapChain->resize();
 
     createFramebuffers();
@@ -155,6 +156,7 @@ void Graphics::shutdown() {
 
     swapChain.reset();
 
+    renderContext.copyCommandQueue.reset();
     renderContext.commandQueue.reset();
     renderContext.device.reset();
     renderContext.renderInterface.reset();

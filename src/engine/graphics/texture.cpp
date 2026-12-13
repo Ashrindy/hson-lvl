@@ -40,7 +40,7 @@ void TextureResource::init(const TextureDescription& description, RenderContext&
     }
     buffer->unmap();
 
-    std::unique_ptr<plume::RenderCommandList> cmdList = context.commandQueue->createCommandList();
+    std::unique_ptr<plume::RenderCommandList> cmdList = context.copyCommandQueue->createCommandList();
     cmdList->begin();
 
     cmdList->barriers(plume::RenderBarrierStage::COPY, plume::RenderTextureBarrier{ texture.get(), plume::RenderTextureLayout::COPY_DEST });
@@ -68,8 +68,8 @@ void TextureResource::init(const TextureDescription& description, RenderContext&
 
     std::unique_ptr<plume::RenderCommandFence> fence = context.device->createCommandFence();
 
-    context.commandQueue->executeCommandLists(cmdList.get(), fence.get());
-    context.commandQueue->waitForCommandFence(fence.get());
+    context.copyCommandQueue->executeCommandLists(cmdList.get(), fence.get());
+    context.copyCommandQueue->waitForCommandFence(fence.get());
 }
 
 void TextureResource::shutdown() {
