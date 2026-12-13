@@ -7,6 +7,9 @@ inline hl::hson::parameter createParameterByType(const std::string& type) { retu
 class ObjectEditor : public OperationMode {
 public:
     Object* selection{ nullptr };
+    // Temporary fix for smooth rotating.
+    glm::vec3 selectedEulerAngleRotation{ 0 };
 
     ObjectEditor();
+    void select(Object* newSelection);
 };

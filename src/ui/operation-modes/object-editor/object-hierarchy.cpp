@@ -13,7 +13,7 @@ void ObjectHierarchy::renderPanel() {
                 auto* obj = layer.getObject(guid);
                 bool selected{ owner->selection == obj };
                 if (ImGui::Selectable(object.name.value().c_str(), &selected)) {
-                    owner->selection = obj;
+                    owner->select(obj);
                 }
             }
 

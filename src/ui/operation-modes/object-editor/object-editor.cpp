@@ -59,3 +59,9 @@ ObjectEditor::ObjectEditor() {
     addPanel<ObjectHierarchy>();
     addPanel<ObjectInspector>();
 }
+
+void ObjectEditor::select(Object* newSelection) {
+	selection = newSelection;
+	auto hlRot = selection->getHsonObject().rotation.value_or(hl::quat{ 0, 0, 0, 1 });
+    selectedEulerAngleRotation = { glm::degrees(glm::eulerAngles(glm::quat{ hlRot.w, hlRot.x, hlRot.y, hlRot.z })) };
+}

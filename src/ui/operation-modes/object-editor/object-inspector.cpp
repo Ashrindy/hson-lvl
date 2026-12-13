@@ -244,9 +244,13 @@ void ObjectInspector::renderPanel() {
     if (ImGui::DragFloat3("Position", &pos.x)) {
         obj->setPosition(CONV_HL_MATH(glm::vec3, pos));
     }
-    auto rot{ hsonObj.rotation.value_or(hl::quat{ 0, 0, 0, 1 }) };
-    if (ImGui::DragFloat4("Rotation", &rot.x)) {
-        hsonObj.rotation = rot;
+
+	auto& rot = owner->selectedEulerAngleRotation;
+    if (ImGui::DragFloat3("Rotation", &rot.x)) {
+		rot.x = WRAP_ANGLE(rot.x);
+		rot.y = WRAP_ANGLE(rot.y);
+		rot.z = WRAP_ANGLE(rot.z);
+        obj->setRotation(rot);
     }
 
     ImGui::SeparatorText("Parameters");
