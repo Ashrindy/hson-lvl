@@ -41,6 +41,21 @@ bool Template::loadScript(const std::string& objectType) {
         }
     }
 
+    // Force new module directory for `require`
+    lua_getglobal(luaState, "package");
+    lua_getfield(luaState, -1, "path");
+
+    const char* oldPath = lua_tostring(luaState, -1);
+
+    std::string newPath = std::string{ oldPath } + ";" + (scriptFile->getParent()->getFullPath() / "?.lua").string();
+
+    lua_pop(luaState, 1);
+
+    lua_pushstring(luaState, newPath.c_str());
+    lua_setfield(luaState, -2, "path");
+
+    lua_pop(luaState, 1);
+
     return true;
 }
 

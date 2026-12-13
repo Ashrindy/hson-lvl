@@ -11,6 +11,16 @@ A wrapper for `glm::vec3`.
 - `Vector3(float all)` - constructor
 - `Vector3(float x, float y, float z)` - constructor
 
+### Vector4
+
+A wrapper for `glm::vec4`.
+
+#### Functions
+
+- `Vector4(float all)` - constructor
+- `Vector4(float x, float y, float z)` - constructor
+- `Vector4(float x, float y, float z, float w)` - constructor
+
 ### Matrix4x4
 
 A wrapper for `glm::mat4x4`.
@@ -41,7 +51,8 @@ A wrapper for `Object`.
 
 - `getName()` - gets the name of the object. Returns a string.
 - `getParameters()` - gets the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
-- `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual (usually a model) to the object. Offset is optional.
+- `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual model to the object. Offset is optional.
+- `addPrimitiveCube(string visualName, Vector3 size, Vector4 color, Matrix4x4 offset)` - adds a visual primitive cube to the object. Offset is optional.
 - `removeVisual(string visualName)` - removes a visual from the object.
 - `setVisualMatrix(string visualName, Matrix4x4 offset)` - sets a visuals offset.
 - `setVisualModel(string visualName, string modelName)` - sets a visuals model.

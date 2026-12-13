@@ -30,6 +30,8 @@ void Object::resolve() {
     updateWorldMatrix();
     for (const auto& [name, visual] : visualModels)
         visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+    for (const auto& [name, primitive] : primitives)
+        Application::instance->primitiveShapesManager.setWorldMatrix(guid.as_string() + name, worldMatrix * primitive->worldMatrix);
     resolved = true;
 }
 
@@ -97,6 +99,14 @@ void Object::addVisual(const std::string& name, const std::string& modelName, co
     if (resolved) {
         visual.model->addInstance(guid.as_string() + name, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
     }
+}
+
+void Object::addPrimitiveCube(const std::string& name, const Primitive::CubeInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix) {
+    if (primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    auto& primitive = primitives[name];
+    primitive = app->primitiveShapesManager.addCube(guid.as_string() + name, cubeInfo, worldMatrix * offsetMatrix, color);
 }
 
 void Object::setVisualModel(const std::string& name, const std::string& modelName) {

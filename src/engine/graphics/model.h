@@ -4,6 +4,7 @@
 
 struct ModelInstance {
     glm::mat4x4 worldMatrix;
+    glm::vec4 color{ 1 };
 };
 
 struct ModelDescription {
@@ -37,7 +38,11 @@ public:
     void updateGPUInstanceBuffer(unsigned int index);
     void createInstanceBuffer();
     void setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatrix);
-    void addInstance(const std::string& name, const glm::mat4x4& worldMatrix);
+    void setColor(const std::string& name, const glm::vec4& color);
+    void addInstance(const std::string& name, const glm::mat4x4& worldMatrix, const glm::vec4& color);
+    inline void addInstance(const std::string& name, const glm::mat4x4& worldMatrix) {
+        addInstance(name, worldMatrix, glm::vec4{ 1 });
+    }
     void addInstances(const std::unordered_map<std::string, ModelInstance>& instances);
     void removeInstance(const std::string& name);
     const glm::mat4x4& getWorldMatrix(const std::string& name);

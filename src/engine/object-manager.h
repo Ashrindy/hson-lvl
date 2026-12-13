@@ -4,6 +4,7 @@
 #include "graphics/model.h"
 #include "../io/ifile.h"
 #include "../io/idirectory.h"
+#include "primitive-shapes-manager.h"
 
 class ObjectLayer;
 
@@ -16,6 +17,7 @@ public:
 
     hl::guid guid{};
     std::unordered_map<std::string, VisualModel> visualModels{};
+    std::unordered_map<std::string, Primitive*> primitives{};
     Object* parent{ nullptr };
     std::vector<Object*> children{};
     std::string parentLayerName{};
@@ -38,6 +40,7 @@ public:
     inline glm::quat getRotation() const { return glm::quat_cast(worldMatrix); }
     inline glm::vec3 getEulerAngles() const { return glm::eulerAngles(getRotation()); }
     void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix = { 1 });
+    void addPrimitiveCube(const std::string& name, const Primitive::CubeInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix = { 1 });
     void setVisualModel(const std::string& name, const std::string& modelName);
     void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
     void removeVisual(const std::string& name);

@@ -50,6 +50,9 @@
 DECLARE_CLASS(glm::vec3, Vector3)
 DECLARE_CLASS_CONSTRUCTOR(Vector3)
 
+DECLARE_CLASS(glm::vec4, Vector4)
+DECLARE_CLASS_CONSTRUCTOR(Vector4)
+
 DECLARE_CLASS(glm::mat4x4, Matrix4x4)
 DECLARE_CLASS_CONSTRUCTOR(Matrix4x4)
 
@@ -65,6 +68,7 @@ DECLARE_CLASS(Object, Object)
 DECLARE_CLASS_FUNCTION(Object, GetName)
 DECLARE_CLASS_FUNCTION(Object, GetParameters)
 DECLARE_CLASS_FUNCTION(Object, AddVisual)
+DECLARE_CLASS_FUNCTION(Object, AddPrimitiveCube)
 DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
 DECLARE_CLASS_FUNCTION(Object, SetVisualMatrix)
 DECLARE_CLASS_FUNCTION(Object, SetVisualModel)
@@ -80,6 +84,11 @@ static void registerAPI(lua_State* l) {
         Vector3,
         CLASS_FUNCTIONS()
         CLASS_CONSTRUCTOR(Vector3)
+    );
+    DEFINE_CLASS(
+        Vector4,
+        CLASS_FUNCTIONS()
+        CLASS_CONSTRUCTOR(Vector4)
     );
     DEFINE_CLASS(
         Matrix4x4,
@@ -103,6 +112,7 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, GetName, getName)
             CLASS_FUNCTION(Object, GetParameters, getParameters)
             CLASS_FUNCTION(Object, AddVisual, addVisual)
+            CLASS_FUNCTION(Object, AddPrimitiveCube, addPrimitiveCube)
             CLASS_FUNCTION(Object, RemoveVisual, removeVisual)
             CLASS_FUNCTION(Object, SetVisualMatrix, setVisualMatrix)
             CLASS_FUNCTION(Object, SetVisualModel, setVisualModel)

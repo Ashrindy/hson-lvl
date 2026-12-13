@@ -45,7 +45,7 @@ void Application::init() {
             { cbufferDesc }
         },
         .pushConstantDescs = {
-            { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
+            { 0, 0, 0, sizeof(ModelInstance), plume::RenderShaderStageFlag::VERTEX }
         },
         .mainElements = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
@@ -64,7 +64,7 @@ void Application::init() {
         .pushConstantDescs = {
         },
         .extraInputSlots = {
-            { 1, sizeof(glm::mat4x4), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
+            { 1, sizeof(ModelInstance), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
         },
         .mainElements = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
@@ -74,7 +74,8 @@ void Application::init() {
             { "MAT41",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
             { "MAT42",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
             { "MAT43",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
-            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
+            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 },
+            { "COLOR",    0, 6, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 16 }
         }
     });
 
@@ -93,7 +94,7 @@ void Application::init() {
             textureDescriptorDescs
         },
         .pushConstantDescs = {
-            { 0, 0, 0, sizeof(glm::mat4x4), plume::RenderShaderStageFlag::VERTEX }
+            { 0, 0, 0, sizeof(ModelInstance), plume::RenderShaderStageFlag::VERTEX }
         },
         .mainElements = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
@@ -112,7 +113,7 @@ void Application::init() {
         .pushConstantDescs = {
         },
         .extraInputSlots = {
-            { 1, sizeof(glm::mat4x4), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
+            { 1, sizeof(ModelInstance), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
         },
         .mainElements = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
@@ -122,9 +123,12 @@ void Application::init() {
             { "MAT41",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
             { "MAT42",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
             { "MAT43",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
-            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 }
+            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 },
+            { "COLOR",    0, 6, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 16 }
         }
     });
+
+    primitiveShapesManager.init();
 
     glm::vec3 vertices[] {
         { -0.5f, -0.5f,  0.5f },
@@ -179,7 +183,6 @@ void Application::init() {
         .shaderResource = instShader
     });
 
-    std::vector<ModelInstance> instances{};
     graphics.registerModel("HLVL_CUBE", {
         .meshResources = { cubeMesh },
         .instanced = true

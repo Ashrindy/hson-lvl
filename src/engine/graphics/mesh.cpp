@@ -70,11 +70,12 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     // Here, no one gets to choose the culling mode.. nvm.
     pipelineDesc.cullMode = description.enableBackCulling ? plume::RenderCullMode::BACK : plume::RenderCullMode::NONE;
     pipelineDesc.primitiveTopology = plume::RenderPrimitiveTopology::TRIANGLE_LIST;
-    pipelineDesc.depthEnabled = true;
+    pipelineDesc.depthEnabled = description.depthWriting;
     pipelineDesc.depthFunction = plume::RenderComparisonFunction::LESS;
-    pipelineDesc.depthWriteEnabled = true;
+    pipelineDesc.depthWriteEnabled = description.depthWriting;
     pipelineDesc.depthTargetFormat = plume::RenderFormat::D32_FLOAT;
-    pipelineDesc.depthClipEnabled = true;
+    pipelineDesc.depthClipEnabled = description.depthWriting;
+    pipelineDesc.wireframe = description.wireframe;
 
     pipeline = renderContext.device->createGraphicsPipeline(pipelineDesc);
 

@@ -78,11 +78,23 @@ void Model::setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatr
     }
 }
 
-void Model::addInstance(const std::string& name, const glm::mat4x4& worldMatrix) {
+void Model::setColor(const std::string& name, const glm::vec4& color) {
+    unsigned int instanceIndex = instanceInfos[name].bufferIndex;
+    auto& instance = instances[name];
+    instance.color = color;
+
+    if (isInstanced()) {
+        instanceBuffer[instanceIndex].color = color;
+        updateGPUInstanceBuffer(instanceIndex);
+    }
+}
+
+void Model::addInstance(const std::string& name, const glm::mat4x4& worldMatrix, const glm::vec4& color) {
     if (instances.contains(name)) return;
 
     auto& instance = instances[name];
     instance.worldMatrix = worldMatrix;
+    instance.color = color;
     auto& instanceInfo = instanceInfos[name];
     for (auto* meshResource : meshResources) {
         auto& aabb = instanceInfo.aabbs.emplace_back();

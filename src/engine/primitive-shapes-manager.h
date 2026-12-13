@@ -1,0 +1,44 @@
+#pragma once
+#include "graphics/mesh.h"
+#include "graphics/model.h"
+
+class Primitive {
+public:
+    enum class Type {
+        CUBE,
+        SPHERE
+    };
+
+    struct CubeInfo {
+        glm::vec3 size{ 1 };
+    };
+
+    struct SphereInfo {
+        float radius{ 1 };
+    };
+
+    union ShapeInfo {
+        CubeInfo cubeInfo;
+        SphereInfo sphereInfo;
+    };
+
+    Type type{ Type::CUBE };
+    ShapeInfo shapeInfo{};
+    glm::mat4x4 worldMatrix{ 1 };
+    glm::vec4 color{ 1 };
+
+    glm::mat4x4 computeFinalMatrix();
+};
+
+class PrimitiveShapesManager {
+public:
+    Model* cubeModel{ nullptr };
+    Model* sphereModel{ nullptr };
+    std::unordered_map<std::string, std::unique_ptr<Primitive>> primitives{};
+
+    void init();
+    Primitive* addPrimitive(const std::string& name, const glm::mat4x4& worldMatrix, const glm::vec4& color);
+    void setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatrix);
+    Primitive* addCube(const std::string& name, const Primitive::CubeInfo& info, const glm::mat4x4& worldMatrix, const glm::vec4& color);
+    void removeCube(const std::string& name);
+};

@@ -9,6 +9,7 @@
 #include "engine/pac-manager.h"
 #include "engine/object-manager.h"
 #include "engine/template-manager.h"
+#include "engine/primitive-shapes-manager.h"
 #include "frame-timer.h"
 #include <queue>
 #include <functional>
@@ -26,6 +27,7 @@ public:
     PACManager pacManager{};
     ObjectManager objectManager{};
     TemplateManager templateManager{};
+    PrimitiveShapesManager primitiveShapesManager{};
     FrameTimer frameTimer{};
 
     std::queue<std::function<void()>> preRenderActions{};
