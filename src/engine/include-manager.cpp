@@ -4,7 +4,12 @@
 void IncludeManager::registerDirectory(const std::filesystem::path& directory) {
     for (auto& dir : includeDirectories) if (dir->getFullPath() == directory) return;
         
-    includeDirectories.push_back(std::move(IDirectory::getDirectory(directory)));
+    auto newDir = IDirectory::getDirectory(directory);
+    if (!newDir) {
+        WARNING_LOG("(IncludeManager) Failed to register include '%s'", directory.string().c_str());
+        return;
+    }
+    includeDirectories.push_back(std::move(newDir));
     INFO_LOG("(IncludeManager) Successfully registered include '%s'", directory.string().c_str());
 }
 
