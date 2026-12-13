@@ -211,7 +211,7 @@ void Application::init() {
     terrainManager.loadSector(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_s00.pac" }));
     terrainManager.loadDensity(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_density.pac" }));
     templateManager.loadTemplate("templates\\rangers");
-    objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit" }));
+    objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit.pac" }));
     std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
     loadTime = loadDelta.count();
 }

@@ -76,8 +76,16 @@ class ObjectLayer {
 public:
     hl::hson::project hson{};
     std::unordered_map<hl::guid, std::unique_ptr<Object>> objects{};
+    std::unordered_map<std::string, Object*> objectsByType{};
 
-    void loadHson(IFile* file);
+    void loadHson(const std::string& name, hl::hson::project& hson);
+    inline void loadHson(IFile* file) {
+        auto filedata = file->getFileData();
+        hl::hson::project hsonProj{};
+        hsonProj.parse(filedata.data(), filedata.size());
+        loadHson(file->getName(), hsonProj);
+    }
+    void loadGedit(IFile* file);
     inline Object* getObject(const hl::guid& guid) { 
         if (objects.contains(guid)) return objects[guid].get(); 
         return nullptr;
@@ -90,6 +98,7 @@ public:
     std::unordered_map<hl::guid, Object*> objects{};
 
     void loadHsonSet(IFile* file);
+    void loadGeditSet(IFile* file);
     void loadSets(IDirectory* directory);
     inline void loadSets(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);

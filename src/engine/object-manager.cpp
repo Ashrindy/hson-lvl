@@ -240,17 +240,14 @@ hl::hson::object& Object::getHsonObject() {
     return getLayer().hson.objects[guid];
 }
 
-void ObjectLayer::loadHson(IFile* file) {
-    auto fileData = file->getFileData();
-    hson.parse(fileData.data(), fileData.size());
-
+void ObjectLayer::loadHson(const std::string& name, hl::hson::project& hson) {
+    this->hson = hson;
     auto* app = Application::instance;
     auto& objectManager = app->objectManager;
     auto& templateManager = app->templateManager;
     auto& includeManager = app->includeManager;
     std::vector<Object*> needResolveObjects{};
     std::unordered_set<std::string> objectTypes{};
-    const std::string name = file->getName();
     for (auto& object : hson.objects) {
         auto objectType = object.second.type;
         if (!objectTypes.contains(objectType)) {
@@ -266,6 +263,7 @@ void ObjectLayer::loadHson(IFile* file) {
         auto& newObject = objects[object.first];
         newObject = std::move(std::make_unique<Object>());
         newObject->create(name, object.first);
+        objectsByType[object.second.type] = newObject.get();
         objectManager.objects[object.first] = newObject.get();
         if (object.second.parentID.has_value())
             needResolveObjects.push_back(newObject.get());
@@ -278,8 +276,24 @@ void ObjectLayer::loadHson(IFile* file) {
         object->resolve();
 }
 
+void ObjectLayer::loadGedit(IFile* file) {
+    auto& templateManager = Application::instance->templateManager;
+
+    auto fileData = file->getFileData();
+    const auto rawWorld = hl::bina::fix64<hl::hh::gedit::v3::raw_world>(fileData.data(), fileData.size());
+
+    hl::hson::project hsonProject;
+    rawWorld->add_to_hson(hsonProject, &templateManager.selectedTemplate->hsonTemplate, true);
+    loadHson(file->getName(), hsonProject);
+}
+
 void ObjectManager::loadHsonSet(IFile* file) {
     layers[file->getName()].loadHson(file);
+    INFO_LOG("(ObjectManager) Successfully loaded set '%s'", file->getFullPath().string().c_str());
+}
+
+void ObjectManager::loadGeditSet(IFile* file) {
+    layers[file->getName()].loadGedit(file);
     INFO_LOG("(ObjectManager) Successfully loaded set '%s'", file->getFullPath().string().c_str());
 }
 
@@ -287,4 +301,8 @@ void ObjectManager::loadSets(IDirectory* directory) {
     auto hsons = directory->getFilesByExtension(".hson");
     for (auto& file : hsons)
         loadHsonSet(file.get());
+
+    auto gedits = directory->getFilesByExtension(".gedit");
+    for (auto& file : gedits)
+        loadGeditSet(file.get());
 }
