@@ -55,6 +55,9 @@ public:
     Primitive::Type getPrimitiveType(const std::string& name);
     const glm::vec4& getPrimitiveColor(const std::string& name);
     void setPrimitiveMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
+    inline bool hasPrimitive(const std::string& name) const {
+        return primitives.contains(name);
+    }
     hl::hson::object& getHsonObject();
     inline std::string getDisplayName() {
         return getHsonObject().name.value_or("NoName");

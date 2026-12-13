@@ -401,3 +401,25 @@ DEFINE_CLASS_FUNCTION(Object, RemovePrimitive) {
 
     return 0;
 }
+
+DEFINE_CLASS_FUNCTION(Object, HasPrimitive) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc >= 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `hasPrimitive`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        lua_pushboolean(l, object.hasPrimitive(visualName));
+        return 1;
+    }
+    else {
+        luaL_error(l, "Missing parameters for `hasPrimitive`. Expected a `visualName`, refer to the documentation.");
+    }
+
+    return 0;
+}

@@ -64,6 +64,7 @@ A wrapper for `Object`.
 - `getPrimitiveType(string visualName)` - gets the type of a primitive. Returns integer ([HSONLVLPrimitiveType](#hsonlvlprimitivetype)).
 - `getPrimitiveColor(string visualName)` - gets the color of a primitive. Returns [Vector4](#Vector4).
 - `setPrimitiveMatrix(string visualName, Matrix4x4 offset)` - sets a primitive's offset.
+- `hasPrimitive(string visualName)` - returns true if the object has a primitive of the inputted name.
 
 ## Enums
 

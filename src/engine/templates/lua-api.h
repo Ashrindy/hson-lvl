@@ -88,6 +88,7 @@ DECLARE_CLASS_FUNCTION(Object, GetPrimitiveType)
 DECLARE_CLASS_FUNCTION(Object, GetPrimitiveColor)
 DECLARE_CLASS_FUNCTION(Object, SetPrimitiveMatrix)
 DECLARE_CLASS_FUNCTION(Object, RemovePrimitive)
+DECLARE_CLASS_FUNCTION(Object, HasPrimitive)
 
 DECLARE_FUNCTION(LuaPrint)
 
@@ -139,6 +140,7 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, GetPrimitiveColor, getPrimitiveColor)
             CLASS_FUNCTION(Object, SetPrimitiveMatrix, setPrimitiveMatrix)
             CLASS_FUNCTION(Object, RemovePrimitive, removePrimitive)
+            CLASS_FUNCTION(Object, HasPrimitive, hasPrimitive)
         )
     );
     DEFINE_ENUM(
