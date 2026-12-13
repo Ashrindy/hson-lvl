@@ -40,6 +40,38 @@ void BasicPipeline::render(RenderContext& context) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
         for (auto* meshResource : model->meshResources) {
+            if (meshResource->transparent) continue;
+
+            commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
+            commandList->setPipeline(meshResource->pipeline.get());
+
+            if (model->isInstanced()) {
+                plume::RenderVertexBufferView views[2] {
+                    meshResource->vertexBufferView,
+                    model->instanceDataBufferView
+                };
+                commandList->setVertexBuffers(0, views, 2, meshResource->inputSlots.data());
+            }
+            else {
+                commandList->setVertexBuffers(0, &meshResource->vertexBufferView, 1, meshResource->inputSlots.data());
+
+                commandList->setGraphicsPushConstants(0, &model->instances.begin()->second);
+            }
+
+            commandList->setIndexBuffer(&meshResource->indexBufferView);
+
+            commandList->setGraphicsDescriptorSet(meshResource->descriptors[0].get(), 0);
+
+            commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
+        }
+    }
+
+    for (const auto* model : graphics->transparentModels) {
+        if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
+
+        for (auto* meshResource : model->meshResources) {
+            if (!meshResource->transparent) continue;
+
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
             commandList->setPipeline(meshResource->pipeline.get());
 

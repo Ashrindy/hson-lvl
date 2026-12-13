@@ -51,6 +51,7 @@ public:
     std::unordered_map<std::string, TextureResource*> textureResources;
     std::vector<MeshResource*> meshResources;
     std::unordered_map<std::string, Model*> models;
+    std::vector<Model*> transparentModels;
 
     std::vector<GraphicsListener*> listeners{};
 
@@ -77,6 +78,9 @@ public:
     inline TextureResource* getTextureResource(const char* name) { return textureResources[name]; }
     inline TextureResource* getTextureResource(const std::string& name) { return textureResources[name]; }
     Model* registerModel(const char* name, const ModelDescription& description);
+    inline Model* registerModel(const std::string& name, const ModelDescription& description) { return registerModel(name.c_str(), description); }
+    void registerModel(const char* name, Model* model);
+    inline void registerModel(const std::string& name, Model* model) { registerModel(name.c_str(), model); }
     inline Model* getModel(const char* name) { return models[name]; }
     inline Model* getModel(const std::string& name) { return models[name]; }
 

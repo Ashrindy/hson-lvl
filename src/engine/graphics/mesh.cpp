@@ -6,6 +6,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
     vertices = description.vertices;
     vertexCount = description.vertexCount;
     vertexLayout = description.vertexLayout;
+    transparent = description.enableAlphaBlending;
     
     vertexStride = description.vertexStride;
     if (vertexStride == -1)

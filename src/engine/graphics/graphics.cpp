@@ -215,6 +215,16 @@ TextureResource* Graphics::registerTextureResource(const char* name, const Textu
 Model* Graphics::registerModel(const char* name, const ModelDescription& description) {
     Model* model = new Model{};
     model->init(description, renderContext);
-    models[name] = model;
+    registerModel(name, model);
     return model;
+}
+
+void Graphics::registerModel(const char* name, Model* model) {
+    models[name] = model;
+    for (auto* meshResource : model->meshResources) {
+        if (meshResource->transparent) {
+            transparentModels.push_back(model);
+            break;
+        }
+    }
 }

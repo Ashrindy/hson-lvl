@@ -42,6 +42,7 @@ public:
 
     std::vector<std::unique_ptr<plume::RenderDescriptorSet>> descriptors{};
     std::vector<TextureResource*> textures{};
+    bool transparent{ false };
 
     void init(const MeshDescription& description, RenderContext& renderContext);
     void shutdown();

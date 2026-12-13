@@ -220,8 +220,8 @@ Model* createMirageModel(const std::string& name, IFile* modelFile, const std::f
 		bool instanced = (modelDesc.instances.size() > 1) || forceInstance;
         modelDesc.meshResources = loadMirageModel(meshGroups, instanced);
 		modelDesc.instanced = forceInstance;
-	    model->init(modelDesc, Graphics::instance->renderContext);
-	    Graphics::instance->models[name] = model;
+		model->init(modelDesc, Graphics::instance->renderContext);
+	    Graphics::instance->registerModel(name, model);
     }
 
 	return model;
