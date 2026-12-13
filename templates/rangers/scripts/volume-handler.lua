@@ -22,6 +22,13 @@ function createVolume(object, volumeParameters, name, color)
             color, 
             matrix
         )
+    elseif (shape == "SHAPE_CYLINDER") then
+        object:addPrimitiveCylinder(name, 
+            width, 
+            height,
+            color, 
+            matrix
+        )
     end
 end
 
@@ -61,6 +68,19 @@ function updateVolume(object, volumeParameters, name, color)
             changedShape = true
         else
             object:setPrimitiveSphereInfo(name, width)
+        end
+    elseif (shape == "SHAPE_CYLINDER") then
+        if (object:getPrimitiveType(name) ~= HSONLVLPrimitiveType.CYLINDER) then
+            object:removePrimitive(name)
+            object:addPrimitiveCylinder(name, 
+                width, 
+                height,
+                color, 
+                matrix
+            )
+            changedShape = true
+        else
+            object:setPrimitiveCylinderInfo(name, width, height)
         end
     end
 

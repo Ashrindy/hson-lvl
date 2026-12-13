@@ -6,7 +6,8 @@ class Primitive {
 public:
     enum class Type {
         CUBE,
-        SPHERE
+        SPHERE,
+        CYLINDER
     };
 
     struct CubeInfo {
@@ -17,9 +18,15 @@ public:
         float radius{ 1 };
     };
 
+    struct CylinderInfo {
+        float radius{ 1 };
+        float height{ 1 };
+    };
+
     union ShapeInfo {
         CubeInfo cubeInfo;
         SphereInfo sphereInfo;
+        CylinderInfo cylinderInfo;
     };
 
     Type type{ Type::CUBE };
@@ -34,6 +41,7 @@ class PrimitiveShapesManager {
 public:
     Model* cubeModel{ nullptr };
     Model* sphereModel{ nullptr };
+    Model* cylinderModel{ nullptr };
     std::unordered_map<std::string, std::unique_ptr<Primitive>> primitives{};
 
     void init();
@@ -46,4 +54,7 @@ public:
     Primitive* addSphere(const std::string& name, const Primitive::SphereInfo& info, const glm::mat4x4& worldMatrix, const glm::vec4& color);
     void removeSphere(const std::string& name);
     void setSphereInfo(const std::string& name, const Primitive::SphereInfo& info);
+    Primitive* addCylinder(const std::string& name, const Primitive::CylinderInfo& info, const glm::mat4x4& worldMatrix, const glm::vec4& color);
+    void removeCylinder(const std::string& name);
+    void setCylinderInfo(const std::string& name, const Primitive::CylinderInfo& info);
 };

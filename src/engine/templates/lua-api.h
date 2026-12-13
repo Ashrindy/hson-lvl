@@ -84,6 +84,8 @@ DECLARE_CLASS_FUNCTION(Object, AddPrimitiveCube)
 DECLARE_CLASS_FUNCTION(Object, SetPrimitiveCubeInfo)
 DECLARE_CLASS_FUNCTION(Object, AddPrimitiveSphere)
 DECLARE_CLASS_FUNCTION(Object, SetPrimitiveSphereInfo)
+DECLARE_CLASS_FUNCTION(Object, AddPrimitiveCylinder)
+DECLARE_CLASS_FUNCTION(Object, SetPrimitiveCylinderInfo)
 DECLARE_CLASS_FUNCTION(Object, GetPrimitiveType)
 DECLARE_CLASS_FUNCTION(Object, GetPrimitiveColor)
 DECLARE_CLASS_FUNCTION(Object, SetPrimitiveMatrix)
@@ -136,6 +138,8 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, SetPrimitiveCubeInfo, setPrimitiveCubeInfo)
             CLASS_FUNCTION(Object, AddPrimitiveSphere, addPrimitiveSphere)
             CLASS_FUNCTION(Object, SetPrimitiveSphereInfo, setPrimitiveSphereInfo)
+            CLASS_FUNCTION(Object, AddPrimitiveCylinder, addPrimitiveCylinder)
+            CLASS_FUNCTION(Object, SetPrimitiveCylinderInfo, setPrimitiveCylinderInfo)
             CLASS_FUNCTION(Object, GetPrimitiveType, getPrimitiveType)
             CLASS_FUNCTION(Object, GetPrimitiveColor, getPrimitiveColor)
             CLASS_FUNCTION(Object, SetPrimitiveMatrix, setPrimitiveMatrix)
@@ -147,5 +151,6 @@ static void registerAPI(lua_State* l) {
         HSONLVLPrimitiveType,
         DEFINE_ENUM_VALUE(CUBE, Primitive::Type::CUBE)
         DEFINE_ENUM_VALUE(SPHERE, Primitive::Type::SPHERE)
+        DEFINE_ENUM_VALUE(CYLINDER, Primitive::Type::CYLINDER)
     );
 }

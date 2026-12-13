@@ -191,6 +191,22 @@ void Object::setPrimitiveSphereInfo(const std::string& name, const Primitive::Sp
     app->primitiveShapesManager.setSphereInfo(guid.as_string() + name, sphereInfo);
 }
 
+void Object::addPrimitiveCylinder(const std::string& name, const Primitive::CylinderInfo& cylinderInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix) {
+    if (visualPrimitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    auto& primitive = visualPrimitives[name];
+    primitive.offsetMatrix = offsetMatrix;
+    primitive.primitive = app->primitiveShapesManager.addCylinder(guid.as_string() + name, cylinderInfo, worldMatrix * offsetMatrix, color);
+}
+
+void Object::setPrimitiveCylinderInfo(const std::string& name, const Primitive::CylinderInfo& cylinderInfo) {
+    if (!visualPrimitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    app->primitiveShapesManager.setCylinderInfo(guid.as_string() + name, cylinderInfo);
+}
+
 void Object::removePrimitive(const std::string& name) {
     if (!visualPrimitives.contains(name)) return;
 

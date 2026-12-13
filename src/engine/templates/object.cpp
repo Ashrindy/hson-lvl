@@ -311,6 +311,98 @@ DEFINE_CLASS_FUNCTION(Object, SetPrimitiveSphereInfo) {
     return 0;
 }
 
+DEFINE_CLASS_FUNCTION(Object, AddPrimitiveCylinder) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveCylinder`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (lua_type(l, 3) != LUA_TNUMBER) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveCylinder`. Expected a float for `radius`, refer to the documentation.");
+            return 0;
+        }
+
+        float radius = (float)luaL_checknumber(l, 3);
+
+        if (lua_type(l, 4) != LUA_TNUMBER) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveCylinder`. Expected a float for `height`, refer to the documentation.");
+            return 0;
+        }
+
+        float height = (float)luaL_checknumber(l, 4);
+
+        glm::vec4 color{ 1 };
+
+        if (argc > 3) {
+            if (!luaL_testudata(l, 5, Vector4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addPrimitiveCylinder`. Expected a Vector4 for `color`, refer to the documentation.");
+                return 0;
+            }
+
+            color = *CHECK_CLASS(glm::vec4, Vector4, 5);
+        }
+
+        glm::mat4x4 offset{ 1 };
+
+        if (argc > 4) {
+            if (!luaL_testudata(l, 6, Matrix4x4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addPrimitiveCylinder`. Expected a Matrix4x4 for `offset`, refer to the documentation.");
+                return 0;
+            }
+
+            offset = *CHECK_CLASS(glm::mat4x4, Matrix4x4, 6);
+        }
+
+        object.addPrimitiveCylinder(visualName, { .radius = radius, .height = height }, color, offset);
+    }
+    else {
+        luaL_error(l, "Missing parameters for `addPrimitiveCylinder`. Expected atleast a `visualName`, `radius` and `height`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetPrimitiveCylinderInfo) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveCylinderInfo`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (lua_type(l, 3) != LUA_TNUMBER) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveCylinderInfo`. Expected a float for `radius`, refer to the documentation.");
+            return 0;
+        }
+
+        float radius = (float)luaL_checknumber(l, 3);
+
+        if (lua_type(l, 4) != LUA_TNUMBER) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveCylinderInfo`. Expected a float for `height`, refer to the documentation.");
+            return 0;
+        }
+
+        float height = (float)luaL_checknumber(l, 4);
+
+        object.setPrimitiveCylinderInfo(visualName, { .radius = radius, .height = height });
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setPrimitiveCylinderInfo`. Expected a `visualName`, `radius` and `height`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
 DEFINE_CLASS_FUNCTION(Object, GetPrimitiveType) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
     int argc = lua_gettop(l) - 1;

@@ -57,6 +57,8 @@ public:
     void setPrimitiveCubeInfo(const std::string& name, const Primitive::CubeInfo& cubeInfo);
     void addPrimitiveSphere(const std::string& name, const Primitive::SphereInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix = { 1 });
     void setPrimitiveSphereInfo(const std::string& name, const Primitive::SphereInfo& cubeInfo);
+    void addPrimitiveCylinder(const std::string& name, const Primitive::CylinderInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix = { 1 });
+    void setPrimitiveCylinderInfo(const std::string& name, const Primitive::CylinderInfo& cubeInfo);
     void removePrimitive(const std::string& name);
     Primitive::Type getPrimitiveType(const std::string& name);
     const glm::vec4& getPrimitiveColor(const std::string& name);

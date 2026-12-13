@@ -61,6 +61,8 @@ A wrapper for `Object`.
 - `setPrimitiveCubeInfo(string visualName, Vector3 size)` - sets a primitive cube's info.
 - `addPrimitiveSphere(string visualName, float radius, Vector4 color, Matrix4x4 offset)` - adds a visual sphere primitive to the object. Offset is optional.
 - `setPrimitiveSphereInfo(string visualName, float radius)` - sets a primitive sphere's info.
+- `addPrimitiveCylinder(string visualName, float radius, float height, Vector4 color, Matrix4x4 offset)` - adds a visual cylinder primitive to the object. Offset is optional.
+- `setPrimitiveCylinderInfo(string visualName, float radius float height,)` - sets a primitive cylinder's info.
 - `getPrimitiveType(string visualName)` - gets the type of a primitive. Returns integer ([HSONLVLPrimitiveType](#hsonlvlprimitivetype)).
 - `getPrimitiveColor(string visualName)` - gets the color of a primitive. Returns [Vector4](#Vector4).
 - `setPrimitiveMatrix(string visualName, Matrix4x4 offset)` - sets a primitive's offset.
@@ -76,6 +78,7 @@ A wrapper for `Primitive::Type`.
 
 - `CUBE`
 - `SPHERE`
+- `CYLINDER`
 
 ## Interface
 
