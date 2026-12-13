@@ -15,9 +15,14 @@ public:
         glm::mat4x4 modelOffsetMatrix{ 1 };
     };
 
+    struct VisualPrimitive {
+        Primitive* primitive{ nullptr };
+        glm::mat4x4 offsetMatrix{ 1 };
+    };
+
     hl::guid guid{};
     std::unordered_map<std::string, VisualModel> visualModels{};
-    std::unordered_map<std::string, Primitive*> primitives{};
+    std::unordered_map<std::string, VisualPrimitive> visualPrimitives{};
     Object* parent{ nullptr };
     std::vector<Object*> children{};
     std::string parentLayerName{};
@@ -37,6 +42,7 @@ public:
     void setPosition(const glm::vec3& position);
     inline glm::vec3 getPosition() const { return worldMatrix[3]; }
     void setRotation(const glm::quat& rotation);
+    inline void setRotation(const glm::vec3& rotation) { setRotation(glm::quat{ glm::radians(rotation) }); }
     inline glm::quat getRotation() const { return glm::quat_cast(worldMatrix); }
     inline glm::vec3 getEulerAngles() const { return glm::eulerAngles(getRotation()); }
     void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix = { 1 });
@@ -56,7 +62,7 @@ public:
     const glm::vec4& getPrimitiveColor(const std::string& name);
     void setPrimitiveMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
     inline bool hasPrimitive(const std::string& name) const {
-        return primitives.contains(name);
+        return visualPrimitives.contains(name);
     }
     hl::hson::object& getHsonObject();
     inline std::string getDisplayName() {
