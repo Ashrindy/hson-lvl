@@ -17,7 +17,7 @@ void MeshResource::init(const MeshDescription& description, RenderContext& rende
         inputSlots.emplace_back(0, vertexStride);
 
     const unsigned int verticesSize = vertexCount * vertexStride;
-    vertexBuffer = createBuffer(renderContext, vertices, verticesSize);
+    vertexBuffer = createBuffer(renderContext, vertices, verticesSize, false);
     vertexBufferView = plume::RenderVertexBufferView{ { vertexBuffer.get() }, verticesSize };
 
     int positionOffset{ 0 };

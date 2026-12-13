@@ -44,7 +44,7 @@ void CameraManager::controlMainCamera(SDL_Event& e) {
 
         case SDL_EVENT_MOUSE_WHEEL: {
             cameraSpeed += (float)e.wheel.y * 3;
-            cameraSpeed = std::clamp(cameraSpeed, 1.0f, 300.0f);
+            cameraSpeed = std::clamp(cameraSpeed, 1.0f, 900.0f);
             break;
         }
     }

@@ -46,6 +46,13 @@
     lua_setfield(l, -2, "__gc"); \
 }
 
+#define DEFINE_ENUM(LUANAME, REGISTER_BODY) lua_newtable(l); \
+    REGISTER_BODY \
+    lua_setglobal(l, #LUANAME);
+
+#define DEFINE_ENUM_VALUE(LUANAME, NAME) lua_pushinteger(l, (int)NAME); \
+    lua_setfield(l, -2, #LUANAME);
+
 // Declarations
 DECLARE_CLASS(glm::vec3, Vector3)
 DECLARE_CLASS_CONSTRUCTOR(Vector3)
@@ -68,12 +75,19 @@ DECLARE_CLASS(Object, Object)
 DECLARE_CLASS_FUNCTION(Object, GetName)
 DECLARE_CLASS_FUNCTION(Object, GetParameters)
 DECLARE_CLASS_FUNCTION(Object, AddVisual)
-DECLARE_CLASS_FUNCTION(Object, AddPrimitiveCube)
 DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
 DECLARE_CLASS_FUNCTION(Object, SetVisualMatrix)
 DECLARE_CLASS_FUNCTION(Object, SetVisualModel)
 DECLARE_CLASS_FUNCTION(Object, ClearVisuals)
 DECLARE_CLASS_FUNCTION(Object, HasVisual)
+DECLARE_CLASS_FUNCTION(Object, AddPrimitiveCube)
+DECLARE_CLASS_FUNCTION(Object, SetPrimitiveCubeInfo)
+DECLARE_CLASS_FUNCTION(Object, AddPrimitiveSphere)
+DECLARE_CLASS_FUNCTION(Object, SetPrimitiveSphereInfo)
+DECLARE_CLASS_FUNCTION(Object, GetPrimitiveType)
+DECLARE_CLASS_FUNCTION(Object, GetPrimitiveColor)
+DECLARE_CLASS_FUNCTION(Object, SetPrimitiveMatrix)
+DECLARE_CLASS_FUNCTION(Object, RemovePrimitive)
 
 DECLARE_FUNCTION(LuaPrint)
 
@@ -112,12 +126,24 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, GetName, getName)
             CLASS_FUNCTION(Object, GetParameters, getParameters)
             CLASS_FUNCTION(Object, AddVisual, addVisual)
-            CLASS_FUNCTION(Object, AddPrimitiveCube, addPrimitiveCube)
             CLASS_FUNCTION(Object, RemoveVisual, removeVisual)
             CLASS_FUNCTION(Object, SetVisualMatrix, setVisualMatrix)
             CLASS_FUNCTION(Object, SetVisualModel, setVisualModel)
             CLASS_FUNCTION(Object, ClearVisuals, clearVisuals)
             CLASS_FUNCTION(Object, HasVisual, hasVisual)
+            CLASS_FUNCTION(Object, AddPrimitiveCube, addPrimitiveCube)
+            CLASS_FUNCTION(Object, SetPrimitiveCubeInfo, setPrimitiveCubeInfo)
+            CLASS_FUNCTION(Object, AddPrimitiveSphere, addPrimitiveSphere)
+            CLASS_FUNCTION(Object, SetPrimitiveSphereInfo, setPrimitiveSphereInfo)
+            CLASS_FUNCTION(Object, GetPrimitiveType, getPrimitiveType)
+            CLASS_FUNCTION(Object, GetPrimitiveColor, getPrimitiveColor)
+            CLASS_FUNCTION(Object, SetPrimitiveMatrix, setPrimitiveMatrix)
+            CLASS_FUNCTION(Object, RemovePrimitive, removePrimitive)
         )
+    );
+    DEFINE_ENUM(
+        HSONLVLPrimitiveType,
+        DEFINE_ENUM_VALUE(CUBE, Primitive::Type::CUBE)
+        DEFINE_ENUM_VALUE(SPHERE, Primitive::Type::SPHERE)
     );
 }

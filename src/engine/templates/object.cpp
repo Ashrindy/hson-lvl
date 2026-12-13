@@ -55,55 +55,6 @@ DEFINE_CLASS_FUNCTION(Object, AddVisual) {
     return 0;
 }
 
-DEFINE_CLASS_FUNCTION(Object, AddPrimitiveCube) {
-    auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
-
-    if (argc > 1) {
-        if (lua_type(l, 2) != LUA_TSTRING) {
-            luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a string for `visualName`, refer to the documentation.");
-            return 0;
-        }
-
-        const char* visualName = luaL_checkstring(l, 2);
-
-        if (!luaL_testudata(l, 3, Vector3_METATABLE)) {
-            luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a Vector3 for `size`, refer to the documentation.");
-            return 0;
-        }
-
-        glm::vec3 size = *CHECK_CLASS(glm::vec3, Vector3, 3);
-        glm::vec4 color{ 1 };
-
-        if (argc > 2) {
-            if (!luaL_testudata(l, 4, Vector4_METATABLE)) {
-                luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a Vector4 for `color`, refer to the documentation.");
-                return 0;
-            }
-
-            color = *CHECK_CLASS(glm::vec4, Vector4, 4);
-        }
-
-        glm::mat4x4 offset{ 1 };
-
-        if (argc > 3) {
-            if (!luaL_testudata(l, 5, Matrix4x4_METATABLE)) {
-                luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a Matrix4x4 for `offset`, refer to the documentation.");
-                return 0;
-            }
-
-            offset = *CHECK_CLASS(glm::mat4x4, Matrix4x4, 5);
-        }
-
-        object.addPrimitiveCube(visualName, { .size = size }, color, offset);
-    }
-    else {
-        luaL_error(l, "Missing parameters for `addVisual`. Expected atleast a `visualName` and `modelName`, refer to the documentation.");
-    }
-
-    return 0;
-}
-
 DEFINE_CLASS_FUNCTION(Object, RemoveVisual) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
     int argc = lua_gettop(l) - 1;
@@ -206,4 +157,247 @@ DEFINE_CLASS_FUNCTION(Object, HasVisual) {
     }
 
     return 1;
+}
+
+DEFINE_CLASS_FUNCTION(Object, AddPrimitiveCube) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (!luaL_testudata(l, 3, Vector3_METATABLE)) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a Vector3 for `size`, refer to the documentation.");
+            return 0;
+        }
+
+        glm::vec3 size = *CHECK_CLASS(glm::vec3, Vector3, 3);
+        glm::vec4 color{ 1 };
+
+        if (argc > 2) {
+            if (!luaL_testudata(l, 4, Vector4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a Vector4 for `color`, refer to the documentation.");
+                return 0;
+            }
+
+            color = *CHECK_CLASS(glm::vec4, Vector4, 4);
+        }
+
+        glm::mat4x4 offset{ 1 };
+
+        if (argc > 3) {
+            if (!luaL_testudata(l, 5, Matrix4x4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addPrimitiveCube`. Expected a Matrix4x4 for `offset`, refer to the documentation.");
+                return 0;
+            }
+
+            offset = *CHECK_CLASS(glm::mat4x4, Matrix4x4, 5);
+        }
+
+        object.addPrimitiveCube(visualName, { .size = size }, color, offset);
+    }
+    else {
+        luaL_error(l, "Missing parameters for `addPrimitiveCube`. Expected atleast a `visualName` and `offset`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetPrimitiveCubeInfo) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveCubeInfo`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (!luaL_testudata(l, 3, Vector3_METATABLE)) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveCubeInfo`. Expected a Vector3 for `size`, refer to the documentation.");
+            return 0;
+        }
+
+        object.setPrimitiveCubeInfo(visualName, { .size = *CHECK_CLASS(glm::vec3, Vector3, 3) });
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setPrimitiveCubeInfo`. Expected a `visualName` and `size`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, AddPrimitiveSphere) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveSphere`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (lua_type(l, 3) != LUA_TNUMBER) {
+            luaL_error(l, "Incorrect parameters for `addPrimitiveSphere`. Expected a float for `radius`, refer to the documentation.");
+            return 0;
+        }
+
+        float radius = (float)luaL_checknumber(l, 3);
+        glm::vec4 color{ 1 };
+
+        if (argc > 2) {
+            if (!luaL_testudata(l, 4, Vector4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addPrimitiveSphere`. Expected a Vector4 for `color`, refer to the documentation.");
+                return 0;
+            }
+
+            color = *CHECK_CLASS(glm::vec4, Vector4, 4);
+        }
+
+        glm::mat4x4 offset{ 1 };
+
+        if (argc > 3) {
+            if (!luaL_testudata(l, 5, Matrix4x4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addPrimitiveSphere`. Expected a Matrix4x4 for `offset`, refer to the documentation.");
+                return 0;
+            }
+
+            offset = *CHECK_CLASS(glm::mat4x4, Matrix4x4, 5);
+        }
+
+        object.addPrimitiveSphere(visualName, { .radius = radius }, color, offset);
+    }
+    else {
+        luaL_error(l, "Missing parameters for `addPrimitiveSphere`. Expected atleast a `visualName` and `radius`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetPrimitiveSphereInfo) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveSphereInfo`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (lua_type(l, 3) != LUA_TNUMBER) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveSphereInfo`. Expected a float for `radius`, refer to the documentation.");
+            return 0;
+        }
+
+        float radius = (float)luaL_checknumber(l, 3);
+
+        object.setPrimitiveSphereInfo(visualName, { .radius = radius });
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setPrimitiveSphereInfo`. Expected a `visualName` and `radius`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, GetPrimitiveType) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc >= 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `getPrimitiveType`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        lua_pushinteger(l, (int)object.getPrimitiveType(visualName));
+        return 1;
+    }
+    else {
+        luaL_error(l, "Missing parameters for `getPrimitiveType`. Expected a `visualName`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, GetPrimitiveColor) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc >= 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `getPrimitiveColor`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        PUSH_CLASS(Vector4, glm::vec4, object.getPrimitiveColor(visualName));
+        return 1;
+    }
+    else {
+        luaL_error(l, "Missing parameters for `getPrimitiveColor`. Expected a `visualName`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetPrimitiveMatrix) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveMatrix`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (!luaL_testudata(l, 3, Matrix4x4_METATABLE)) {
+            luaL_error(l, "Incorrect parameters for `setPrimitiveMatrix`. Expected a Matrix4x4 for `offset`, refer to the documentation.");
+            return 0;
+        }
+
+        object.setPrimitiveMatrix(visualName, *CHECK_CLASS(glm::mat4x4, Matrix4x4, 3));
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setPrimitiveMatrix`. Expected a `visualName` and `offset`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, RemovePrimitive) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    int argc = lua_gettop(l) - 1;
+
+    if (argc >= 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `removePrimitive`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        object.removePrimitive(visualName);
+    }
+    else {
+        luaL_error(l, "Missing parameters for `removePrimitive`. Expected a `visualName`, refer to the documentation.");
+    }
+
+    return 0;
 }

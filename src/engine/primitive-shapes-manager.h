@@ -38,7 +38,12 @@ public:
 
     void init();
     Primitive* addPrimitive(const std::string& name, const glm::mat4x4& worldMatrix, const glm::vec4& color);
+    void removePrimitive(const std::string& name);
     void setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatrix);
     Primitive* addCube(const std::string& name, const Primitive::CubeInfo& info, const glm::mat4x4& worldMatrix, const glm::vec4& color);
     void removeCube(const std::string& name);
+    void setCubeInfo(const std::string& name, const Primitive::CubeInfo& info);
+    Primitive* addSphere(const std::string& name, const Primitive::SphereInfo& info, const glm::mat4x4& worldMatrix, const glm::vec4& color);
+    void removeSphere(const std::string& name);
+    void setSphereInfo(const std::string& name, const Primitive::SphereInfo& info);
 };

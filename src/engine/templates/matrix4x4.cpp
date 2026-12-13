@@ -26,11 +26,6 @@ DEFINE_CLASS_CONSTRUCTOR(Matrix4x4) {
         }
     }
 
-    void* memory = lua_newuserdatauv(l, sizeof(glm::mat4x4), 0);
-    new (memory) glm::mat4x4{ value };
-
-    luaL_getmetatable(l, Matrix4x4_METATABLE);
-    lua_setmetatable(l, -2);
-
+    PUSH_CLASS(Matrix4x4, glm::mat4x4, value)
     return 1;
 }

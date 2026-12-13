@@ -36,12 +36,6 @@ DEFINE_CLASS_CONSTRUCTOR(Vector4) {
         }
     }
 
-    void* memory = lua_newuserdatauv(l, sizeof(glm::vec4), 0);
-
-    new (memory) glm::vec4{ value };
-
-    luaL_getmetatable(l, Vector4_METATABLE);
-    lua_setmetatable(l, -2);
-
+    PUSH_CLASS(Vector4, glm::vec4, value)
     return 1;
 }

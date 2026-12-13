@@ -52,12 +52,29 @@ A wrapper for `Object`.
 - `getName()` - gets the name of the object. Returns a string.
 - `getParameters()` - gets the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
 - `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual model to the object. Offset is optional.
-- `addPrimitiveCube(string visualName, Vector3 size, Vector4 color, Matrix4x4 offset)` - adds a visual primitive cube to the object. Offset is optional.
 - `removeVisual(string visualName)` - removes a visual from the object.
 - `setVisualMatrix(string visualName, Matrix4x4 offset)` - sets a visuals offset.
 - `setVisualModel(string visualName, string modelName)` - sets a visuals model.
 - `clearVisuals()` - removes all visuals from the object.
 - `hasVisual(string visualName)` - returns true if the object has a visual of the inputted name.
+- `addPrimitiveCube(string visualName, Vector3 size, Vector4 color, Matrix4x4 offset)` - adds a visual cube primitive to the object. Offset is optional.
+- `setPrimitiveCubeInfo(string visualName, Vector3 size)` - sets a primitive cube's info.
+- `addPrimitiveSphere(string visualName, float radius, Vector4 color, Matrix4x4 offset)` - adds a visual sphere primitive to the object. Offset is optional.
+- `setPrimitiveSphereInfo(string visualName, float radius)` - sets a primitive sphere's info.
+- `getPrimitiveType(string visualName)` - gets the type of a primitive. Returns integer ([HSONLVLPrimitiveType](#hsonlvlprimitivetype)).
+- `getPrimitiveColor(string visualName)` - gets the color of a primitive. Returns [Vector4](#Vector4).
+- `setPrimitiveMatrix(string visualName, Matrix4x4 offset)` - sets a primitive's offset.
+
+## Enums
+
+### HSONLVLPrimitiveType
+
+A wrapper for `Primitive::Type`.
+
+#### Values
+
+- `CUBE`
+- `SPHERE`
 
 ## Interface
 

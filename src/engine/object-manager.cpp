@@ -101,14 +101,6 @@ void Object::addVisual(const std::string& name, const std::string& modelName, co
     }
 }
 
-void Object::addPrimitiveCube(const std::string& name, const Primitive::CubeInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix) {
-    if (primitives.contains(name)) return;
-
-    auto* app = Application::instance;
-    auto& primitive = primitives[name];
-    primitive = app->primitiveShapesManager.addCube(guid.as_string() + name, cubeInfo, worldMatrix * offsetMatrix, color);
-}
-
 void Object::setVisualModel(const std::string& name, const std::string& modelName) {
     if (!visualModels.contains(name)) return;
 
@@ -152,6 +144,64 @@ void Object::clearVisuals() {
     for (const auto& [name, visual] : visualModels)
         visual.model->removeInstance(guid.as_string() + name);
     visualModels.clear();
+}
+
+void Object::addPrimitiveCube(const std::string& name, const Primitive::CubeInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix) {
+    if (primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    auto& primitive = primitives[name];
+    primitive = app->primitiveShapesManager.addCube(guid.as_string() + name, cubeInfo, worldMatrix * offsetMatrix, color);
+}
+
+void Object::setPrimitiveCubeInfo(const std::string& name, const Primitive::CubeInfo& cubeInfo) {
+    if (!primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    app->primitiveShapesManager.setCubeInfo(guid.as_string() + name, cubeInfo);
+}
+
+void Object::addPrimitiveSphere(const std::string& name, const Primitive::SphereInfo& sphereInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix) {
+    if (primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    auto& primitive = primitives[name];
+    primitive = app->primitiveShapesManager.addSphere(guid.as_string() + name, sphereInfo, worldMatrix * offsetMatrix, color);
+}
+
+void Object::setPrimitiveSphereInfo(const std::string& name, const Primitive::SphereInfo& sphereInfo) {
+    if (!primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    app->primitiveShapesManager.setSphereInfo(guid.as_string() + name, sphereInfo);
+}
+
+void Object::removePrimitive(const std::string& name) {
+    if (!primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    app->primitiveShapesManager.removePrimitive(guid.as_string() + name);
+    primitives.erase(name);
+};
+
+Primitive::Type Object::getPrimitiveType(const std::string& name) {
+    if (!primitives.contains(name)) return Primitive::Type::CUBE;
+
+    return primitives[name]->type;
+}
+
+static const glm::vec4 defaultColor{ 1 };
+const glm::vec4& Object::getPrimitiveColor(const std::string& name) {
+    if (!primitives.contains(name)) return defaultColor;
+
+    return primitives[name]->color;
+}
+
+void Object::setPrimitiveMatrix(const std::string& name, const glm::mat4x4& offsetMatrix) {
+    if (!primitives.contains(name)) return;
+
+    auto* app = Application::instance;
+    app->primitiveShapesManager.setWorldMatrix(guid.as_string() + name, worldMatrix * offsetMatrix);
 }
 
 hl::hson::object& Object::getHsonObject() {

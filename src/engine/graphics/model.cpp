@@ -28,7 +28,7 @@ void Model::updateInstanceBuffer(RenderContext& context) {
         if (instanceBuffer.size() != instances.size()) {
             createInstanceBuffer();
             unsigned int instanceSize{ (unsigned int)(instances.size() * sizeof(ModelInstance)) };
-            instanceDataBuffer = createBuffer(context, instanceBuffer.data(), instanceSize);
+            instanceDataBuffer = createBuffer(context, instanceBuffer.data(), instanceSize, false);
             instanceDataBufferView = plume::RenderVertexBufferView{ { instanceDataBuffer.get() }, instanceSize };
         }
     }
@@ -128,8 +128,10 @@ void Model::removeInstance(const std::string& name) {
     updateInstanceBuffer(Graphics::instance->renderContext);
 }
 
+static const glm::mat4x4 defaultValue{ 1 };
+
 const glm::mat4x4& Model::getWorldMatrix(const std::string& name) {
-    if (!instances.contains(name)) return {};
+    if (!instances.contains(name)) return defaultValue;
 
     return instances[name].worldMatrix;
 }

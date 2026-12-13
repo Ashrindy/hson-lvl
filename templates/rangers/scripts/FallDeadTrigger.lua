@@ -1,6 +1,6 @@
 function initializeObject(object)
     local volumeHandler = require("volume-handler")
-    createVolume(object, object:getParameters():getParameterObject("volume"), "main")
+    createVolume(object, object:getParameters():getParameterObject("volume"), "main", Vector4.new(1, 0, 0, 0.5))
 end
 
 function onParameterUpdate(object)

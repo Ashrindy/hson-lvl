@@ -40,7 +40,6 @@ public:
     inline glm::quat getRotation() const { return glm::quat_cast(worldMatrix); }
     inline glm::vec3 getEulerAngles() const { return glm::eulerAngles(getRotation()); }
     void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix = { 1 });
-    void addPrimitiveCube(const std::string& name, const Primitive::CubeInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix = { 1 });
     void setVisualModel(const std::string& name, const std::string& modelName);
     void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
     void removeVisual(const std::string& name);
@@ -48,6 +47,14 @@ public:
         return visualModels.contains(name);
     }
     void clearVisuals();
+    void addPrimitiveCube(const std::string& name, const Primitive::CubeInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix = { 1 });
+    void setPrimitiveCubeInfo(const std::string& name, const Primitive::CubeInfo& cubeInfo);
+    void addPrimitiveSphere(const std::string& name, const Primitive::SphereInfo& cubeInfo, const glm::vec4& color, const glm::mat4x4& offsetMatrix = { 1 });
+    void setPrimitiveSphereInfo(const std::string& name, const Primitive::SphereInfo& cubeInfo);
+    void removePrimitive(const std::string& name);
+    Primitive::Type getPrimitiveType(const std::string& name);
+    const glm::vec4& getPrimitiveColor(const std::string& name);
+    void setPrimitiveMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
     hl::hson::object& getHsonObject();
     inline std::string getDisplayName() {
         return getHsonObject().name.value_or("NoName");
