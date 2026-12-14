@@ -1,5 +1,10 @@
 #pragma once
+#ifdef WIN32
 #include <lua.hpp>
+#else
+#include <lua5.4/lua.hpp>
+#include <lua5.4/lauxlib.h>
+#endif
 #include "../object-manager.h"
 #include <hedgelib/sets/hl_hson.h>
 

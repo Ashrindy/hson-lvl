@@ -16,7 +16,7 @@ void LogView::renderPanel() {
                 { 1.0f, 0.02f, 0.02f,  1.0f },
                 { 1.0f, 0.78f, 0.054f, 1.0f }
             };
-            ImGui::TextColored(colors[(int)log.type], log.message.c_str());
+            ImGui::TextColored(colors[(int)log.type], "%s", log.message.c_str());
         }
         ImGui::PopTextWrapPos();
 

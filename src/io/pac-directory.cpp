@@ -12,21 +12,34 @@ std::vector<std::unique_ptr<IFile>> PACDirectory::getFiles() {
 }
 
 std::unique_ptr<IFile> PACDirectory::getFile(const std::string& name) {
+#ifdef HL_IN_WIN32_UNICODE
     std::wstring convName{ std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(name) };
     for (auto& x : pac.archive) {
         if (x.name() == convName)
             return std::move(std::make_unique<PACFile>(path / x.name(), x));
     }
+#else
+    for (auto& x : pac.archive) {
+        if (x.name() == name)
+            return std::move(std::make_unique<PACFile>(path / x.name(), x));
+    }
+#endif
 
     return {};
 }
 
 bool PACDirectory::containsFile(const std::string& name) {
+#ifdef HL_IN_WIN32_UNICODE
     std::wstring convName{ std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(name) };
 
     return std::any_of(pac.archive.begin(), pac.archive.end(), [&convName](const auto& x) {
         return x.name() == convName;
     });
+#else
+    return std::any_of(pac.archive.begin(), pac.archive.end(), [&name](const auto& x) {
+        return x.name() == name;
+    });
+#endif
 }
 
 bool PACDirectory::containsDirectory(const std::string& name) {
@@ -34,12 +47,20 @@ bool PACDirectory::containsDirectory(const std::string& name) {
 }
 
 std::unique_ptr<IFile> PACDirectory::getFileByExtension(const std::string& extension) {
+#ifdef HL_IN_WIN32_UNICODE
     std::wstring convExt{ std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(extension) };
     for (auto& x : pac.archive) {
         std::wstring filename{ x.name() };
         if (filename.ends_with(convExt))
             return std::move(std::make_unique<PACFile>(path / x.name(), x));
     }
+#else
+    for (auto& x : pac.archive) {
+        std::string filename{ x.name() };
+        if (filename.ends_with(extension))
+            return std::move(std::make_unique<PACFile>(path / x.name(), x));
+    }
+#endif
 
     return {};
 }
@@ -47,12 +68,20 @@ std::unique_ptr<IFile> PACDirectory::getFileByExtension(const std::string& exten
 std::vector<std::unique_ptr<IFile>> PACDirectory::getFilesByExtension(const std::string& extension) {
     std::vector<std::unique_ptr<IFile>> files{};
 
+#ifdef HL_IN_WIN32_UNICODE
     std::wstring convExt{ std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(extension) };
     for (auto& x : pac.archive) {
         std::wstring filename{ x.name() };
         if (filename.ends_with(convExt))
             files.emplace_back(std::move(std::make_unique<PACFile>(path / x.name(), x)));
     }
+#else
+    for (auto& x : pac.archive) {
+        std::string filename{ x.name() };
+        if (filename.ends_with(extension))
+            files.emplace_back(std::move(std::make_unique<PACFile>(path / x.name(), x)));
+    }
+#endif
 
     return files;
 }

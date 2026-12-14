@@ -3,7 +3,12 @@
 #include "../io/idirectory.h"
 #include <hedgelib/sets/hl_hson.h>
 #include <hedgelib/sets/hl_set_obj_type.h>
+#ifdef WIN32
 #include <lua.hpp>
+#else
+#include <lua5.4/lua.hpp>
+#include <lua5.4/lauxlib.h>
+#endif
 
 class Object;
 
