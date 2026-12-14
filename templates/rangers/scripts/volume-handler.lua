@@ -1,6 +1,28 @@
 function getVolumeMatrix(volumeParameters)
     local offset = volumeParameters:getParameterArray("CollisionOffset")
-    return Matrix4x4.new(Vector3.new(offset[1], offset[2], -offset[3]), Vector3.new(0), Vector3.new(1))
+    local basePoint = volumeParameters:getParameterString("basePoint")
+    local width = volumeParameters:getParameterFloat("CollisionWidth")
+    local height = volumeParameters:getParameterFloat("CollisionHeight")
+    local depth = volumeParameters:getParameterFloat("CollisionDepth")
+    local shape = volumeParameters:getParameterString("ShapeType")
+    local pos = { offset[1], offset[2], offset[3] }
+
+    if (shape == "SHAPE_SPHERE") then
+        height = width
+        depth = width
+    elseif (shape == "SHAPE_CYLINDER") then
+        depth = width
+    end
+
+    if (basePoint == "BASE_Z_PLANE") then
+        pos[3] = pos[3] + (depth / 2)
+    elseif (basePoint == "BASE_Y_PLANE") then
+        pos[2] = pos[2] + (height / 2)
+    elseif (basePoint == "BASE_X_PLANE") then
+        pos[1] = pos[1] + (width / 2)
+    end
+
+    return Matrix4x4.new(Vector3.new(pos[1], pos[2], -pos[3]), Vector3.new(0), Vector3.new(1))
 end
 
 function createVolume(object, volumeParameters, name, color)
