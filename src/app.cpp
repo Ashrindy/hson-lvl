@@ -203,6 +203,7 @@ void Application::init() {
     }
 
 	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
+    includeManager.registerDirectory("res");
     includeManager.registerDirectory(gameFolder / "stage\\w6_common.pac" );
     textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
 

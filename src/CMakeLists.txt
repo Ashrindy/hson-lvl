@@ -148,5 +148,13 @@ add_custom_command(
         ${CMAKE_BINARY_DIR}/src/templates
 )
 
+add_custom_command(
+    TARGET hson-lvl
+    PRE_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${HSON_LVL_RESOURCES}
+        ${CMAKE_BINARY_DIR}/src/res
+)
+
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
