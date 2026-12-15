@@ -3,5 +3,5 @@ function initializeObject(object)
 end
 
 function getDependencies()
-    return "character\\sonic.pac"
+    return "character/sonic.pac"
 end

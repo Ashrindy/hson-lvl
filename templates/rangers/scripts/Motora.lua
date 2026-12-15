@@ -3,5 +3,5 @@ function initializeObject(object)
 end
 
 function getDependencies()
-    return "enemy\\motora.pac"
+    return "enemy/motora.pac"
 end

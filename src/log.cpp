@@ -4,17 +4,33 @@
 LogHandler handler{};
 LogHandler* LogHandler::instance = &handler;
 
+struct va_list_copy {
+	va_list args;
+
+	inline va_list_copy(va_list args) {
+		va_copy(this->args, args);
+	}
+
+	inline ~va_list_copy() {
+		va_end(args);
+	}
+
+	inline operator va_list&() {
+		return args;
+	}
+};
+
 #define INFO_STRING "[INFO] "
 #define INFO_STRING_LENGTH 7
 void vInfo(const char* log, va_list args) {
 	printf(INFO_STRING);
 
-	vprintf(log, args);
-	int size = vsnprintf(nullptr, 0, log, args) + INFO_STRING_LENGTH;
+	vprintf(log, va_list_copy{ args });
+	int size = vsnprintf(nullptr, 0, log, va_list_copy{ args });
 	if (size > INFO_STRING_LENGTH) {
 		std::string result{ INFO_STRING };
-		result.resize((size_t)size);
-		vsnprintf(result.data() + INFO_STRING_LENGTH, result.size() + 1, log, args);
+		result.resize(result.size() + (size_t)size);
+		vsnprintf(result.data() + INFO_STRING_LENGTH, result.size() + 1, log, va_list_copy{ args });
 		handler.logInfo(result);
 	}
 
@@ -38,12 +54,12 @@ void info(const std::string& log) {
 void vError(const char* log, va_list args) {
 	printf(ERROR_STRING);
 
-	vprintf(log, args);
-	int size = vsnprintf(nullptr, 0, log, args) + ERROR_STRING_LENGTH;
+	vprintf(log, va_list_copy{ args });
+	int size = vsnprintf(nullptr, 0, log, va_list_copy{ args });
 	if (size > ERROR_STRING_LENGTH) {
 		std::string result{ ERROR_STRING };
-		result.resize((size_t)size);
-		vsnprintf(result.data() + ERROR_STRING_LENGTH, result.size() + 1, log, args);
+		result.resize(result.size() + (size_t)size);
+		vsnprintf(result.data() + ERROR_STRING_LENGTH, result.size() + 1, log, va_list_copy{ args });
 		handler.logError(result);
 	}
 
@@ -67,12 +83,12 @@ void error(const std::string& log) {
 void vWarning(const char* log, va_list args) {
 	printf(WARNING_STRING);
 
-	vprintf(log, args);
-	int size = vsnprintf(nullptr, 0, log, args) + WARNING_STRING_LENGTH;
+	vprintf(log, va_list_copy{ args });
+	int size = vsnprintf(nullptr, 0, log, va_list_copy{ args });
 	if (size > WARNING_STRING_LENGTH) {
 		std::string result{ WARNING_STRING };
-		result.resize((size_t)size);
-		vsnprintf(result.data() + WARNING_STRING_LENGTH, result.size() + 1, log, args);
+		result.resize(result.size() + (size_t)size);
+		vsnprintf(result.data() + WARNING_STRING_LENGTH, result.size() + 1, log, va_list_copy{ args });
 		handler.logWarning(result);
 	}
 

@@ -10,5 +10,5 @@ function onParameterUpdate(object)
 end
 
 function getDependencies()
-    return "stage\\CyberObject.pac"
+    return "stage/CyberObject.pac"
 end

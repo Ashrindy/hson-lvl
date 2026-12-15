@@ -188,7 +188,7 @@ void Application::init() {
         .instanced = true
     });
 
-    std::filesystem::path gameFolder{ "E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw" };
+    std::filesystem::path gameFolder{ "E:/Steam/steamapps/common/SonicFrontiers/image/x64/raw" };
     if (std::filesystem::exists("settings.txt")) {
         auto file = IFile::getFile("settings.txt");
         auto fileData = file->getFileData();
@@ -204,14 +204,14 @@ void Application::init() {
 
 	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
     includeManager.registerDirectory("res");
-    includeManager.registerDirectory(gameFolder / "stage\\w6_common.pac" );
+    includeManager.registerDirectory(gameFolder / "stage/w6_common.pac" );
     textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
 
     terrainManager.init();
-    //terrainManager.loadSector("E:\\Steam\\steamapps\\common\\SonicFrontiers\\Mods\\peaktopia\\raw\\stage\\w6d10\\w6d10_trr_s00");
+    //terrainManager.loadSector("E:/Steam/steamapps/common/SonicFrontiers/Mods/peaktopia/raw/stage/w6d10/w6d10_trr_s00");
     terrainManager.loadSector(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_s00.pac" }));
     terrainManager.loadDensity(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_density.pac" }));
-    templateManager.loadTemplate("templates\\rangers");
+    templateManager.loadTemplate("templates/rangers");
     objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit.pac" }));
     std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
     loadTime = loadDelta.count();

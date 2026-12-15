@@ -26,5 +26,5 @@ function onParameterUpdate(object)
 end
 
 function getDependencies()
-    return "stage\\w6_common.pac"
+    return "stage/w6_common.pac"
 end

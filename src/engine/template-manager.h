@@ -15,7 +15,7 @@ class Object;
 class Template {
 public:
     struct Config {
-        std::filesystem::path gameFolder{ "E:\\Steam\\steamapps\\common\\SonicFrontiers\\image\\x64\\raw" };
+        std::filesystem::path gameFolder{ "E:/Steam/steamapps/common/SonicFrontiers/image/x64/raw" };
     };
 
     std::unique_ptr<IDirectory> templateDirectory{};

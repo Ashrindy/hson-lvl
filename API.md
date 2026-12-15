@@ -106,4 +106,4 @@ The functions that are supported are:
 
 - `initializeObject(Object obj)` - called, when the editor is loading an object.
 - `onParameterUpdate(Object obj)` - called, when the editor changes a parameter (i.e. through the Object Inspector panel).
-- `getDependencies()` - called before loading object model, to load the necessary directories. Returns one or more strings, containing paths relative to the game folder.
+- `getDependencies()` - called before loading object model, to load the necessary directories. Returns one or more strings, containing paths relative to the game folder. Please use forward slashes for compatibility with all systems.
