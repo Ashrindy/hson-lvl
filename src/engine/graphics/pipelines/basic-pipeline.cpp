@@ -1,16 +1,12 @@
 #include "basic-pipeline.h"
 
-struct MainCBuffer {
-    glm::mat4x4 viewMat;
-    glm::mat4x4 projMat;
-};
-
 void BasicPipeline::init(RenderContext& context) {
     plume::RenderBufferDesc cBufferDesc{};
     cBufferDesc.size = sizeof(MainCBuffer);
     cBufferDesc.flags = plume::RenderBufferFlag::CONSTANT;
-    cBufferDesc.heapType = plume::RenderHeapType::UPLOAD;
+    cBufferDesc.heapType = plume::RenderHeapType::GPU_UPLOAD;
     mainCBuffer = context.device->createBuffer(cBufferDesc);
+    mappedGpuMemory = (MainCBuffer*)mainCBuffer->map();
 
     //resize(1280, 720, context);
 
@@ -28,13 +24,12 @@ void BasicPipeline::render(RenderContext& context) {
 
     if (graphics->models.size() == 0) return;
 
-    MainCBuffer cbuffer{
-        .viewMat = pipelineInfo.viewportData.viewMat,
-        .projMat = pipelineInfo.viewportData.projMat
-    };
-    void* mappedData = mainCBuffer->map();
-    memcpy(mappedData, &cbuffer, sizeof(MainCBuffer));
-    mainCBuffer->unmap();
+    if (prevPipelineInfo != pipelineInfo) {
+        new (mappedGpuMemory) MainCBuffer{
+            .viewMat = pipelineInfo.viewportData.viewMat,
+            .projMat = pipelineInfo.viewportData.projMat
+        };
+    }
 
     for (const auto& [name, model] : graphics->models) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
@@ -95,6 +90,8 @@ void BasicPipeline::render(RenderContext& context) {
             commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
         }
     }
+
+    prevPipelineInfo = pipelineInfo;
 }
 
 /*void BasicPipeline::execute(RenderContext& context) {
@@ -112,6 +109,7 @@ void BasicPipeline::render(RenderContext& context) {
 }*/
 
 void BasicPipeline::shutdown() {
+    mainCBuffer->unmap();
     mainCBuffer.reset();
     delete pipelineInfo.camera;
     Graphics::instance->removeListener(this);

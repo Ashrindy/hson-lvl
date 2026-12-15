@@ -1,9 +1,16 @@
 #pragma once
 #include "../pipeline.h"
 
+struct MainCBuffer {
+    glm::mat4x4 viewMat;
+    glm::mat4x4 projMat;
+};
+
 class BasicPipeline : public Pipeline, public GraphicsListener {
 public:
     std::unique_ptr<plume::RenderBuffer> mainCBuffer;
+    MainCBuffer* mappedGpuMemory{ nullptr };
+    PipelineInfo prevPipelineInfo{};
     /*std::unique_ptr<plume::RenderTexture> screenTex;
 	std::unique_ptr<plume::RenderTexture> screenDTex;
 	std::unique_ptr<plume::RenderTextureView> screenDTexView;

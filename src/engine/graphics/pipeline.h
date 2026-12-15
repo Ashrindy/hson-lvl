@@ -5,6 +5,10 @@
 struct PipelineInfo {
     Camera* camera{ nullptr };
     ViewportData viewportData{};
+
+    inline bool operator==(const PipelineInfo& other) const {
+		return viewportData == other.viewportData;
+	}
 };
 
 class Pipeline {

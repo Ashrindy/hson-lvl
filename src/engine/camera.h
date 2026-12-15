@@ -6,6 +6,10 @@
 struct ViewportData {
 	glm::mat4x4 viewMat{};
 	glm::mat4x4 projMat{};
+
+	inline bool operator==(const ViewportData& other) const {
+		return viewMat == other.viewMat && projMat == other.projMat;
+	}
 };
 
 class Camera {
