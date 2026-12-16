@@ -2,6 +2,7 @@
 #include "object-manager.h"
 #include "../log.h"
 #include "templates/lua-api.h"
+#include <yyjson.h>
 
 void Template::load(IDirectory* directory) {
     templateDirectory = IDirectory::getDirectory(directory->getFullPath());
@@ -139,9 +140,45 @@ void Template::parameterUpdateCallback(const std::string& objectType, Object* ob
     }
 }
 
+void TemplateManager::init() {
+    loadSettings();
+    auto templateDir = IDirectory::getDirectory("templates");
+    auto childDirectories = templateDir->getDirectories();
+    for (const auto& dir : childDirectories)
+        loadTemplate(dir.get());
+}
+
+void TemplateManager::loadSettings() {
+    const std::filesystem::path path = "template-settings.json";
+
+    if (!std::filesystem::exists(path)) return;
+
+    yyjson_read_err error{};
+    yyjson_doc* doc = yyjson_read_file(path.string().c_str(), YYJSON_READ_NOFLAG, nullptr, &error);
+    yyjson_val* root = yyjson_doc_get_root(doc);
+
+    yyjson_val* configs = yyjson_obj_get(root, "configs");
+    size_t idx, max;
+    yyjson_val* key;
+    yyjson_val* value;
+
+    yyjson_obj_foreach(configs, idx, max, key, value) {
+        auto& config = templateConfigs[yyjson_get_str(key)];
+        yyjson_val* pathValue = yyjson_obj_get(value, "path");
+        config.gameFolder = yyjson_get_str(pathValue);
+    }
+
+    yyjson_doc_free(doc);
+}
+
 void TemplateManager::loadTemplate(IDirectory* directory) {
     auto& newTemplate = templates.emplace_back(std::move(std::make_unique<Template>()));
     newTemplate->load(directory);
+
+    auto name = directory->getName();
+    if (templateConfigs.contains(name))
+        newTemplate->config = templateConfigs[name];
+
     if (!selectedTemplate)
         selectedTemplate = newTemplate.get();
 

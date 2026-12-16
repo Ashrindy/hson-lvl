@@ -15,7 +15,7 @@ class Object;
 class Template {
 public:
     struct Config {
-        std::filesystem::path gameFolder{ "E:/Steam/steamapps/common/SonicFrontiers/image/x64/raw" };
+        std::filesystem::path gameFolder{};
     };
 
     std::unique_ptr<IDirectory> templateDirectory{};
@@ -43,9 +43,12 @@ public:
 
 class TemplateManager {
 public:
+    std::unordered_map<std::string, Template::Config> templateConfigs{};
     std::vector<std::unique_ptr<Template>> templates{};
     Template* selectedTemplate{ nullptr };
 
+    void init();
+    void loadSettings();
     void loadTemplate(IDirectory* directory);
     inline void loadTemplate(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);

@@ -1,7 +1,8 @@
 include(FetchContent)
 FetchContent_Declare(glm		GIT_REPOSITORY https://github.com/g-truc/glm.git)
 FetchContent_Declare(mio		GIT_REPOSITORY https://github.com/vimpunk/mio.git)
-FetchContent_MakeAvailable(glm mio)
+FetchContent_Declare(yyjson		GIT_REPOSITORY https://github.com/ibireme/yyjson.git)
+FetchContent_MakeAvailable(glm mio yyjson)
 
 find_package(Vulkan REQUIRED)
 
@@ -19,4 +20,4 @@ add_subdirectory("hedgelib")
 add_subdirectory("dds_image")
 
 target_include_directories(hson-lvl PRIVATE ${LUA_INCLUDE_DIR})
-target_link_libraries(hson-lvl PRIVATE imgui imgui-impl-plume imguizmo glm plume Vulkan::Vulkan SDL3::SDL3 HedgeLib dds_image mio ${LUA_LIBRARIES})
+target_link_libraries(hson-lvl PRIVATE imgui imgui-impl-plume imguizmo glm plume Vulkan::Vulkan SDL3::SDL3 HedgeLib dds_image mio ${LUA_LIBRARIES} yyjson)
