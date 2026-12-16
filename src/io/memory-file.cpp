@@ -8,6 +8,13 @@ void MemoryFile::read(void* dst, size_t size, size_t count, bool move) {
         currentPosition += totalSize;
 }
 
+void MemoryFile::write(void* src, size_t size, size_t count, bool move) {
+    size_t totalSize{ size * count };
+    memcpy(data.data() + currentPosition, src, totalSize);
+    if (move)
+        currentPosition += totalSize;
+}
+
 void MemoryFile::seek(size_t offset, SeekType type) {
     switch(type) {
     case SeekType::START: currentPosition = offset; break;

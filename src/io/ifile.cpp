@@ -9,6 +9,6 @@ std::unique_ptr<IFile> IFile::getFile(const std::filesystem::path& path) {
         return nullptr;
     }
     else {
-        return std::move(std::make_unique<File>(path, "rb"));
+        return std::move(std::make_unique<File>(path, "w+"));
     }
 }

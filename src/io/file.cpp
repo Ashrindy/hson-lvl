@@ -6,6 +6,11 @@ void File::read(void* dst, size_t size, size_t count, bool move) {
     if (!move) fseek(file, -(size * count), SEEK_CUR);
 }
 
+void File::write(void* src, size_t size, size_t count, bool move) {
+    fwrite(src, size, count, file);
+    if (!move) fseek(file, -(size * count), SEEK_CUR);
+}
+
 void File::seek(size_t offset, SeekType type) {
     fseek(file, offset, (int)type);
 }

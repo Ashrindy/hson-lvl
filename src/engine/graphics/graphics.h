@@ -48,6 +48,8 @@ public:
     std::vector<PipelineWorker> pipelineWorkers;
 
     bool enabledMipmaps{ true };
+    // TODO: Think of a way to properly handle the resources, perhaps moving to shared_ptr or any kind of refcounting could help..?
+    // Unless we do it dirty, and always clear the resources after closing a stage..
     std::unordered_map<std::string, ShaderResource*> shaderResources;
     std::unordered_map<std::string, TextureResource*> textureResources;
     std::vector<MeshResource*> meshResources;

@@ -7,6 +7,7 @@ class File : public IFile {
     std::filesystem::path filepath{};
 public:
     virtual void read(void* dst, size_t size, size_t count, bool move = true) override;
+    virtual void write(void* src, size_t size, size_t count, bool move = true) override;
     virtual void seek(size_t offset, SeekType type) override;
     virtual size_t getCurrentPosition() override;
     virtual void close() override;

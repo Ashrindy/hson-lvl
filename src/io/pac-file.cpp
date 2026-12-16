@@ -9,6 +9,13 @@ void PACFile::read(void* dst, size_t size, size_t count, bool move) {
         currentPosition += totalSize;
 }
 
+void PACFile::write(void* src, size_t size, size_t count, bool move) {
+    size_t totalSize{ size * count };
+    memcpy((char*)archiveEntry.file_data() + currentPosition, src, totalSize);
+    if (move)
+        currentPosition += totalSize;
+}
+
 void PACFile::seek(size_t offset, SeekType type) {
     switch(type) {
     case SeekType::START: currentPosition = offset; break;

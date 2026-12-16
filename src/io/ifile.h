@@ -11,6 +11,7 @@ public:
     };
 
     virtual void read(void* dst, size_t size, size_t count, bool move = true) = 0;
+    virtual void write(void* src, size_t size, size_t count, bool move = true) = 0;
     virtual void seek(size_t offset, SeekType type) = 0;
     inline void skip(size_t offset) { seek(offset, SeekType::CURRENT); }
     virtual size_t getCurrentPosition() = 0;
