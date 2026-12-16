@@ -14,6 +14,8 @@ void IncludeManager::registerDirectory(const std::filesystem::path& directory) {
 }
 
 std::unique_ptr<IFile> IncludeManager::getFile(const std::string& filename) const {
+    if (filename == "") return {};
+
     for (auto& dir : includeDirectories) {
         if (dir->containsFile(filename))
             return dir->getFile(filename);
