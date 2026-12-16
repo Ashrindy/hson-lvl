@@ -68,6 +68,15 @@ A wrapper for `Object`.
 - `setPrimitiveMatrix(string visualName, Matrix4x4 offset)` - sets a primitive's offset.
 - `hasPrimitive(string visualName)` - returns true if the object has a primitive of the inputted name.
 
+### Gismo
+
+A wrapper for `Gismo`. Used for loading gismo related data in HE2 games.
+
+#### Functions
+
+- `Gismo(string filename)` - constructor
+- `getModelName()` - returns the model name of the gismo.
+
 ## Enums
 
 ### HSONLVLPrimitiveType

@@ -1,7 +1,9 @@
 function initializeObject(object)
-    object:addVisual("main", object:getParameters():getParameterString("name"))
+    local gismo = Gismo.new(object:getParameters():getParameterString("name"))
+    object:addVisual("main", gismo:getModelName())
 end
 
 function onParameterUpdate(object)
-    object:setVisualModel("main", object:getParameters():getParameterString("name"))
+    local gismo = Gismo.new(object:getParameters():getParameterString("name"))
+    object:setVisualModel("main", gismo:getModelName())
 end

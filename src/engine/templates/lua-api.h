@@ -6,6 +6,7 @@
 #include <lua5.4/lauxlib.h>
 #endif
 #include "../object-manager.h"
+#include "../../io/gismo.h"
 #include <hedgelib/sets/hl_hson.h>
 
 #define CHECK_CLASS(TYPE, LUANAME, INDEX) (TYPE*)luaL_checkudata(l, INDEX, LUANAME##_METATABLE)
@@ -18,7 +19,7 @@
 #define FUNCTION(FUNCNAME, LUAFUNCNAME) lua_pushcfunction(l, FUNCNAME); lua_setglobal(l, #LUAFUNCNAME);
 
 #define PUSH_CLASS(LUANAME, TYPE, VALUE) TYPE* LUANAME##UserData = (TYPE*)lua_newuserdatauv(l, sizeof(TYPE), 0); \
-    *LUANAME##UserData = VALUE; \
+    new (LUANAME##UserData) TYPE{ VALUE }; \
     luaL_getmetatable(l, LUANAME##_METATABLE); \
     lua_setmetatable(l, -2);
 
@@ -97,6 +98,11 @@ DECLARE_CLASS_FUNCTION(Object, SetPrimitiveMatrix)
 DECLARE_CLASS_FUNCTION(Object, RemovePrimitive)
 DECLARE_CLASS_FUNCTION(Object, HasPrimitive)
 
+DECLARE_CLASS(Gismo, Gismo)
+DECLARE_CLASS_CONSTRUCTOR(Gismo)
+DECLARE_CLASS_DESTRUCTOR(Gismo)
+DECLARE_CLASS_FUNCTION(Gismo, GetModelName)
+
 DECLARE_FUNCTION(LuaPrint)
 
 static void registerAPI(lua_State* l) {
@@ -151,6 +157,14 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, RemovePrimitive, removePrimitive)
             CLASS_FUNCTION(Object, HasPrimitive, hasPrimitive)
         )
+    );
+    DEFINE_CLASS(
+        Gismo,
+        CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Gismo, GetModelName, getModelName)
+        )
+        CLASS_CONSTRUCTOR(Gismo)
+        CLASS_DESTRUCTOR(Gismo)
     );
     DEFINE_ENUM(
         HSONLVLPrimitiveType,
