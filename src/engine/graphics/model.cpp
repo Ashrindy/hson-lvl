@@ -110,9 +110,9 @@ void Model::addInstances(const std::unordered_map<std::string, ModelInstance>& n
 
     for (const auto& [name, instance] : newInstances) {
         auto& instanceInfo = instanceInfos[name];
-        for (auto* meshResource : meshResources) {
+        for (auto& meshResourceSet : meshResources) {
             auto& aabb = instanceInfo.aabbs.emplace_back();
-            aabb = meshResource->aabb;
+            aabb = meshResourceSet[0]->aabb;
             aabb.transform(instance.worldMatrix);
         }
     }
