@@ -3,4 +3,4 @@
 #include "hedgelib-helpers.h"
 #include "ifile.h"
 
-std::vector<char> loadNeedleArchive(IFile* file);
+std::vector<std::vector<char>> loadNeedleArchive(IFile* file);

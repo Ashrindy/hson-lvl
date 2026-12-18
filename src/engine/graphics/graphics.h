@@ -14,6 +14,7 @@ struct RenderContext {
     std::unique_ptr<plume::RenderDevice> device;
 	std::unique_ptr<plume::RenderCommandQueue> commandQueue;
 	std::unique_ptr<plume::RenderCommandQueue> copyCommandQueue;
+	std::unique_ptr<plume::RenderCommandQueue> computeCommandQueue;
     plume::RenderTexture* swapChainTexture;
     plume::RenderFramebuffer* swapChainFrameBuffer;
     int currentFrame{ 0 };

@@ -66,6 +66,8 @@ add_executable(hson-lvl
     "engine/pac-manager.cpp"
     "engine/graphics/aabb.h"
     "engine/graphics/aabb.cpp"
+    "engine/graphics/compute.h"
+    "engine/graphics/compute.cpp"
     "engine/graphics/helpers.h"
     "engine/graphics/helpers.cpp"
     "engine/graphics/graphics.h"

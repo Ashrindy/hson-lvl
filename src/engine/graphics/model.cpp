@@ -11,9 +11,9 @@ void Model::init(const ModelDescription& description, RenderContext& context) {
     unsigned int index{ 0 };
     for (const auto& [name, instance] : instances) {
         auto& instanceInfo = instanceInfos[name];
-        for (auto* meshResource : meshResources) {
+        for (auto& meshResourceSet : meshResources) {
             auto& aabb = instanceInfo.aabbs.emplace_back();
-            aabb = meshResource->aabb;
+            aabb = meshResourceSet[0]->aabb;
             aabb.transform(instance.worldMatrix);
         }
         instanceInfo.bufferIndex = index;
@@ -66,9 +66,9 @@ void Model::setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatr
     instance.worldMatrix = worldMatrix;
 
     auto& instanceInfo = instanceInfos[name];
-    for (auto* meshResource : meshResources) {
+    for (auto& meshResourceSet : meshResources) {
         auto& aabb = instanceInfo.aabbs.emplace_back();
-        aabb = meshResource->aabb;
+        aabb = meshResourceSet[0]->aabb;
         aabb.transform(instance.worldMatrix);
     }
 
@@ -96,9 +96,9 @@ void Model::addInstance(const std::string& name, const glm::mat4x4& worldMatrix,
     instance.worldMatrix = worldMatrix;
     instance.color = color;
     auto& instanceInfo = instanceInfos[name];
-    for (auto* meshResource : meshResources) {
+    for (auto& meshResourceSet : meshResources) {
         auto& aabb = instanceInfo.aabbs.emplace_back();
-        aabb = meshResource->aabb;
+        aabb = meshResourceSet[0]->aabb;
         aabb.transform(instance.worldMatrix);
     }
 

@@ -34,7 +34,7 @@ void BasicPipeline::render(RenderContext& context) {
     for (const auto& [name, model] : graphics->models) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
-        for (auto* meshResource : model->meshResources) {
+        for (auto* meshResource : model->meshResources[0]) {
             if (meshResource->transparent) continue;
 
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
@@ -64,7 +64,7 @@ void BasicPipeline::render(RenderContext& context) {
     for (const auto* model : graphics->transparentModels) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
-        for (auto* meshResource : model->meshResources) {
+        for (auto* meshResource : model->meshResources[0]) {
             if (!meshResource->transparent) continue;
 
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());

@@ -14,6 +14,7 @@ void RenderContext::init() {
     device = renderInterface->createDevice();
     commandQueue = device->createCommandQueue(plume::RenderCommandListType::DIRECT);
     copyCommandQueue = device->createCommandQueue(plume::RenderCommandListType::COPY);
+    computeCommandQueue = device->createCommandQueue(plume::RenderCommandListType::COMPUTE);
 }
 
 void Graphics::createFramebuffers() {
@@ -223,8 +224,8 @@ Model* Graphics::registerModel(const char* name, const ModelDescription& descrip
 
 void Graphics::registerModel(const char* name, Model* model) {
     models[name] = model;
-    for (auto* meshResource : model->meshResources) {
-        if (meshResource->transparent) {
+    for (auto& meshResourceSet : model->meshResources) {
+        if (meshResourceSet[0]->transparent) {
             transparentModels.push_back(model);
             break;
         }

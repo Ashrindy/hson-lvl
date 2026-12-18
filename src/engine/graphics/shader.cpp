@@ -3,6 +3,8 @@
 #include "helpers.h"
 
 std::unique_ptr<plume::RenderShader> createShader(RenderContext& renderContext, void* data, size_t size) {
+    if (!data) return {};
+
     plume::RenderShaderFormat shaderFormat{ renderContext.renderInterface->getCapabilities().shaderFormat };
 
     std::unique_ptr<plume::RenderShader> shader{};
@@ -21,6 +23,7 @@ std::unique_ptr<plume::RenderShader> createShader(RenderContext& renderContext, 
 void ShaderResource::init(const ShaderDescription& description, RenderContext& renderContext) {
     vertexShader = createShader(renderContext, description.vertexShaderData, description.vertexShaderSize);
     pixelShader = createShader(renderContext, description.pixelShaderData, description.pixelShaderSize);
+    computeShader = createShader(renderContext, description.computeShaderData, description.computeShaderSize);
 
     descriptorDescsAllocations = description.descriptorSetDescs;
     for (auto& alloc : descriptorDescsAllocations) {
@@ -51,4 +54,5 @@ void ShaderResource::shutdown() {
     pipelineLayout.reset();
     vertexShader.reset();
     pixelShader.reset();
+    computeShader.reset();
 }

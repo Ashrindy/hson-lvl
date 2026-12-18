@@ -4,9 +4,10 @@
 #include "hedgelib-helpers.h"
 
 // Taken directly from HedgeLib's HedgeNeedle tool.
-std::vector<char> loadNeedleArchive(IFile* file) {
+std::vector<std::vector<char>> loadNeedleArchive(IFile* file) {
     std::vector<char> fileData{ file->getFileData() };
     const auto rawArc = (hl::hh::needle::raw_archive*)fileData.data();
+    std::vector<std::vector<char>> retData{};
 
     rawArc->endian_swap();
 
@@ -57,12 +58,11 @@ std::vector<char> loadNeedleArchive(IFile* file) {
                 offPtr->endian_swap<true>();
             }
 
-            std::vector<char> data{};
+            auto& data = retData.emplace_back();
             data.resize(rawArcEntry.size());
             memcpy(data.data(), rawArcEntry.data(), data.size());
-            return data;
         }
     }
 
-    return {};
+    return retData;
 }

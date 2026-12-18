@@ -90,27 +90,32 @@ constexpr static const char* toPlume(const hl::hh::mirage::raw_vertex_type type)
 	}
 }
 
-std::vector<hl::hh::mirage::mesh_group> loadMeshGroups(IFile* file) {
-	std::vector<char> modelData{};
+std::vector<std::vector<hl::hh::mirage::mesh_group>> loadMeshGroups(IFile* file) {
+	std::vector<std::vector<char>> modelData{};
 
     char signature[8];
     file->read(signature, sizeof(signature), 1, false);
     if (memcmp(signature, "NEDARCV1", 8) == 0)
         modelData = loadNeedleArchive(file);
     else
-        modelData = file->getFileData();
+        modelData.emplace_back() = file->getFileData();
 
-    MemoryFile memFile{ modelData };
+	std::vector<std::vector<hl::hh::mirage::mesh_group>> retData{};
+    MemoryFile memFile{ modelData[0] };
     if (isTerrainModel(&memFile)) {
-        LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, modelData.data());
-        return std::move(terrainModel.meshGroups);
+		for (auto& lodData : modelData) {
+			LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, lodData.data());
+        	retData.emplace_back() = std::move(terrainModel.meshGroups);
+		}
     }
     else {
-        LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, modelData.data());
-        return std::move(skeletalModel.meshGroups);
+		for (auto& lodData : modelData) {
+        	LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, lodData.data());
+        	retData.emplace_back() = std::move(skeletalModel.meshGroups);
+		}
     }
 
-	return {};
+	return retData;
 }
 
 inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling) {
@@ -176,7 +181,7 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
 	meshResources.push_back(Graphics::instance->registerMeshResource(meshDesc));
 }
 
-std::vector<MeshResource*> loadMirageModel(const std::vector<hl::hh::mirage::mesh_group>& meshGroups, bool instanced) {
+std::vector<std::vector<MeshResource*>> loadMirageModel(const std::vector<std::vector<hl::hh::mirage::mesh_group>>& meshGroups, bool instanced) {
 	auto* graphics = Graphics::instance;
     ShaderResource* shader{ nullptr };
     ShaderResource* textureShader{ nullptr };
@@ -188,10 +193,13 @@ std::vector<MeshResource*> loadMirageModel(const std::vector<hl::hh::mirage::mes
 		textureShader = graphics->getShaderResource("texture_basic");
 	}
 
-    std::vector<MeshResource*> meshResources{};
-    for (auto& mesh : meshGroups[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResources, false);
-    for (auto& mesh : meshGroups[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResources, true);
-    for (auto& mesh : meshGroups[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResources, true);
+    std::vector<std::vector<MeshResource*>> meshResources{};
+	for (auto& meshGroup : meshGroups) {
+		auto& meshResourcesLod = meshResources.emplace_back();
+		for (auto& mesh : meshGroup[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, false);
+		for (auto& mesh : meshGroup[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, true);
+		for (auto& mesh : meshGroup[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, true);
+	} 
 
     return meshResources;
 }

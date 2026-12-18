@@ -184,7 +184,7 @@ void Application::init() {
     });
 
     graphics.registerModel("HLVL_CUBE", {
-        .meshResources = { cubeMesh },
+        .meshResources = { { cubeMesh } },
         .instanced = true
     });
 

@@ -101,7 +101,7 @@ void PrimitiveShapesManager::init() {
     });
 
     cubeModel = graphics->registerModel("HLVL_PRIMITIVE_CUBE", {
-        .meshResources = { cubeMesh },
+        .meshResources = { { cubeMesh } },
         .instanced = true
     });
 
@@ -120,7 +120,7 @@ void PrimitiveShapesManager::init() {
     });
 
     sphereModel = graphics->registerModel("HLVL_PRIMITIVE_SPHERE", {
-        .meshResources = { sphereMesh },
+        .meshResources = { { sphereMesh } },
         .instanced = true
     });
 
@@ -139,7 +139,7 @@ void PrimitiveShapesManager::init() {
     });
 
     cylinderModel = graphics->registerModel("HLVL_PRIMITIVE_CYLINDER", {
-        .meshResources = { cylinderMesh },
+        .meshResources = { { cylinderMesh } },
         .instanced = true
     });
 }

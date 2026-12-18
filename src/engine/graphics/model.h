@@ -8,7 +8,7 @@ struct ModelInstance {
 };
 
 struct ModelDescription {
-    std::vector<MeshResource*> meshResources{};
+    std::vector<std::vector<MeshResource*>> meshResources{};
     std::unordered_map<std::string, ModelInstance> instances{};
     bool instanced{ false };
 };
@@ -21,7 +21,7 @@ public:
         std::vector<AABB> aabbs{};
     };
 
-    std::vector<MeshResource*> meshResources{};
+    std::vector<std::vector<MeshResource*>> meshResources{};
     std::unordered_map<std::string, ModelInstance> instances{};
     std::unordered_map<std::string, InstanceInfo> instanceInfos{};
     std::vector<ModelInstance> instanceBuffer{};

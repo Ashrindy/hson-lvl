@@ -9,9 +9,12 @@ std::unique_ptr<plume::RenderBuffer> createBuffer(RenderContext& renderContext, 
         desc = plume::RenderBufferDesc::IndexBuffer(size, plume::RenderHeapType::UPLOAD);
 
     std::unique_ptr<plume::RenderBuffer> buffer = renderContext.device->createBuffer(desc);
-    void* bufferData = buffer->map();
-    memcpy(bufferData, data, size);
-    buffer->unmap();
+
+    if (data) {
+        void* bufferData = buffer->map();
+        memcpy(bufferData, data, size);
+        buffer->unmap();
+    }
 
     return std::move(buffer);
 }
