@@ -172,14 +172,18 @@ void Application::init() {
     };
     
     MeshResource* cubeMesh = graphics.registerMeshResource({
-        .vertices = (unsigned char*)vertices,
-        .vertexCount = 24,
+        .lodSets = {
+            {
+                .vertices = (unsigned char*)vertices,
+                .vertexCount = 24,
+                .indices = cubeIndices,
+                .indexCount = 36
+            }
+        },
         .vertexLayout = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT, 0, 0 }
         },
         .vertexStride = 12,
-        .indices = cubeIndices,
-        .indexCount = 36,
         .shaderResource = instShader
     });
 

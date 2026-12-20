@@ -7,13 +7,14 @@ void Model::init(const ModelDescription& description, RenderContext& context) {
     instances = description.instances;
 
     initializedInstanced = (instances.size() > 1) || description.instanced;
+    lodCount = description.meshResources[0]->lodSets.size();
 
     unsigned int index{ 0 };
     for (const auto& [name, instance] : instances) {
         auto& instanceInfo = instanceInfos[name];
-        for (auto& meshResourceSet : meshResources) {
+        for (auto* meshResource : meshResources) {
             auto& aabb = instanceInfo.aabbs.emplace_back();
-            aabb = meshResourceSet[0]->aabb;
+            aabb = meshResource->aabb;
             aabb.transform(instance.worldMatrix);
         }
         instanceInfo.bufferIndex = index;
@@ -67,9 +68,9 @@ void Model::setWorldMatrix(const std::string& name, const glm::mat4x4& worldMatr
     instance.worldMatrix = worldMatrix;
 
     auto& instanceInfo = instanceInfos[name];
-    for (auto& meshResourceSet : meshResources) {
+    for (auto* meshResource : meshResources) {
         auto& aabb = instanceInfo.aabbs.emplace_back();
-        aabb = meshResourceSet[0]->aabb;
+        aabb = meshResource->aabb;
         aabb.transform(instance.worldMatrix);
     }
 
@@ -97,9 +98,9 @@ void Model::addInstance(const std::string& name, const glm::mat4x4& worldMatrix,
     instance.worldMatrix = worldMatrix;
     instance.color = color;
     auto& instanceInfo = instanceInfos[name];
-    for (auto& meshResourceSet : meshResources) {
+    for (auto* meshResource : meshResources) {
         auto& aabb = instanceInfo.aabbs.emplace_back();
-        aabb = meshResourceSet[0]->aabb;
+        aabb = meshResource->aabb;
         aabb.transform(instance.worldMatrix);
     }
 
@@ -111,9 +112,9 @@ void Model::addInstances(const std::unordered_map<std::string, ModelInstance>& n
 
     for (const auto& [name, instance] : newInstances) {
         auto& instanceInfo = instanceInfos[name];
-        for (auto& meshResourceSet : meshResources) {
+        for (auto* meshResource : meshResources) {
             auto& aabb = instanceInfo.aabbs.emplace_back();
-            aabb = meshResourceSet[0]->aabb;
+            aabb = meshResource->aabb;
             aabb.transform(instance.worldMatrix);
         }
     }

@@ -1,9 +1,19 @@
 #version 460 core
-layout(local_size_x = 64) in;
+layout(local_size_x = 1, local_size_y = 32) in;
 
 struct Instance {
     mat4 worldMatrix;
     vec4 color;
+};
+
+struct MeshInfo {
+    vec3 aabbMin;
+    vec3 aabbMax;
+};
+
+struct LODInfo {
+    uint indexCount;
+    uint indexOffset;
 };
 
 struct DrawCommand {
@@ -18,18 +28,24 @@ layout(std430, binding = 0) readonly buffer instanceBuffer {
     Instance instances[];
 };
 
-layout(std430, binding = 1) writeonly buffer drawCommandBuffer {
+layout(std430, binding = 1) readonly buffer meshInfoBuffer {
+    MeshInfo meshInfos[];
+};
+
+layout(std430, binding = 2) readonly buffer indexCountBuffer {
+    LODInfo lodInfos[];
+};
+
+layout(std430, binding = 3) writeonly buffer drawCommandBuffer {
     DrawCommand drawCommands[];
 };
 
 layout(push_constant) uniform modelInfo {
     uint instanceCount;
     uint lodCount;
-    uint indexCount;
+    uint meshCount;
     vec3 cameraPosition;
     vec4 frustumPlanes[6];
-    vec3 aabbMin;
-    vec3 aabbMax;
 };
 
 bool frustumCheck(vec4 pos, float radius) {
@@ -42,18 +58,27 @@ bool frustumCheck(vec4 pos, float radius) {
 }
 
 void main() {
-    uint instanceIndex = gl_GlobalInvocationID.x;
+    uint meshIndex = gl_GlobalInvocationID.x;
+    uint instanceIndex = gl_GlobalInvocationID.y;
 
     if (instanceIndex >= instanceCount)
         return;
 
-    if (frustumCheck(instances[instanceIndex].worldMatrix[3], 1.0)) {
-        drawCommands[instanceIndex].indexCount = indexCount;
-        drawCommands[instanceIndex].instanceCount = 1;
-        drawCommands[instanceIndex].firstIndex = 0;
-        drawCommands[instanceIndex].vertexOffset = 0;
-        drawCommands[instanceIndex].firstInstance = instanceIndex;
+    uint drawCommandIndex = meshIndex * instanceCount + instanceIndex;
+
+    vec4 instancePos = instances[instanceIndex].worldMatrix[3];
+    if (frustumCheck(instancePos, 1.0)) {
+        uint lodIndex = 0;
+        float dist = distance(instancePos.xyz, cameraPosition);
+        if (dist > 5)
+            lodIndex = lodCount - 1;
+        LODInfo lodInfo = lodInfos[meshIndex * lodCount + lodIndex];
+        drawCommands[drawCommandIndex].indexCount = lodInfo.indexCount;
+        drawCommands[drawCommandIndex].instanceCount = 1;
+        drawCommands[drawCommandIndex].firstIndex = lodInfo.indexOffset;
+        drawCommands[drawCommandIndex].vertexOffset = 0;
+        drawCommands[drawCommandIndex].firstInstance = instanceIndex;
     } else {
-        drawCommands[instanceIndex].instanceCount = 0;
+        drawCommands[drawCommandIndex].instanceCount = 0;
     }
 }

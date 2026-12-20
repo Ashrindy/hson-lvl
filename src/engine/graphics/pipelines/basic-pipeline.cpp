@@ -2,37 +2,62 @@
 #include <instance_optimization.h>
 
 void ModelDrawInfo::initDescriptorSet(RenderContext& context) {
+    size_t meshCount{ model->meshResources.size() };
+    plume::RenderBufferDesc bufferDesc{};
+    bufferDesc.size = sizeof(MeshInfo) * meshCount;
+    bufferDesc.flags = plume::RenderBufferFlag::STORAGE;
+    bufferDesc.heapType = plume::RenderHeapType::UPLOAD;
+    meshInfoBuffer = context.device->createBuffer(bufferDesc);
+    bufferDesc.size = sizeof(LODInfo) * model->lodCount * meshCount;
+    indexCountsBuffer = context.device->createBuffer(bufferDesc);
+    auto* indexCountsData = (LODInfo*)indexCountsBuffer->map();
+    auto* meshInfoData = (MeshInfo*)meshInfoBuffer->map();
+    for (auto x = 0; x < meshCount; x++) {
+        auto* mesh = model->meshResources[x];
+        uint32_t currentIndexOffset{ 0 };
+        for (auto y = 0; y < model->lodCount; y++) {
+            auto& lodInfo = indexCountsData[x * model->lodCount + y];
+            lodInfo.indexCount = mesh->lodSets[y].indexCount;
+            lodInfo.indexOffset = currentIndexOffset;
+            currentIndexOffset += lodInfo.indexCount;
+        }
+        meshInfoData[x].aabbMin = mesh->aabb.min;
+        meshInfoData[x].aabbMax = mesh->aabb.max;
+    }
+    meshInfoBuffer->unmap();
+    indexCountsBuffer->unmap();
+
     static plume::RenderDescriptorRange ranges[] {
         { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 0, 1 },
-        { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 1, 1 }
+        { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 1, 1 },
+        { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 2, 1 },
+        { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 3, 1 }
     };
-    for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) 
-        for (auto y = 0; y < model->meshResources[0].size(); y++)
-            descriptorSets[x].emplace_back() = context.device->createDescriptorSet({ ranges, 2 });
+    for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) {
+        descriptorSets[x] = context.device->createDescriptorSet({ ranges, 4 });
+        descriptorSets[x]->setBuffer(1, meshInfoBuffer.get());
+        descriptorSets[x]->setBuffer(2, indexCountsBuffer.get());
+    }
 }
 
 void ModelDrawInfo::rebuild(RenderContext& context) {
     plume::RenderBufferDesc bufferDesc{};
-    bufferDesc.size = model->instances.size() * 20;
+    bufferDesc.size = model->meshResources.size() * model->instances.size() * 20;
     bufferDesc.flags = plume::RenderBufferFlag::STORAGE | plume::RenderBufferFlag::INDIRECT;
     bufferDesc.heapType = plume::RenderHeapType::DEFAULT;
     for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) {
-        drawCommandBuffers[x].clear();
-        drawCommandBuffers[x].reserve(model->meshResources[0].size());
-        for (auto y = 0; y < model->meshResources[0].size(); y++) {
-            auto& drawCommandBuffer = drawCommandBuffers[x].emplace_back();
-            drawCommandBuffer = context.device->createBuffer(bufferDesc);
-            descriptorSets[x][y]->setBuffer(0, model->instanceDataBuffer.get());
-            descriptorSets[x][y]->setBuffer(1, drawCommandBuffer.get());
-        }
+        drawCommandBuffers[x] = context.device->createBuffer(bufferDesc);
+        descriptorSets[x]->setBuffer(0, model->instanceDataBuffer.get());
+        descriptorSets[x]->setBuffer(3, drawCommandBuffers[x].get());
     }
 }
 
 void ModelDrawInfo::shutdown() {
     for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) {
-        descriptorSets[x].clear();
-        drawCommandBuffers[x].clear();
+        descriptorSets[x].reset();
+        drawCommandBuffers[x].reset();
     }
+    meshInfoBuffer.reset();
 }
 
 void BasicPipeline::init(RenderContext& context) {
@@ -48,7 +73,9 @@ void BasicPipeline::init(RenderContext& context) {
         .descriptorSetDescs = {
             {
                 { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 0, 1 },
-                { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 1, 1 }
+                { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 1, 1 },
+                { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 2, 1 },
+                { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 3, 1 }
             }
         },
         .pushConstantDescs = {
@@ -84,9 +111,14 @@ void BasicPipeline::render(RenderContext& context) {
         instanceOptimizationInfo.frustum = pipelineInfo.camera->frustum;
     }
 
+    computeCommandList->setComputePipelineLayout(computeShader.shaderResource->pipelineLayout.get());
+    computeCommandList->setPipeline(computeShader.pipeline.get());
+
     for (auto& modelDrawInfo : modelDrawInfos) {
         auto* model = modelDrawInfo.model;
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
+        size_t meshCount{ model->meshResources.size() };
+        size_t instanceCount{ model->instanceBuffer.size() };
 
         if (model->isInstanced()) {
             if (model->instanceBufferDirty) {
@@ -94,33 +126,25 @@ void BasicPipeline::render(RenderContext& context) {
                 model->instanceBufferDirty = false;
             }
 
-            instanceOptimizationInfo.lodCount = model->meshResources.size();
-            instanceOptimizationInfo.instanceCount = model->instanceBuffer.size();
+            instanceOptimizationInfo.lodCount = model->lodCount;
+            instanceOptimizationInfo.instanceCount = instanceCount;
+            instanceOptimizationInfo.meshCount = meshCount;
 
-            computeCommandList->setComputePipelineLayout(computeShader.shaderResource->pipelineLayout.get());
-            computeCommandList->setPipeline(computeShader.pipeline.get());
+            computeCommandList->setComputePushConstants(0, &instanceOptimizationInfo);
+            computeCommandList->setComputeDescriptorSet(modelDrawInfo.descriptorSets[context.currentFrame].get(), 0);
+            computeCommandList->dispatch(meshCount, (instanceCount + 31) / 32, 1);
         }
 
         size_t currentMesh{ 0 };
-        for (auto* meshResource : model->meshResources[0]) {
+        for (auto* meshResource : model->meshResources) {
             if (meshResource->transparent) {
                 currentMesh++;
                 continue;
             }
 
-            if (model->isInstanced()) {
-                instanceOptimizationInfo.indexCount = meshResource->indexCount;
-                instanceOptimizationInfo.aabbMin = meshResource->aabb.min;
-                instanceOptimizationInfo.aabbMax = meshResource->aabb.max;
-
-                computeCommandList->setComputePushConstants(0, &instanceOptimizationInfo);
-                computeCommandList->setComputeDescriptorSet(modelDrawInfo.descriptorSets[context.currentFrame][currentMesh].get(), 0);
-                computeCommandList->dispatch((model->instanceBuffer.size() + 63) / 64, 1, 1);
-            }
-
             // Unsure whether this *should* be here..? Removing it does nothing but improve performance, so I have no idea lol.
             /*if (model->isInstanced())
-                commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderBufferBarrier{ modelDrawInfo.drawCommandBuffers[context.currentFrame][currentMesh].get(), plume::RenderBufferAccess::READ });*/
+                commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderBufferBarrier{ modelDrawInfo.drawCommandBuffers[context.currentFrame].get(), plume::RenderBufferAccess::READ });*/
             
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
             commandList->setPipeline(meshResource->pipeline.get());
@@ -143,9 +167,9 @@ void BasicPipeline::render(RenderContext& context) {
             commandList->setGraphicsDescriptorSet(meshResource->descriptors[0].get(), 0);
 
             if (model->isInstanced())
-                commandList->drawIndexedIndirect(modelDrawInfo.drawCommandBuffers[context.currentFrame][currentMesh].get(), model->instances.size());
+                commandList->drawIndexedIndirect(modelDrawInfo.drawCommandBuffers[context.currentFrame].get(), instanceCount, instanceCount * currentMesh * 20);
             else
-                commandList->drawIndexedInstanced(meshResource->indexCount, 1, 0, 0, 0);
+                commandList->drawIndexedInstanced(meshResource->lodSets[0].indexCount, 1, 0, 0, 0);
 
             currentMesh++;
         }
@@ -154,7 +178,7 @@ void BasicPipeline::render(RenderContext& context) {
     for (const auto* model : graphics->transparentModels) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
-        for (auto* meshResource : model->meshResources[0]) {
+        for (auto* meshResource : model->meshResources) {
             if (!meshResource->transparent) continue;
 
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
@@ -177,7 +201,7 @@ void BasicPipeline::render(RenderContext& context) {
 
             commandList->setGraphicsDescriptorSet(meshResource->descriptors[0].get(), 0);
 
-            commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
+            commandList->drawIndexedInstanced(meshResource->lodSets[0].indexCount, model->instances.size(), 0, 0, 0);
         }
     }
 

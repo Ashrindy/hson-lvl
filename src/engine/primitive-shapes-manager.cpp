@@ -87,59 +87,71 @@ void PrimitiveShapesManager::init() {
     auto* shader = graphics->getShaderResource("instance");
 
     MeshResource* cubeMesh = graphics->registerMeshResource({
-        .vertices = (unsigned char*)cubeVertices,
-        .vertexCount = 24,
+        .lodSets = {
+            {
+                .vertices = (unsigned char*)cubeVertices,
+                .vertexCount = 24,
+                .indices = cubeIndices,
+                .indexCount = 36,
+            }
+        },
         .vertexLayout = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT, 0, 0 }
         },
         .vertexStride = 12,
-        .indices = cubeIndices,
-        .indexCount = 36,
         .shaderResource = shader,
         .enableAlphaBlending = true,
         .enableBackCulling = false
     });
 
     cubeModel = graphics->registerModel("HLVL_PRIMITIVE_CUBE", {
-        .meshResources = { { cubeMesh } },
+        .meshResources = { cubeMesh },
         .instanced = true
     });
 
     MeshResource* sphereMesh = graphics->registerMeshResource({
-        .vertices = (unsigned char*)sphereVertices,
-        .vertexCount = 12,
+        .lodSets = {
+            {
+                .vertices = (unsigned char*)sphereVertices,
+                .vertexCount = 12,
+                .indices = sphereIndices,
+                .indexCount = 60,
+            }
+        },
         .vertexLayout = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT, 0, 0 }
         },
         .vertexStride = 12,
-        .indices = sphereIndices,
-        .indexCount = 60,
         .shaderResource = shader,
         .enableAlphaBlending = true,
         .enableBackCulling = false
     });
 
     sphereModel = graphics->registerModel("HLVL_PRIMITIVE_SPHERE", {
-        .meshResources = { { sphereMesh } },
+        .meshResources = { sphereMesh },
         .instanced = true
     });
 
     MeshResource* cylinderMesh = graphics->registerMeshResource({
-        .vertices = (unsigned char*)cylinderVertices,
-        .vertexCount = 34,
+        .lodSets = {
+            {
+                .vertices = (unsigned char*)cylinderVertices,
+                .vertexCount = 34,
+                .indices = cylinderIndices,
+                .indexCount = 192,
+            }
+        },
         .vertexLayout = {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT, 0, 0 }
         },
         .vertexStride = 12,
-        .indices = cylinderIndices,
-        .indexCount = 192,
         .shaderResource = shader,
         .enableAlphaBlending = true,
         .enableBackCulling = false
     });
 
     cylinderModel = graphics->registerModel("HLVL_PRIMITIVE_CYLINDER", {
-        .meshResources = { { cylinderMesh } },
+        .meshResources = { cylinderMesh },
         .instanced = true
     });
 }

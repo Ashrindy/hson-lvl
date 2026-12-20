@@ -7,20 +7,30 @@ struct MainCBuffer {
     glm::mat4x4 projMat;
 };
 
+struct MeshInfo {
+    alignas(16) glm::vec3 aabbMax;
+    alignas(16) glm::vec3 aabbMin;
+};
+
+struct LODInfo {
+    uint32_t indexCount;
+    uint32_t indexOffset;
+};
+
 struct InstanceOptimizationInfo {
     uint32_t instanceCount;
     uint32_t lodCount;
-    uint32_t indexCount;
+    uint32_t meshCount;
     alignas(16) glm::vec3 cameraPosition;
     Frustum frustum;
-    alignas(16) glm::vec3 aabbMin;
-    alignas(16) glm::vec3 aabbMax;
 };
 
 struct ModelDrawInfo {
     Model* model{ nullptr };
-    std::vector<std::unique_ptr<plume::RenderBuffer>> drawCommandBuffers[FRAMES_IN_FLIGHT]{};
-    std::vector<std::unique_ptr<plume::RenderDescriptorSet>> descriptorSets[FRAMES_IN_FLIGHT]{};
+    std::unique_ptr<plume::RenderBuffer> meshInfoBuffer{};
+    std::unique_ptr<plume::RenderBuffer> indexCountsBuffer{};
+    std::unique_ptr<plume::RenderBuffer> drawCommandBuffers[FRAMES_IN_FLIGHT]{};
+    std::unique_ptr<plume::RenderDescriptorSet> descriptorSets[FRAMES_IN_FLIGHT]{};
 
     inline ModelDrawInfo() = default;
     inline ModelDrawInfo(Model* model, RenderContext& context) : model{ model } { 

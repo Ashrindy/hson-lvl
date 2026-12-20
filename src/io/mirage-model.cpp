@@ -139,11 +139,26 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backc
     return textureResources;
 }
 
-void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources, bool translucency) {
+struct HLMeshLOD {
+	unsigned char* vertices{ nullptr };
+	size_t vertexCount{ 0 };
+	unsigned short* indices{ nullptr };
+	size_t indexCount{ 0 };
+};
+
+struct HLMesh {
+	std::vector<HLMeshLOD> lods{};
+	std::vector<hl::hh::mirage::raw_vertex_element> vertexLayout{};
+	std::string materialName{};
+};
+
+typedef std::vector<HLMesh> HLMeshSet;
+
+MeshResource* loadMeshSlot(const HLMesh& mesh, ShaderResource* shader, ShaderResource* textureShader, bool translucency) {
     std::vector<plume::RenderInputElement> vertexLayout;
 	unsigned int elementIndex{ 0 };
 	unsigned int positionOffset{ 0 };
-    for (auto& elem : mesh.vertexElements) {
+    for (auto& elem : mesh.vertexLayout) {
         vertexLayout.emplace_back(toPlume(elem.type), elem.index, elementIndex, toPlume(elem.format), 0, elem.offset);
 		if (elem.type == hl::hh::mirage::raw_vertex_type::position)
 			positionOffset = elem.offset;
@@ -151,37 +166,39 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
 	}
 	int stride{ getStride(vertexLayout) };
 
-    size_t verticesSize = stride * mesh.vertexCount;
-    unsigned char* vertices = new unsigned char[verticesSize];
-    memcpy(vertices, mesh.vertices.get(), verticesSize);
-	for (auto x = 0; x < mesh.vertexCount; x++) {
-		float* posZ = (float*)&vertices[(x * stride) + positionOffset + 8];
-		(*posZ) *= -1;
+	MeshDescription meshDesc {
+		.vertexLayout = vertexLayout,
+		.vertexStride = stride
+	};
+	std::vector<LODSet>& lodSets = meshDesc.lodSets;
+
+	for (auto& lod : mesh.lods) {
+		auto& lodSet = lodSets.emplace_back();
+		size_t verticesSize = stride * lod.vertexCount;
+		lodSet.vertices = new unsigned char[verticesSize];
+		lodSet.vertexCount = lod.vertexCount;
+		memcpy(lodSet.vertices, lod.vertices, verticesSize);
+		for (auto x = 0; x < lod.vertexCount; x++) {
+			float* posZ = (float*)&lodSet.vertices[(x * stride) + positionOffset + 8];
+			(*posZ) *= -1;
+		}
+
+		size_t indicesSize = lod.indexCount * sizeof(unsigned short);
+		lodSet.indices = new unsigned short[indicesSize];
+		lodSet.indexCount = lod.indexCount;
+		memcpy(lodSet.indices, lod.indices, indicesSize);
 	}
 
-    size_t indicesSize = mesh.faces.size() * sizeof(unsigned short);
-    unsigned short* indices = new unsigned short[indicesSize];
-    memcpy(indices, mesh.faces.data(), indicesSize);
-
-	MeshDescription meshDesc {
-		.vertices = vertices,
-		.vertexCount = mesh.vertexCount,
-		.vertexLayout = vertexLayout,
-		.vertexStride = stride,
-		.indices = indices,
-		.indexCount = mesh.faces.size(),
-	};
-
-    if (auto materialFile = Application::instance->includeManager.getFile(mesh.material.name() + ".material"))
+    if (auto materialFile = Application::instance->includeManager.getFile(mesh.materialName + ".material"))
         meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling);
 
 	meshDesc.enableAlphaBlending = translucency;
 	meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
 
-	meshResources.push_back(Graphics::instance->registerMeshResource(meshDesc));
+	return Graphics::instance->registerMeshResource(meshDesc);
 }
 
-std::vector<std::vector<MeshResource*>> loadMirageModel(const std::vector<std::vector<hl::hh::mirage::mesh_group>>& meshGroups, bool instanced) {
+std::vector<MeshResource*> loadMirageModel(const std::vector<std::vector<hl::hh::mirage::mesh_group>>& meshGroups, bool instanced) {
 	auto* graphics = Graphics::instance;
     ShaderResource* shader{ nullptr };
     ShaderResource* textureShader{ nullptr };
@@ -193,13 +210,68 @@ std::vector<std::vector<MeshResource*>> loadMirageModel(const std::vector<std::v
 		textureShader = graphics->getShaderResource("texture_basic");
 	}
 
-    std::vector<std::vector<MeshResource*>> meshResources{};
-	for (auto& meshGroup : meshGroups) {
-		auto& meshResourcesLod = meshResources.emplace_back();
-		for (auto& mesh : meshGroup[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, false);
-		for (auto& mesh : meshGroup[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, true);
-		for (auto& mesh : meshGroup[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, true);
-	} 
+	std::vector<HLMeshSet> opaqMeshes{};
+	std::vector<HLMeshSet> punchMeshes{};
+	std::vector<HLMeshSet> transMeshes{};
+	size_t lodCount{ meshGroups.size() };
+	opaqMeshes.resize(lodCount);
+	for (auto x = 0; x < lodCount; x++) {
+		opaqMeshes[x].resize(meshGroups[x][0].opaq.size());
+		for (auto& opaqMeshSet : opaqMeshes[x]) opaqMeshSet.lods.resize(lodCount);
+	}
+	punchMeshes.resize(lodCount);
+	for (auto x = 0; x < lodCount; x++) {
+		punchMeshes[x].resize(meshGroups[x][0].punch.size());
+		for (auto& punchMeshSet : punchMeshes[x]) punchMeshSet.lods.resize(lodCount);
+	}
+	transMeshes.resize(lodCount);
+	for (auto x = 0; x < lodCount; x++) {
+		transMeshes[x].resize(meshGroups[x][0].trans.size());
+		for (auto& transMeshSet : transMeshes[x]) transMeshSet.lods.resize(lodCount);
+	}
+
+	for (auto lod = 0; lod < lodCount; lod++) {
+		for (auto x = 0; x < opaqMeshes[lod].size(); x++) {
+			auto& mesh = meshGroups[lod][0].opaq[x];
+			auto& hlMesh = opaqMeshes[lod][x];
+			hlMesh.vertexLayout = mesh.vertexElements;
+			hlMesh.materialName = mesh.material.name();
+			auto& lodMesh = hlMesh.lods[lod];
+			lodMesh.vertices = mesh.vertices.get();
+			lodMesh.vertexCount = mesh.vertexCount;
+			lodMesh.indices = (unsigned short*)mesh.faces.data();
+			lodMesh.indexCount = mesh.faces.size();
+		}
+
+		for (auto x = 0; x < punchMeshes[lod].size(); x++) {
+			auto& mesh = meshGroups[lod][0].punch[x];
+			auto& hlMesh = punchMeshes[lod][x];
+			hlMesh.vertexLayout = mesh.vertexElements;
+			hlMesh.materialName = mesh.material.name();
+			auto& lodMesh = hlMesh.lods[lod];
+			lodMesh.vertices = mesh.vertices.get();
+			lodMesh.vertexCount = mesh.vertexCount;
+			lodMesh.indices = (unsigned short*)mesh.faces.data();
+			lodMesh.indexCount = mesh.faces.size();
+		}
+
+		for (auto x = 0; x < transMeshes[lod].size(); x++) {
+			auto& mesh = meshGroups[lod][0].trans[x];
+			auto& hlMesh = transMeshes[lod][x];
+			hlMesh.vertexLayout = mesh.vertexElements;
+			hlMesh.materialName = mesh.material.name();
+			auto& lodMesh = hlMesh.lods[lod];
+			lodMesh.vertices = mesh.vertices.get();
+			lodMesh.vertexCount = mesh.vertexCount;
+			lodMesh.indices = (unsigned short*)mesh.faces.data();
+			lodMesh.indexCount = mesh.faces.size();
+		}
+	}
+
+    std::vector<MeshResource*> meshResources{};
+	for (auto& meshSet : opaqMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, false));
+	for (auto& meshSet : punchMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, true));
+	for (auto& meshSet : transMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, true));
 
     return meshResources;
 }

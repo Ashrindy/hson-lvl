@@ -44,6 +44,7 @@ public:
     std::unique_ptr<plume::RenderCommandFence> fences[FRAMES_IN_FLIGHT];
     std::unique_ptr<plume::RenderCommandFence> computeFences[FRAMES_IN_FLIGHT];
     std::unique_ptr<plume::RenderCommandSemaphore> acquireSemaphores[FRAMES_IN_FLIGHT];
+    std::unique_ptr<plume::RenderCommandSemaphore> computeSemaphores[FRAMES_IN_FLIGHT];
 	std::unique_ptr<plume::RenderCommandSemaphore> releaseSemaphores[FRAMES_IN_FLIGHT];
 
     std::vector<plume::RenderCommandList*> commandLists[FRAMES_IN_FLIGHT];

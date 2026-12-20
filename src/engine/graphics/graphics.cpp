@@ -74,7 +74,7 @@ void Graphics::init() {
     renderWindow = AppWindow::instance->getNativeWindow();
 
     swapChain = renderContext.commandQueue->createSwapChain({ renderWindow, plume::RenderFormat::B8G8R8A8_UNORM, FRAMES_IN_FLIGHT });
-    swapChain->setVsyncEnabled(true);
+    swapChain->setVsyncEnabled(false);
     swapChain->resize();
 
     createFramebuffers();
@@ -82,6 +82,7 @@ void Graphics::init() {
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i] = renderContext.device->createCommandFence(true);
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) computeFences[i] = renderContext.device->createCommandFence(true);
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i] = renderContext.device->createCommandSemaphore();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) computeSemaphores[i] = renderContext.device->createCommandSemaphore();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i] = renderContext.device->createCommandSemaphore();
 
     instance = this;
@@ -97,6 +98,7 @@ void Graphics::render() {
     renderContext.commandQueue->waitForCommandFence(fence);
 
     auto* acquireSemaphore = acquireSemaphores[renderContext.currentFrame].get();
+    auto* computeSemaphore = computeSemaphores[renderContext.currentFrame].get();
 
     swapChain->acquireTexture(acquireSemaphore, &imageIndex);
     renderContext.swapChainTexture = swapChain->getTexture(imageIndex);
@@ -107,14 +109,17 @@ void Graphics::render() {
     for (auto& x : pipelineWorkers) x.execute(renderContext);
     //for (auto& x : pipelineWorkers) x.hold();
 
-    auto* waitSemaphore = acquireSemaphore;
+    plume::RenderCommandSemaphore* waitSemaphores[] = {
+        acquireSemaphore,
+        computeSemaphore
+    };
     auto* signalSemaphore = releaseSemaphore;
 
     auto& commandList = commandLists[renderContext.currentFrame];
     auto& computeCommandList = computeCommandLists[renderContext.currentFrame];
 
-    renderContext.computeCommandQueue->executeCommandLists((const plume::RenderCommandList**)computeCommandList.data(), (unsigned int)computeCommandList.size(), nullptr, 0, nullptr, 0, computeFence);
-    renderContext.commandQueue->executeCommandLists((const plume::RenderCommandList**)commandList.data(), (unsigned int)commandList.size(), &waitSemaphore, 1u, &signalSemaphore, 1u, fence);
+    renderContext.computeCommandQueue->executeCommandLists((const plume::RenderCommandList**)computeCommandList.data(), (unsigned int)computeCommandList.size(), nullptr, 0, &computeSemaphore, 1, computeFence);
+    renderContext.commandQueue->executeCommandLists((const plume::RenderCommandList**)commandList.data(), (unsigned int)commandList.size(), waitSemaphores, 2u, &signalSemaphore, 1u, fence);
 
     swapChain->present(imageIndex, &signalSemaphore, 1);
 
@@ -156,6 +161,7 @@ void Graphics::shutdown() {
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) computeFences[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i].reset();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) computeSemaphores[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i].reset();
 
     framebuffers.clear();
@@ -237,8 +243,8 @@ Model* Graphics::registerModel(const char* name, const ModelDescription& descrip
 
 void Graphics::registerModel(const char* name, Model* model) {
     models[name] = model;
-    for (auto& meshResourceSet : model->meshResources) {
-        if (meshResourceSet[0]->transparent) {
+    for (auto* meshResource : model->meshResources) {
+        if (meshResource->transparent) {
             transparentModels.push_back(model);
             break;
         }
