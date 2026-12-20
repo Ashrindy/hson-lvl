@@ -118,9 +118,10 @@ void BasicPipeline::render(RenderContext& context) {
                 computeCommandList->dispatch((model->instanceBuffer.size() + 63) / 64, 1, 1);
             }
 
-            if (model->isInstanced())
-                commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderBufferBarrier{ modelDrawInfo.drawCommandBuffers[context.currentFrame][currentMesh].get(), plume::RenderBufferAccess::READ });
-
+            // Unsure whether this *should* be here..? Removing it does nothing but improve performance, so I have no idea lol.
+            /*if (model->isInstanced())
+                commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderBufferBarrier{ modelDrawInfo.drawCommandBuffers[context.currentFrame][currentMesh].get(), plume::RenderBufferAccess::READ });*/
+            
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
             commandList->setPipeline(meshResource->pipeline.get());
 
