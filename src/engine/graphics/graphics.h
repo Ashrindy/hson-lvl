@@ -26,6 +26,7 @@ struct RenderContext {
 class GraphicsListener {
 public:
     virtual void meshResourceAdded(MeshResource* resource) {}
+    virtual void modelResourceAdded(Model* resource) {}
     virtual void shaderResourceAdded(const char* name, ShaderResource* resource) {}
 };
 

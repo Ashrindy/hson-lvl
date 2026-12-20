@@ -230,4 +230,6 @@ void Graphics::registerModel(const char* name, Model* model) {
             break;
         }
     }
+    for (auto* listener : listeners)
+        listener->modelResourceAdded(model);
 }
