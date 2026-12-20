@@ -29,6 +29,7 @@ public:
     std::unique_ptr<plume::RenderBuffer> instanceDataBuffer{};
     plume::RenderVertexBufferView instanceDataBufferView{};
     bool initializedInstanced{ false };
+    bool instanceBufferDirty{ false };
 
     bool visible{ true };
 

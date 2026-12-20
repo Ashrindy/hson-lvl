@@ -1,4 +1,39 @@
 #include "basic-pipeline.h"
+#include <instance_optimization.h>
+
+void ModelDrawInfo::initDescriptorSet(RenderContext& context) {
+    static plume::RenderDescriptorRange ranges[] {
+        { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 0, 1 },
+        { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 1, 1 }
+    };
+    for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) 
+        for (auto y = 0; y < model->meshResources[0].size(); y++)
+            descriptorSets[x].emplace_back() = context.device->createDescriptorSet({ ranges, 2 });
+}
+
+void ModelDrawInfo::rebuild(RenderContext& context) {
+    plume::RenderBufferDesc bufferDesc{};
+    bufferDesc.size = model->instances.size() * 20;
+    bufferDesc.flags = plume::RenderBufferFlag::STORAGE | plume::RenderBufferFlag::INDIRECT;
+    bufferDesc.heapType = plume::RenderHeapType::DEFAULT;
+    for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) {
+        drawCommandBuffers[x].clear();
+        drawCommandBuffers[x].reserve(model->meshResources[0].size());
+        for (auto y = 0; y < model->meshResources[0].size(); y++) {
+            auto& drawCommandBuffer = drawCommandBuffers[x].emplace_back();
+            drawCommandBuffer = context.device->createBuffer(bufferDesc);
+            descriptorSets[x][y]->setBuffer(0, model->instanceDataBuffer.get());
+            descriptorSets[x][y]->setBuffer(1, drawCommandBuffer.get());
+        }
+    }
+}
+
+void ModelDrawInfo::shutdown() {
+    for (auto x = 0; x < FRAMES_IN_FLIGHT; x++) {
+        descriptorSets[x].clear();
+        drawCommandBuffers[x].clear();
+    }
+}
 
 void BasicPipeline::init(RenderContext& context) {
     plume::RenderBufferDesc cBufferDesc{};
@@ -7,6 +42,22 @@ void BasicPipeline::init(RenderContext& context) {
     cBufferDesc.heapType = plume::RenderHeapType::GPU_UPLOAD;
     mainCBuffer = context.device->createBuffer(cBufferDesc);
     mappedGpuMemory = (MainCBuffer*)mainCBuffer->map();
+    auto* computeShaderResource = Graphics::instance->registerShaderResource("instance_optimization", {
+        .computeShaderData = instance_optimization_shader,
+        .computeShaderSize = sizeof(instance_optimization_shader),
+        .descriptorSetDescs = {
+            {
+                { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 0, 1 },
+                { plume::RenderDescriptorRangeType::STRUCTURED_BUFFER, 1, 1 }
+            }
+        },
+        .pushConstantDescs = {
+            { 0, 0, 0, sizeof(InstanceOptimizationInfo), plume::RenderShaderStageFlag::COMPUTE }
+        }
+    });
+    computeShader.init({
+        .shaderResource = computeShaderResource
+    }, context);
 
     //resize(1280, 720, context);
 
@@ -29,13 +80,46 @@ void BasicPipeline::render(RenderContext& context) {
             .viewMat = pipelineInfo.viewportData.viewMat,
             .projMat = pipelineInfo.viewportData.projMat
         };
+        instanceOptimizationInfo.cameraPosition = pipelineInfo.camera->position;
+        instanceOptimizationInfo.frustum = pipelineInfo.camera->frustum;
     }
 
-    for (const auto& [name, model] : graphics->models) {
+    for (auto& modelDrawInfo : modelDrawInfos) {
+        auto* model = modelDrawInfo.model;
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
+        if (model->isInstanced()) {
+            if (model->instanceBufferDirty) {
+                modelDrawInfo.rebuild(context);
+                model->instanceBufferDirty = false;
+            }
+
+            instanceOptimizationInfo.lodCount = model->meshResources.size();
+            instanceOptimizationInfo.instanceCount = model->instanceBuffer.size();
+
+            computeCommandList->setComputePipelineLayout(computeShader.shaderResource->pipelineLayout.get());
+            computeCommandList->setPipeline(computeShader.pipeline.get());
+        }
+
+        size_t currentMesh{ 0 };
         for (auto* meshResource : model->meshResources[0]) {
-            if (meshResource->transparent) continue;
+            if (meshResource->transparent) {
+                currentMesh++;
+                continue;
+            }
+
+            if (model->isInstanced()) {
+                instanceOptimizationInfo.indexCount = meshResource->indexCount;
+                instanceOptimizationInfo.aabbMin = meshResource->aabb.min;
+                instanceOptimizationInfo.aabbMax = meshResource->aabb.max;
+
+                computeCommandList->setComputePushConstants(0, &instanceOptimizationInfo);
+                computeCommandList->setComputeDescriptorSet(modelDrawInfo.descriptorSets[context.currentFrame][currentMesh].get(), 0);
+                computeCommandList->dispatch((model->instanceBuffer.size() + 63) / 64, 1, 1);
+            }
+
+            if (model->isInstanced())
+                commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderBufferBarrier{ modelDrawInfo.drawCommandBuffers[context.currentFrame][currentMesh].get(), plume::RenderBufferAccess::READ });
 
             commandList->setGraphicsPipelineLayout(meshResource->shaderResource->pipelineLayout.get());
             commandList->setPipeline(meshResource->pipeline.get());
@@ -57,7 +141,12 @@ void BasicPipeline::render(RenderContext& context) {
 
             commandList->setGraphicsDescriptorSet(meshResource->descriptors[0].get(), 0);
 
-            commandList->drawIndexedInstanced(meshResource->indexCount, model->instances.size(), 0, 0, 0);
+            if (model->isInstanced())
+                commandList->drawIndexedIndirect(modelDrawInfo.drawCommandBuffers[context.currentFrame][currentMesh].get(), model->instances.size());
+            else
+                commandList->drawIndexedInstanced(meshResource->indexCount, 1, 0, 0, 0);
+
+            currentMesh++;
         }
     }
 
@@ -109,6 +198,8 @@ void BasicPipeline::render(RenderContext& context) {
 }*/
 
 void BasicPipeline::shutdown() {
+    for (auto& modelDrawInfo : modelDrawInfos)
+        modelDrawInfo.shutdown();
     mainCBuffer->unmap();
     mainCBuffer.reset();
     delete pipelineInfo.camera;
@@ -117,6 +208,10 @@ void BasicPipeline::shutdown() {
 
 void BasicPipeline::meshResourceAdded(MeshResource* meshResource) {
     meshResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
+}
+
+void BasicPipeline::modelResourceAdded(Model* modelResource) {
+    modelDrawInfos.emplace_back(modelResource, Graphics::instance->renderContext);
 }
 
 /*void BasicPipeline::resize(unsigned int width, unsigned int height, RenderContext& context) {

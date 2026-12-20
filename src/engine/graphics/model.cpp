@@ -30,6 +30,7 @@ void Model::updateInstanceBuffer(RenderContext& context) {
             unsigned int instanceSize{ (unsigned int)(instances.size() * sizeof(ModelInstance)) };
             instanceDataBuffer = createBuffer(context, instanceBuffer.data(), instanceSize, false);
             instanceDataBufferView = plume::RenderVertexBufferView{ { instanceDataBuffer.get() }, instanceSize };
+            instanceBufferDirty |= true;
         }
     }
 }
