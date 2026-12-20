@@ -12,6 +12,13 @@ struct ViewportData {
 	}
 };
 
+struct Frustum {
+	bool frozen{ false };
+	alignas(16) glm::vec4 planes[6]{};
+
+	void calculate(const glm::mat4& viewProjMat);
+};
+
 class Camera {
 public:
     glm::vec3 position{ 0, 0, 0 };
@@ -20,6 +27,7 @@ public:
     float aspectRatio{ 16.0f/9.0f };
     float nearZ{ 0.1f };
     float farZ{ 100000 };
+	Frustum frustum{};
 
 private:
     ViewportData viewportData{};
