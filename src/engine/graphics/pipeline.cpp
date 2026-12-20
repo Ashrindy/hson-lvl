@@ -5,6 +5,7 @@ void Pipeline::execute(RenderContext& context) {
         pipelineInfo.viewportData = pipelineInfo.camera->getViewportData();
 
     commandList->begin();
+    computeCommandList->begin();
     commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ context.swapChainTexture, plume::RenderTextureLayout::COLOR_WRITE });
 
     commandList->setFramebuffer(context.swapChainFrameBuffer);
@@ -13,5 +14,6 @@ void Pipeline::execute(RenderContext& context) {
 
     commandList->barriers(plume::RenderBarrierStage::NONE, plume::RenderTextureBarrier{ context.swapChainTexture, plume::RenderTextureLayout::PRESENT });
 
+    computeCommandList->end();
     commandList->end();
 }

@@ -80,6 +80,7 @@ void Graphics::init() {
     createFramebuffers();
 
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i] = renderContext.device->createCommandFence(true);
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) computeFences[i] = renderContext.device->createCommandFence(true);
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i] = renderContext.device->createCommandSemaphore();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i] = renderContext.device->createCommandSemaphore();
 
@@ -90,7 +91,9 @@ void Graphics::render() {
     static unsigned int imageIndex{ 0 };
 
     auto* fence = fences[renderContext.currentFrame].get();
+    auto* computeFence = computeFences[renderContext.currentFrame].get();
 
+    renderContext.computeCommandQueue->waitForCommandFence(computeFence);
     renderContext.commandQueue->waitForCommandFence(fence);
 
     auto* acquireSemaphore = acquireSemaphores[renderContext.currentFrame].get();
@@ -108,7 +111,9 @@ void Graphics::render() {
     auto* signalSemaphore = releaseSemaphore;
 
     auto& commandList = commandLists[renderContext.currentFrame];
+    auto& computeCommandList = computeCommandLists[renderContext.currentFrame];
 
+    renderContext.computeCommandQueue->executeCommandLists((const plume::RenderCommandList**)computeCommandList.data(), (unsigned int)computeCommandList.size(), nullptr, 0, nullptr, 0, computeFence);
     renderContext.commandQueue->executeCommandLists((const plume::RenderCommandList**)commandList.data(), (unsigned int)commandList.size(), &waitSemaphore, 1u, &signalSemaphore, 1u, fence);
 
     swapChain->present(imageIndex, &signalSemaphore, 1);
@@ -124,6 +129,8 @@ void Graphics::shutdown() {
         pipeline->shutdown();
         for (int i = 0; i < FRAMES_IN_FLIGHT; i++)
             pipeline->commandLists[i].reset();
+        for (int i = 0; i < FRAMES_IN_FLIGHT; i++)
+            pipeline->computeCommandLists[i].reset();
         delete pipeline;
     }
 
@@ -147,6 +154,7 @@ void Graphics::shutdown() {
     }
 
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) fences[i].reset();
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) computeFences[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) acquireSemaphores[i].reset();
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) releaseSemaphores[i].reset();
 
@@ -159,6 +167,7 @@ void Graphics::shutdown() {
 
     renderContext.copyCommandQueue.reset();
     renderContext.commandQueue.reset();
+    renderContext.computeCommandQueue.reset();
     renderContext.device.reset();
     renderContext.renderInterface.reset();
 }
@@ -175,6 +184,10 @@ void Graphics::addPipeline(Pipeline* pipeline) {
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
         pipeline->commandLists[i] = renderContext.commandQueue->createCommandList();
         commandLists[i].push_back(pipeline->commandLists[i].get());
+    }
+    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
+        pipeline->computeCommandLists[i] = renderContext.computeCommandQueue->createCommandList();
+        computeCommandLists[i].push_back(pipeline->computeCommandLists[i].get());
     }
     pipeline->init(renderContext);
 

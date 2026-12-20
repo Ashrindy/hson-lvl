@@ -8,6 +8,7 @@ void PipelineWorker::init(Pipeline* pipeline) {
 
 void executePipeline(Pipeline* pipeline, RenderContext& context) {
     pipeline->commandList = pipeline->commandLists[context.currentFrame].get();
+    pipeline->computeCommandList = pipeline->computeCommandLists[context.currentFrame].get();
     pipeline->execute(context);
 }
 

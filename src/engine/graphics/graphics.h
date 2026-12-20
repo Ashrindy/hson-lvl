@@ -42,10 +42,12 @@ public:
     std::vector<std::unique_ptr<plume::RenderFramebuffer>> framebuffers;
 
     std::unique_ptr<plume::RenderCommandFence> fences[FRAMES_IN_FLIGHT];
+    std::unique_ptr<plume::RenderCommandFence> computeFences[FRAMES_IN_FLIGHT];
     std::unique_ptr<plume::RenderCommandSemaphore> acquireSemaphores[FRAMES_IN_FLIGHT];
 	std::unique_ptr<plume::RenderCommandSemaphore> releaseSemaphores[FRAMES_IN_FLIGHT];
 
     std::vector<plume::RenderCommandList*> commandLists[FRAMES_IN_FLIGHT];
+    std::vector<plume::RenderCommandList*> computeCommandLists[FRAMES_IN_FLIGHT];
     std::vector<Pipeline*> pipelines;
     std::vector<PipelineWorker> pipelineWorkers;
 
