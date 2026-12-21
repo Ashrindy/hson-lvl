@@ -36,6 +36,11 @@ hl::hson::parameter createParameterByType(const char* type) {
 		if (hl::reflect::is_quat_type(type))
 			param.value_array()[3].value_floating() = 1;
 	}
+	else if (hl::reflect::is_color8_type(type)) {
+		param = hl::hson::parameter{ hl::hson::parameter_type::array };
+		for (unsigned int x = 0; x < 4; x++)
+			param.value_array().push_back(hl::hson::parameter{ hl::hson::parameter_type::unsigned_integer });
+	}
 	else if (tem.enums.contains(type)) {
 		auto& enu = tem.enums[type];
 
