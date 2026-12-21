@@ -95,7 +95,7 @@ void Object::addVisual(const std::string& name, const std::string& modelName, co
     auto* app = Application::instance;
     auto& visual = visualModels[name];
     if (modelName != "") {
-        auto* model = createMirageModel(modelName, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
+        auto* model = createMirageModel({ modelName }, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
         if (!model) {
             WARNING_LOG("Failed to load model for '%s', defaulting to cube.", hsonObject.type.c_str());
             visual.model = app->graphics.getModel("HLVL_CUBE");
@@ -123,7 +123,7 @@ void Object::setVisualModel(const std::string& name, const std::string& modelNam
     auto* app = Application::instance;
     auto& hsonObject = getHsonObject();
     if (modelName != "") {
-        auto* model = createMirageModel(modelName, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
+        auto* model = createMirageModel({ modelName }, [](std::unordered_map<std::string, ModelInstance>& instances, Model* model){}, true);
         if (!model) {
             WARNING_LOG("Failed to load model for '%s', defaulting to cube.", hsonObject.type.c_str());
             visual.model = app->graphics.getModel("HLVL_CUBE");

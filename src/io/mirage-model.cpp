@@ -90,30 +90,32 @@ constexpr static const char* toPlume(const hl::hh::mirage::raw_vertex_type type)
 	}
 }
 
-std::vector<std::vector<hl::hh::mirage::mesh_group>> loadMeshGroups(IFile* file) {
+std::vector<std::vector<hl::hh::mirage::mesh_group>> loadMeshGroups(const std::vector<IFile*>& files) {
+	std::vector<std::vector<hl::hh::mirage::mesh_group>> retData{};
 	std::vector<std::vector<char>> modelData{};
 
-    char signature[8];
-    file->read(signature, sizeof(signature), 1, false);
-    if (memcmp(signature, "NEDARCV1", 8) == 0)
-        modelData = loadNeedleArchive(file);
-    else
-        modelData.emplace_back() = file->getFileData();
+	for (auto* file : files) {
+		char signature[8];
+		file->read(signature, sizeof(signature), 1, false);
+		if (memcmp(signature, "NEDARCV1", 8) == 0)
+			modelData = loadNeedleArchive(file);
+		else
+			modelData.emplace_back() = file->getFileData();
+	}
 
-	std::vector<std::vector<hl::hh::mirage::mesh_group>> retData{};
-    MemoryFile memFile{ modelData[0] };
-    if (isTerrainModel(&memFile)) {
+	MemoryFile memFile{ modelData[0] };
+	if (isTerrainModel(&memFile)) {
 		for (auto& lodData : modelData) {
 			LOAD_HEDGELIB_FORMAT(hl::hh::mirage::terrain_model, terrainModel, lodData.data());
-        	retData.emplace_back() = std::move(terrainModel.meshGroups);
+			retData.emplace_back() = std::move(terrainModel.meshGroups);
 		}
-    }
-    else {
+	}
+	else {
 		for (auto& lodData : modelData) {
-        	LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, lodData.data());
-        	retData.emplace_back() = std::move(skeletalModel.meshGroups);
+			LOAD_HEDGELIB_FORMAT(hl::hh::mirage::skeletal_model, skeletalModel, lodData.data());
+			retData.emplace_back() = std::move(skeletalModel.meshGroups);
 		}
-    }
+	}
 
 	return retData;
 }
@@ -276,14 +278,14 @@ std::vector<MeshResource*> loadMirageModel(const std::vector<std::vector<hl::hh:
     return meshResources;
 }
 
-Model* createMirageModel(const std::string& name, IFile* modelFile, const std::function<void(std::unordered_map<std::string, ModelInstance>&, Model*)>& instanceCreation, bool forceInstance) {
-	auto meshGroups = loadMeshGroups(modelFile);
+Model* createMirageModel(const std::vector<std::string>& names, const std::vector<IFile*>& modelFiles, const std::function<void(std::unordered_map<std::string, ModelInstance>&, Model*)>& instanceCreation, bool forceInstance) {
+	auto meshGroups = loadMeshGroups(modelFiles);
 
     ModelDescription modelDesc{};
     bool modelExists{ false };
     auto& instances = modelDesc.instances;
     Model* model{ nullptr };
-    if (auto* existingModel = Graphics::instance->getModel(name)) {
+    if (auto* existingModel = Graphics::instance->getModel(names[0])) {
         modelExists = true;
         model = existingModel;
     }
@@ -301,23 +303,31 @@ Model* createMirageModel(const std::string& name, IFile* modelFile, const std::f
         modelDesc.meshResources = loadMirageModel(meshGroups, instanced);
 		modelDesc.instanced = forceInstance;
 		model->init(modelDesc, Graphics::instance->renderContext);
-	    Graphics::instance->registerModel(name, model);
+	    Graphics::instance->registerModel(names[0], model);
     }
 
 	return model;
 }
 
-Model* createMirageModel(const std::string& name, const std::function<void(std::unordered_map<std::string, ModelInstance>&, Model*)>& instanceCreation, bool forceInstance) {
+Model* createMirageModel(const std::vector<std::string>& names, const std::function<void(std::unordered_map<std::string, ModelInstance>&, Model*)>& instanceCreation, bool forceInstance) {
 	auto& includeManager = Application::instance->includeManager;
 	Model* model{ nullptr };
 
-	std::unique_ptr<IFile> file{ includeManager.getFile(std::string{ name } + ".terrain-model") };
+	std::vector<std::unique_ptr<IFile>> uniqueFiles{};
+	std::vector<IFile*> files{};
 
-    if (!file)
-        file = includeManager.getFile(std::string{ name } + ".model");
+	for (auto& name : names) {
+		auto& file = uniqueFiles.emplace_back();
+		file = includeManager.getFile(std::string{ name } + ".terrain-model");
 
-    if (file)
-        model = createMirageModel(name, file.get(), instanceCreation, forceInstance);
+		if (!file)
+			file = includeManager.getFile(std::string{ name } + ".model");
+
+		files.push_back(file.get());
+	}
+
+    if (files.size() > 0)
+        model = createMirageModel(names, files, instanceCreation, forceInstance);
 
 	return model;
 }

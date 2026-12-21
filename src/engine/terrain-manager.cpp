@@ -54,7 +54,7 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
     auto& terrainSet = terrainSets.emplace_back();
     terrainSet.name = file->getName();
     for (const auto& [name, set] : pointsByName) {
-        createMirageModel(name, [&set, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+        createMirageModel({ name }, [&set, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set) {
                 auto& newInstance = instances[instance.instanceName.get()];
@@ -96,9 +96,13 @@ void TerrainManager::loadDensity(IDirectory* path) {
     }
 
     for (const auto& [id, set] : sortedInstances) {
-        std::string modelName{ rawDensitySetting->models[rawDensitySetting->lodGroupReferences[rawDensitySetting->lodGroups[id].lodGroupReferenceOffset].index].name.get() };
+        auto& lodGroup = rawDensitySetting->lodGroups[id];
+        std::vector<std::string> modelNames{};
+        for (auto x = 0; x < lodGroup.lodGroupReferenceCount; x++) {
+            modelNames.emplace_back(rawDensitySetting->models[rawDensitySetting->lodGroupReferences[x].index].name.get());
+        }
 
-        createMirageModel(modelName, [&set](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+        createMirageModel(modelNames, [&set](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
             unsigned int instanceIndex{ 0 };
             for (auto& instance : set) {
                 auto& newInstance = instances[std::to_string(instanceIndex)];
