@@ -12,8 +12,8 @@
 	url = https://www.github.com/ashrindy/imgui-impl-plume
 [submodule "external/hedgelib/HedgeLib"]
 	path = external/hedgelib/HedgeLib
-	url = https://github.com/ThisKwasior/HedgeLib-MinGW
-	branch = MinGW-Upstream
+	url = https://github.com/Ashrindy/HedgeLib
+	branch = hsonlvl
 [submodule "dds_image"]
 	path = external/dds_image
 	url = https://github.com/angryzor/dds_image
