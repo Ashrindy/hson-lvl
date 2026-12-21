@@ -148,6 +148,10 @@ void TemplateManager::init() {
         loadTemplate(dir.get());
 }
 
+void TemplateManager::setTemplate(Template* temp) {
+    selectedTemplate = temp;
+}
+
 void TemplateManager::loadSettings() {
     const std::filesystem::path path = "template-settings.json";
 
@@ -172,10 +176,11 @@ void TemplateManager::loadSettings() {
 }
 
 void TemplateManager::loadTemplate(IDirectory* directory) {
-    auto& newTemplate = templates.emplace_back(std::move(std::make_unique<Template>()));
+    auto name = directory->getName();
+    auto& newTemplate = templates[name];
+    newTemplate = std::move(std::make_unique<Template>());
     newTemplate->load(directory);
 
-    auto name = directory->getName();
     if (templateConfigs.contains(name))
         newTemplate->config = templateConfigs[name];
 

@@ -192,6 +192,7 @@ void Application::init() {
 
 	std::chrono::time_point<std::chrono::high_resolution_clock> lastTime{ std::chrono::high_resolution_clock::now() };
     templateManager.init();
+    templateManager.setTemplate("hite");
     std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
 
     includeManager.registerDirectory("res");
