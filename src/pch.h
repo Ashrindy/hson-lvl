@@ -12,6 +12,7 @@
 #include <chrono>
 
 #include "log.h"
+#include "time-measure.h"
 
 #define MAX_ANGLE 360.0f
 #define HALF_ANGLE 180.0f

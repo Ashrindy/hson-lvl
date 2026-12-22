@@ -10,5 +10,6 @@ public:
 
     void init(Pipeline* pipeline);
     void execute(RenderContext& renderContext);
+    void queryPools(RenderContext& renderContext);
     void hold();
 };

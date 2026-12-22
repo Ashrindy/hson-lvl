@@ -72,6 +72,7 @@ void Graphics::createFramebuffers() {
 
 void Graphics::init() {
     renderContext.init();
+    deviceName = renderContext.device->getDescription().name;
 
     renderWindow = AppWindow::instance->getNativeWindow();
 
@@ -99,6 +100,8 @@ void Graphics::render() {
     renderContext.commandQueue->waitForCommandFence(fence);
 
     if (swapChain->needsResize()) resize();
+
+    for (auto& x : pipelineWorkers) x.queryPools(renderContext);
 
     auto* acquireSemaphore = acquireSemaphores[renderContext.currentFrame].get();
 
@@ -191,10 +194,9 @@ void Graphics::addPipeline(Pipeline* pipeline) {
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
         pipeline->commandLists[i] = renderContext.commandQueue->createCommandList();
         commandLists[i].push_back(pipeline->commandLists[i].get());
-    }
-    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
         pipeline->computeCommandLists[i] = renderContext.computeCommandQueue->createCommandList();
         computeCommandLists[i].push_back(pipeline->computeCommandLists[i].get());
+        pipeline->queryPools[i] = renderContext.device->createQueryPool(4);
     }
     pipeline->init(renderContext);
 

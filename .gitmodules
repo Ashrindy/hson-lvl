@@ -20,3 +20,6 @@
 [submodule "imguizmo"]
 	path = external/imguizmo
 	url = https://github.com/CedricGuillemet/ImGuizmo
+[submodule "external/implot/implot"]
+	path = external/implot/implot
+	url = https://github.com/epezent/implot

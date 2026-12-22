@@ -61,6 +61,7 @@ public:
     std::vector<Model*> transparentModels;
 
     std::vector<GraphicsListener*> listeners{};
+    std::string deviceName{};
 
     void init();
     void render();

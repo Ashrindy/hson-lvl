@@ -5,9 +5,11 @@
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_plume.h>
+#include <implot.h>
 
 void ImGuiPipeline::init(RenderContext& context) {
     ImGui::CreateContext();
+    ImPlot::CreateContext();
     ImGui_ImplSDL3_InitForOther(AppWindow::instance->window);
     ImGui_ImplPlume_InitInfo initInfo{
         .rInterface = context.renderInterface.get(),

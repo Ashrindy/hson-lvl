@@ -77,6 +77,8 @@ public:
     hl::hson::project hson{};
     std::unordered_map<hl::guid, std::unique_ptr<Object>> objects{};
     std::unordered_map<std::string, Object*> objectsByType{};
+    TimeMeasure fileParseTime{};
+    TimeMeasure loadTime{};
 
     void loadHson(const std::string& name, hl::hson::project& hson);
     inline void loadHson(IFile* file) {
@@ -96,6 +98,7 @@ class ObjectManager {
 public:
     std::unordered_map<std::string, ObjectLayer> layers{};
     std::unordered_map<hl::guid, Object*> objects{};
+    TimeMeasure loadTime{};
 
     void loadHsonSet(IFile* file);
     void loadGeditSet(IFile* file);

@@ -3,6 +3,7 @@ add_executable(hson-lvl
 
     "app.h"
     "app.cpp"
+    "time-measure.h"
     "frame-timer.h"
     "frame-timer.cpp"
     "log.h"
@@ -97,6 +98,8 @@ add_executable(hson-lvl
     "ui/panel.cpp"
     "ui/panels/test-panel.h"
     "ui/panels/test-panel.cpp"
+    "ui/panels/profiler-view.h"
+    "ui/panels/profiler-view.cpp"
     "ui/panels/terrain-hierarchy.h"
     "ui/panels/terrain-hierarchy.cpp"
     "ui/operation-modes/object-editor/object-editor.h"
