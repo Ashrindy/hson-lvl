@@ -190,23 +190,23 @@ void Application::init() {
         .instanced = true
     });
 
-    std::string stageId{ "w6d01" };
+    const std::string stageId{ "w6d01" };
 
     templateManager.init();
-    templateManager.setTemplate("hite");
-    std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
+    templateManager.setTemplate("rangers");
+    const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
 
     includeManager.registerDirectory("res");
     loadTime.start();
-    //includeManager.registerDirectory(gameFolder / "stage/w6_common.pac" );
-    //textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
+    includeManager.registerDirectory(gameFolder / "stage/w6_common.pac" );
+    textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
 
     terrainManager.init();
     //terrainManager.loadSector("E:/Steam/steamapps/common/SonicFrontiers/Mods/peaktopia/raw/stage/w6d10/w6d10_trr_s00");
-    //terrainManager.loadSector(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_s00.pac" }));
-    //terrainManager.loadDensity(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_density.pac" }));
-    //objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit.pac" }));
-    objectManager.loadSets(gameFolder / "gedit" / (std::string{ "gedit_stage_title.pac" }));
+    terrainManager.loadSector(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_s00.pac" }));
+    terrainManager.loadDensity(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_density.pac" }));
+    objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit.pac" }));
+    //objectManager.loadSets(gameFolder / "gedit" / (std::string{ "gedit_stage_title.pac" }));
     loadTime.end();
 }
 
