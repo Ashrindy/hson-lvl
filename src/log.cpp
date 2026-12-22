@@ -106,3 +106,12 @@ void warning(const std::string& log) {
 	printf("[WARNING] %s\n", log.c_str());
 	handler.logWarning(WARNING_STRING + log);
 }
+
+LogHandler::LogHandler() {
+	logFile = fopen("log.txt", "w");
+}
+
+LogHandler::~LogHandler() {
+	if (logFile)
+		fclose(logFile);
+}

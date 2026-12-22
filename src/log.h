@@ -35,10 +35,23 @@ struct Log {
 class LogHandler {
 public:
     std::vector<Log> logs{};
+    FILE* logFile{ nullptr };
 
-    inline void logInfo(const std::string& message) { logs.emplace_back(Log::Type::INFO, message); }
-    inline void logError(const std::string& message) { logs.emplace_back(Log::Type::ERROR, message); }
-    inline void logWarning(const std::string& message) { logs.emplace_back(Log::Type::WARNING, message); }
+    inline void logInfo(const std::string& message) { 
+        if (logFile) fprintf(logFile, "[INFO] %s\n", message.c_str());
+        logs.emplace_back(Log::Type::INFO, message); 
+    }
+    inline void logError(const std::string& message) { 
+        if (logFile) fprintf(logFile, "[ERROR] %s\n", message.c_str());
+        logs.emplace_back(Log::Type::ERROR, message); 
+    }
+    inline void logWarning(const std::string& message) { 
+        if (logFile) fprintf(logFile, "[WARNING] %s\n", message.c_str());
+        logs.emplace_back(Log::Type::WARNING, message); 
+    }
+
+    LogHandler();
+    ~LogHandler();
 
     static LogHandler* instance;
 };
