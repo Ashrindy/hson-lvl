@@ -32,7 +32,8 @@ void ProfilerView::renderPanel() {
     }
 
     ImGui::Text("FPS: %f", (float)app->frameTimer.fps);
-    ImGui::Text("GPU Name: %s", graphics->deviceName.c_str());
+    ImGui::Text("GPU Name: %s", graphics->gpuName.c_str());
+    ImGui::Text("CPU Name: %s", graphics->cpuName.c_str());
     double totalGpuTime{ 0 };
     for (auto& pipelineWorker : graphics->pipelineWorkers) {
         auto* pipeline = pipelineWorker.pipeline;

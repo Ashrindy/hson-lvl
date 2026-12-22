@@ -61,7 +61,8 @@ public:
     std::vector<Model*> transparentModels;
 
     std::vector<GraphicsListener*> listeners{};
-    std::string deviceName{};
+    std::string gpuName{};
+    std::string cpuName{};
 
     void init();
     void render();

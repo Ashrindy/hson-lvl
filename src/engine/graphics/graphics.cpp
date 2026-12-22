@@ -72,7 +72,17 @@ void Graphics::createFramebuffers() {
 
 void Graphics::init() {
     renderContext.init();
-    deviceName = renderContext.device->getDescription().name;
+    gpuName = renderContext.device->getDescription().name;
+
+    int cpuInfo[4]{};
+    __cpuid(cpuInfo, 0x80000000);
+    if ((unsigned int)cpuInfo[0] >= 0x80000004) {
+        cpuName.resize(50);
+        for (int i = 0; i < 3; i++) {
+            __cpuid(cpuInfo, 0x80000002 + i);
+            memcpy(cpuName.data() + i * 16, cpuInfo, 16);
+        }
+    }
 
     renderWindow = AppWindow::instance->getNativeWindow();
 
