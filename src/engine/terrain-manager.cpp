@@ -123,10 +123,68 @@ void TerrainManager::loadDensity(IDirectory* path) {
     densityLoadTime.end();
 }
 
-void TerrainManager::loadSector(IDirectory* path) {
+void TerrainManager::loadHE2DynamicSector(IDirectory* path) {
     loadTime.start();
     auto pcmodels = path->getFilesByExtension(".pcmodel");
     for (auto& file : pcmodels)
         loadPointcloudModel(file.get());
     loadTime.end();
+}
+
+void TerrainManager::loadHE2SimpleSector(IDirectory* path) {
+    loadTime.start();
+
+	auto& includeManager = Application::instance->includeManager;
+	includeManager.registerDirectory(path->getFullPath());
+
+    auto& terrainSet = terrainSets.emplace_back();
+    terrainSet.name = path->getStem();
+    terrainSet.loadTime.start();
+    auto terrainModels = path->getFilesByExtension(".terrain-model");
+    auto models = path->getFilesByExtension(".model");
+    for (auto& terrainModel : terrainModels) {
+        auto name = terrainModel->getName();
+        createMirageModel(name, [name, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+            auto& newInstance = instances["main"];
+            newInstance.worldMatrix = { 1 };
+            glm::mat4x4 flipZ{ 1 };
+            flipZ[2][2] = -1;
+            newInstance.worldMatrix = flipZ * newInstance.worldMatrix * flipZ;
+            auto& terrainInstance = terrainSet.instances.emplace_back();
+            terrainInstance.name = name;
+            terrainInstance.model = model;
+        });
+    }
+
+    for (auto& model : models) {
+        auto name = model->getName();
+        createMirageModel(name, [name, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+            auto& newInstance = instances["main"];
+            newInstance.worldMatrix = { 1 };
+            glm::mat4x4 flipZ{ 1 };
+            flipZ[2][2] = -1;
+            newInstance.worldMatrix = flipZ * newInstance.worldMatrix * flipZ;
+            auto& terrainInstance = terrainSet.instances.emplace_back();
+            terrainInstance.name = name;
+            terrainInstance.model = model;
+        });
+    }
+    terrainSet.loadTime.end();
+
+    loadTime.end();
+}
+
+void TerrainManager::loadTerrain(IDirectory* path) {
+    auto terrainType = Application::instance->templateManager.getTerrainType();
+
+    if (terrainType == "he2-simple") {
+        for (auto& dir : path->getDirectories())
+            loadHE2SimpleSector(dir.get());
+    }
+    else if (terrainType == "he2-dynamic") {
+        auto stageId = path->getName();
+        auto fullpath = path->getFullPath();
+        loadHE2DynamicSector(fullpath / (stageId + std::string{ "_trr_s00.pac" }));
+        loadDensity(fullpath / (stageId + std::string{ "_trr_density.pac" }));
+    }
 }

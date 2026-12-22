@@ -142,6 +142,7 @@ void Template::parameterUpdateCallback(const std::string& objectType, Object* ob
 
 void TemplateManager::init() {
     loadSettings();
+    loadConfigs();
     auto templateDir = IDirectory::getDirectory("templates");
     auto childDirectories = templateDir->getDirectories();
     for (const auto& dir : childDirectories)
@@ -173,6 +174,21 @@ void TemplateManager::loadSettings() {
     }
 
     yyjson_doc_free(doc);
+}
+
+void TemplateManager::loadConfigs() {
+    for (auto& [name, config] : templateConfigs) {
+        const std::filesystem::path path = std::filesystem::path{ "templates" } / name / "config.json";
+
+        yyjson_read_err error{};
+        yyjson_doc* doc = yyjson_read_file(path.string().c_str(), YYJSON_READ_NOFLAG, nullptr, &error);
+        yyjson_val* root = yyjson_doc_get_root(doc);
+
+        if (auto* jsonValue = yyjson_obj_get(root, "terrainType"))
+            config.terrainType = yyjson_get_str(jsonValue);
+
+        yyjson_doc_free(doc);
+    }
 }
 
 void TemplateManager::loadTemplate(IDirectory* directory) {

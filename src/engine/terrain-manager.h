@@ -32,10 +32,20 @@ public:
         auto dir = IDirectory::getDirectory(path);
         loadDensity(dir.get());
     }
-    void loadSector(IDirectory* path);
-    inline void loadSector(const std::filesystem::path& path) {
+    void loadHE2DynamicSector(IDirectory* path);
+    inline void loadHE2DynamicSector(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);
-        loadSector(dir.get());
+        loadHE2DynamicSector(dir.get());
+    }
+    void loadHE2SimpleSector(IDirectory* path);
+    inline void loadHE2SimpleSector(const std::filesystem::path& path) {
+        auto dir = IDirectory::getDirectory(path);
+        loadHE2SimpleSector(dir.get());
+    }
+    void loadTerrain(IDirectory* path);
+    inline void loadTerrain(const std::filesystem::path& path) {
+        auto dir = IDirectory::getDirectory(path);
+        loadTerrain(dir.get());
     }
 };
 

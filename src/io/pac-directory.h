@@ -16,6 +16,7 @@ public:
     virtual std::unique_ptr<IDirectory> getDirectoryByName(const std::string& name) override;
     virtual std::filesystem::path getFullPath() override;
     virtual std::string getName() override;
+    virtual std::string getStem() override;
 
     inline PACDirectory(const std::filesystem::path& path, PACManager::PAC& pac) : path{ path }, pac{ pac } {}
 };

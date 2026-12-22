@@ -54,13 +54,18 @@ std::vector<std::unique_ptr<IFile>> Directory::getFilesByExtension(const std::st
 
 std::vector<std::unique_ptr<IDirectory>> Directory::getDirectories() {
     std::vector<std::unique_ptr<IDirectory>> dirs{};
+    std::unordered_set<std::string> gottenDirs{};
     for (auto dir : std::filesystem::directory_iterator{ path }) {
+        auto dirPath = dir.path();
+        auto stem = dirPath.stem().string();
+        if (gottenDirs.contains(stem)) continue;
+        gottenDirs.insert(stem);
         if (dir.is_directory())
-            dirs.emplace_back(std::move(std::make_unique<Directory>(dir.path())));
-        else if (dir.is_regular_file() && dir.path().extension() == ".pac") {
+            dirs.emplace_back(std::move(std::make_unique<Directory>(dirPath)));
+        else if (dir.is_regular_file() && dirPath.extension() == ".pac") {
             auto& pacManager = Application::instance->pacManager;
-            pacManager.registerPac(dir.path());
-            dirs.emplace_back(std::move(std::make_unique<PACDirectory>(dir.path(), pacManager.pacs[dir.path()])));
+            pacManager.registerPac(dirPath);
+            dirs.emplace_back(std::move(std::make_unique<PACDirectory>(dirPath, pacManager.pacs[dirPath])));
         }
     }
     return dirs;
@@ -76,4 +81,8 @@ std::filesystem::path Directory::getFullPath() {
 
 std::string Directory::getName() {
     return path.stem().string();
+}
+
+std::string Directory::getStem() {
+    return getName();
 }

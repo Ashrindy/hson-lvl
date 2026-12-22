@@ -101,3 +101,7 @@ std::filesystem::path PACDirectory::getFullPath() {
 std::string PACDirectory::getName() {
     return path.filename().string();
 }
+
+std::string PACDirectory::getStem() {
+    return path.stem().string();
+}

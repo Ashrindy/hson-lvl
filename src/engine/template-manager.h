@@ -16,6 +16,7 @@ class Template {
 public:
     struct Config {
         std::filesystem::path gameFolder{};
+        std::string terrainType{};
     };
 
     std::unique_ptr<IDirectory> templateDirectory{};
@@ -34,6 +35,9 @@ public:
     }
     inline std::filesystem::path& getGameFolder() {
         return config.gameFolder;
+    }
+    inline std::string& getTerrainType() {
+        return config.terrainType;
     }
 
     inline ~Template() {
@@ -54,6 +58,7 @@ public:
             setTemplate(templates[name].get());
     }
     void loadSettings();
+    void loadConfigs();
     void loadTemplate(IDirectory* directory);
     inline void loadTemplate(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);
@@ -72,6 +77,10 @@ public:
     }
     inline std::filesystem::path getGameFolder() {
         if (selectedTemplate) return selectedTemplate->getGameFolder();
+        return {};
+    }
+    inline std::string getTerrainType() {
+        if (selectedTemplate) return selectedTemplate->getTerrainType();
         return {};
     }
 };
