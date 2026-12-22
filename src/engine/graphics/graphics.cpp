@@ -18,6 +18,8 @@ void RenderContext::init() {
 }
 
 void Graphics::createFramebuffers() {
+    if (swapChain->getWidth() == 0 || swapChain->getHeight() == 0) return;
+
     framebuffers.clear();
     
     depthTextureViews.clear();
@@ -96,6 +98,8 @@ void Graphics::render() {
     renderContext.computeCommandQueue->waitForCommandFence(computeFence);
     renderContext.commandQueue->waitForCommandFence(fence);
 
+    if (swapChain->needsResize()) resize();
+
     auto* acquireSemaphore = acquireSemaphores[renderContext.currentFrame].get();
 
     swapChain->acquireTexture(acquireSemaphore, &imageIndex);
@@ -173,6 +177,9 @@ void Graphics::shutdown() {
 }
 
 void Graphics::resize() {
+    if (auto* vkDevice = dynamic_cast<plume::VulkanDevice*>(renderContext.device.get()))
+        vkDeviceWaitIdle(vkDevice->vk);
+
     swapChain->resize();
     renderContext.width = swapChain->getWidth();
     renderContext.height = swapChain->getHeight();
