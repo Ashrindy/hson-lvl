@@ -223,7 +223,7 @@ bool renderStruct(hl::radix_tree<hl::hson::parameter>& parameters, hl::reflect::
 
 	if (structDef.parent != "") {
 		auto& parent = hsonTemplate.structs[structDef.parent];
-		renderStruct(parameters, parent);
+		changed |= renderStruct(parameters, parent);
 	}
 	
 	for (auto parameter : parameters) {
