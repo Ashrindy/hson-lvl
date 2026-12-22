@@ -12,7 +12,7 @@ void CameraManager::resize(unsigned int width, unsigned int height) {
 void CameraManager::updateMainCamera() {
     //if (!(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))) return;
 
-    float speed = cameraSpeed * Application::instance->frameTimer.deltaTime;
+    float speed = cameraSpeed * Application::instance->frameTimer.deltaTime();
 
     const bool* keys = SDL_GetKeyboardState(NULL);
 
@@ -20,8 +20,8 @@ void CameraManager::updateMainCamera() {
     if (keys[SDL_SCANCODE_S]) mainCamera->addPosition(speed * -mainCamera->front());
     if (keys[SDL_SCANCODE_D]) mainCamera->addPosition(speed * mainCamera->right());
     if (keys[SDL_SCANCODE_A]) mainCamera->addPosition(speed * -mainCamera->right());
-    if (keys[SDL_SCANCODE_SPACE]) mainCamera->addPosition(speed * glm::vec3(0, 1, 0));
-    if (keys[SDL_SCANCODE_LCTRL]) mainCamera->addPosition(speed * glm::vec3(0, -1, 0));
+    if (keys[SDL_SCANCODE_SPACE]) mainCamera->addPosition(speed * glm::vec3{ 0, 1, 0 });
+    if (keys[SDL_SCANCODE_LCTRL]) mainCamera->addPosition(speed * glm::vec3{ 0, -1, 0 });
 }
 
 void CameraManager::controlMainCamera(SDL_Event& e) {

@@ -2,10 +2,17 @@
 
 class FrameTimer {
 public:
-    using clock = std::chrono::high_resolution_clock;
-	std::chrono::time_point<clock> lastTime{ clock::now() };
-    double deltaTime{ 0 };
-    double fps{ 0 };
+    TimeMeasure<std::milli> timeMeasure{};
+    TimeMeasure<> fpsTimeMeasure{};
 
     void update();
+    inline double deltaTime() const {
+        return timeMeasure.time / 1000;
+    }
+    inline double frameTime() const {
+        return timeMeasure.time;
+    }
+    inline double fps() const {
+        return fpsTimeMeasure.time;
+    }
 };

@@ -13,7 +13,7 @@ struct TerrainInstance {
 struct TerrainSet {
     std::string name{};
     std::vector<TerrainInstance> instances{};
-    TimeMeasure loadTime{};
+    TimeMeasure<> loadTime{};
     bool visible{ true };
 
     void setVisible(bool visiblity);
@@ -22,8 +22,8 @@ struct TerrainSet {
 class TerrainManager {
 public:
     std::vector<TerrainSet> terrainSets{};
-    TimeMeasure loadTime{};
-    TimeMeasure densityLoadTime{};
+    TimeMeasure<> loadTime{};
+    TimeMeasure<> densityLoadTime{};
 
     void init();
     void loadPointcloudModel(IFile* file);

@@ -29,7 +29,7 @@ public:
     TemplateManager templateManager{};
     PrimitiveShapesManager primitiveShapesManager{};
     FrameTimer frameTimer{};
-    TimeMeasure loadTime{};
+    TimeMeasure<> loadTime{};
 
     std::queue<std::function<void()>> preRenderActions{};
 

@@ -20,8 +20,8 @@ public:
     PipelineInfo pipelineInfo{};
     std::unique_ptr<plume::RenderQueryPool> queryPools[FRAMES_IN_FLIGHT]{};
     plume::RenderQueryPool* queryPool;
-    TimeMeasure computeTime{};
-    TimeMeasure graphicsTime{};
+    TimeMeasure<> computeTime{};
+    TimeMeasure<> graphicsTime{};
 
     virtual void init(RenderContext& context) = 0;
     virtual void render(RenderContext& context) = 0;

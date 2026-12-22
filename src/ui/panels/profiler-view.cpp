@@ -23,15 +23,21 @@ void ProfilerView::renderPanel() {
             auto* pipeline = pipelineWorker.pipeline;
             char name[0x100];
             snprintf(name, sizeof(name), "%s - Compute Time", pipeline->getName());
-            ImPlot::PlotLine<double>(name, pipeline->computeTime.values, PROFILER_VALUE_COUNT, 1.0, 0.0, imPlotSpec);
+            ImPlot::PlotLine(name, pipeline->computeTime.values, PROFILER_VALUE_COUNT, 1.0, 0.0, imPlotSpec);
             snprintf(name, sizeof(name), "%s - Graphics Time", pipeline->getName());
-            ImPlot::PlotLine<double>(name, pipeline->graphicsTime.values, PROFILER_VALUE_COUNT, 1.0, 0.0, imPlotSpec);
+            ImPlot::PlotLine(name, pipeline->graphicsTime.values, PROFILER_VALUE_COUNT, 1.0, 0.0, imPlotSpec);
         }
+
+        ImPlot::PlotLine("Frame Time", app->frameTimer.timeMeasure.values, PROFILER_VALUE_COUNT, 1.0, 0.0, imPlotSpec);
 
         ImPlot::EndPlot();
     }
 
-    ImGui::Text("FPS: %f", (float)app->frameTimer.fps);
+    ImGui::Text("FPS: %f", app->frameTimer.fps());
+    ImGui::Text("FPS Avg: %f", app->frameTimer.fpsTimeMeasure.updateAndReturnAvg(currentFrame));
+    ImGui::Text("Frame Time: %f ms", app->frameTimer.frameTime());
+    ImGui::Text("Frame Time Avg: %f ms", app->frameTimer.timeMeasure.updateAndReturnAvg(currentFrame));
+
     ImGui::Text("GPU Name: %s", graphics->gpuName.c_str());
     ImGui::Text("CPU Name: %s", graphics->cpuName.c_str());
     double totalGpuTime{ 0 };

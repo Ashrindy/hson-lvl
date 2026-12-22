@@ -5,6 +5,7 @@
 
 #define PROFILER_VALUE_COUNT 256
 
+template<typename UNIT = std::ratio<1, 1>>
 struct TimeMeasure {
     double time{ 0 };
     double values[PROFILER_VALUE_COUNT]{};
@@ -14,7 +15,7 @@ struct TimeMeasure {
         lastTime = std::chrono::high_resolution_clock::now();
     }
     inline void end() {
-        std::chrono::duration<double> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
+        std::chrono::duration<double, UNIT> loadDelta = std::chrono::high_resolution_clock::now() - lastTime;
         time = loadDelta.count();
     }
     inline void set(double v) {
