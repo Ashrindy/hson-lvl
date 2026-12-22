@@ -136,7 +136,8 @@ inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backc
     }
 
 	if (auto textureFile = Application::instance->includeManager.getFile(diffuseFilename))
-        textureResources.push_back(loadTexture(textureFile.get()));
+		if (auto* texture = loadTexture(textureFile.get()))
+        	textureResources.push_back(texture);
     
     return textureResources;
 }

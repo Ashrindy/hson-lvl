@@ -1,0 +1,2976 @@
+{
+    "version": 1,
+    "format": "gedit_v3",
+    "enums": {
+        "ObjCameraFixSpawner::TargetType": {
+            "type": "int8",
+            "values": {
+                "TARGETTYPE_ABS_COORD": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "座標"
+                    }
+                },
+                "TARGETTYPE_LOCATOR": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "オブジェクト"
+                    }
+                }
+            }
+        },
+        "ObjCameraPathSpawner::Type": {
+            "type": "int8",
+            "values": {
+                "TIME_DRIVEN": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "時間で動く"
+                    }
+                }
+            }
+        },
+        "ObjDeathEggSpawner::TerrainLevel": {
+            "type": "int32",
+            "values": {
+                "LEVEL0": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "状態1"
+                    }
+                },
+                "LEVEL1": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "状態2"
+                    }
+                },
+                "LEVEL2": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "状態3"
+                    }
+                },
+                "LEVEL3": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "状態4"
+                    }
+                },
+                "NUM_LEVEL_TYPES": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjGlidingKnucklesSpawner::IslandCommonKnucklesObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDCOMMONKNUCKLES_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W2": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W3": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W4": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W5": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W5"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W6": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_NUM": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjGroundBaseSpawner::ObjectGroundType": {
+            "type": "int8",
+            "values": {
+                "OBJECTGROUND_TYPE_GRASS": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "草"
+                    }
+                },
+                "OBJECTGROUND_TYPE_ROCK": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "岩"
+                    }
+                },
+                "OBJECTGROUND_TYPE_NUM": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjImpostorSpawner::ImpostorObjectType": {
+            "type": "int8",
+            "values": {
+                "wc_imposter_tree_trees": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "wc_imposter_tree_trees"
+                    }
+                },
+                "wc_impostor_tree_medium": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "wc_impostor_tree_medium"
+                    }
+                },
+                "wc_impostor_tree_medium_big": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "wc_impostor_tree_medium_big"
+                    }
+                },
+                "wc_impostor_tree_medium_small": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "wc_impostor_tree_medium_small"
+                    }
+                },
+                "wc_impostor_tree_small": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "wc_impostor_tree_small"
+                    }
+                },
+                "TYPE_NUM": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjImpostorSpawner::IslandObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDOBJECT_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W2": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W3": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W4": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W5": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W5"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W6": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_NUM": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandCommonAmySpawner::IslandCommonAmyObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDCOMMONAMY_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDCOMMONAMY_TYPE_W2": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDCOMMONAMY_TYPE_W3": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDCOMMONAMY_TYPE_W4": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDCOMMONAMY_TYPE_W5": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W5"
+                    }
+                },
+                "ISLANDCOMMONAMY_TYPE_W6": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDCOMMONAMY_TYPE_NUM": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandCommonEggmanSpawner::IslandCommonEggmanObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDCOMMONEGGMAN_TYPE_W2": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDCOMMONEGGMAN_TYPE_W3": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDCOMMONEGGMAN_TYPE_W4": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDCOMMONEGGMAN_TYPE_W5": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W5"
+                    }
+                },
+                "ISLANDCOMMONEGGMAN_TYPE_W6": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDCOMMONEGGMAN_TYPE_NUM": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandCommonKnucklesSpawner::IslandCommonKnucklesObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDCOMMONKNUCKLES_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W2": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W3": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W4": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W5": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W5"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_W6": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDCOMMONKNUCKLES_TYPE_NUM": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandCommonSonicSpawner::IslandCommonSonicObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDCOMMONSONIC_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDCOMMONSONIC_TYPE_W3": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDCOMMONSONIC_TYPE_W4": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDCOMMONSONIC_TYPE_W6": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDCOMMONSONIC_TYPE_NUM": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandCommonTailsSpawner::IslandCommonTailsObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDCOMMONTAILS_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDCOMMONTAILS_TYPE_W2": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDCOMMONTAILS_TYPE_W3": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDCOMMONTAILS_TYPE_W4": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDCOMMONTAILS_TYPE_W6": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDCOMMONTAILS_TYPE_NUM": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandPointSpawner::MapType": {
+            "type": "int8",
+            "values": {
+                "MAPTYPE_ALL": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_SONIC1": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_SONICCD": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_SONIC2": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_SONIC3K": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_MISSION": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_DATA": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_NUM": {
+                    "value": 7,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_NONE": {
+                    "value": -1,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_START": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                },
+                "MAPTYPE_END": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjIslandSpawner::IslandObjectType": {
+            "type": "int8",
+            "values": {
+                "ISLANDOBJECT_TYPE_W1": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "W1"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W2": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "W2"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W3": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": "W3"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W4": {
+                    "value": 3,
+                    "descriptions": {
+                        "ja": "W4"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W5": {
+                    "value": 4,
+                    "descriptions": {
+                        "ja": "W5"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_W6": {
+                    "value": 5,
+                    "descriptions": {
+                        "ja": "W6"
+                    }
+                },
+                "ISLANDOBJECT_TYPE_NUM": {
+                    "value": 6,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        },
+        "ObjRoundTripBaseSpawner::ObjectGroundType": {
+            "type": "int8",
+            "values": {
+                "OBJECTGROUND_TYPE_GRASS": {
+                    "value": 0,
+                    "descriptions": {
+                        "ja": "草"
+                    }
+                },
+                "OBJECTGROUND_TYPE_ROCK": {
+                    "value": 1,
+                    "descriptions": {
+                        "ja": "岩"
+                    }
+                },
+                "OBJECTGROUND_TYPE_NUM": {
+                    "value": 2,
+                    "descriptions": {
+                        "ja": ""
+                    }
+                }
+            }
+        }
+    },
+    "structs": {
+        "ObjAiaiSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjAntonSpawner": {
+            "parent": "ObjRoundTripBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjBatabataSpawner": {
+            "parent": "ObjWaterBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjBeetonSpawner": {
+            "fields": [
+                {
+                    "name": "pathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "パス名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "speed",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 1000.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "速度"
+                    }
+                },
+                {
+                    "name": "actionRate",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 100.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "アクションランダム率[%]"
+                    }
+                },
+                {
+                    "name": "isReverse",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "逆走するか"
+                    }
+                },
+                {
+                    "name": "isTurnBack",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "往復するか"
+                    }
+                },
+                {
+                    "name": "isSyncRot",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "パスと向きを合わせる"
+                    }
+                },
+                {
+                    "name": "accelerateTime",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 0.800000011920929,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "加速する時間[s] 最大0.8"
+                    }
+                },
+                {
+                    "name": "decelerateTime",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 0.800000011920929,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "減速する時間[s] 最大0.8"
+                    }
+                },
+                {
+                    "name": "burnerEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：バーニア"
+                    }
+                },
+                {
+                    "name": "strongBurnerEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：バーニア - 強めのワンショット"
+                    }
+                }
+            ]
+        },
+        "ObjCameraFixSpawner": {
+            "parent": "ObjCameraSpawner",
+            "fields": [
+                {
+                    "name": "Fovy",
+                    "type": "float32",
+                    "min_range": 1.0,
+                    "max_range": 90.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "画角"
+                    }
+                },
+                {
+                    "name": "ZRot",
+                    "type": "float32",
+                    "min_range": -180.0,
+                    "max_range": 180.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "Z軸周りの回転"
+                    }
+                },
+                {
+                    "name": "targetType",
+                    "type": "ObjCameraFixSpawner::TargetType",
+
+                    "descriptions": {
+                        "ja": "注視点タイプ"
+                    }
+                },
+                {
+                    "name": "TargetPosition",
+                    "type": "vector3",
+                    "alignment": 16,
+
+                    "step": [
+                        0.0010000000474974513, 0.0010000000474974513,
+                        0.0010000000474974513
+                    ],
+                    "descriptions": {
+                        "ja": "注視座標"
+                    }
+                },
+                {
+                    "name": "targetID",
+                    "type": "object_reference",
+
+                    "descriptions": {
+                        "ja": "注視オブジェクト"
+                    }
+                },
+                {
+                    "name": "targetDistance",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "注視点までの距離"
+                    }
+                }
+            ]
+        },
+        "ObjCameraPathSpawner": {
+            "parent": "ObjCameraSpawner",
+            "fields": [
+                {
+                    "name": "fovy",
+                    "type": "float32",
+                    "min_range": 1.0,
+                    "max_range": 90.0,
+                    "step": 0.10000000149011612,
+                    "descriptions": {
+                        "ja": "画角"
+                    }
+                },
+                {
+                    "name": "eyePathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "視点パス名"
+                    }
+                },
+                {
+                    "name": "eyePathOffset",
+                    "type": "float32",
+                    "min_range": -10000.0,
+                    "max_range": 10000.0,
+                    "step": 0.10000000149011612,
+                    "descriptions": {
+                        "ja": "視点パス上のOffset"
+                    }
+                },
+                {
+                    "name": "atPathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "注視点パス名"
+                    }
+                },
+                {
+                    "name": "atPathOffset",
+                    "type": "float32",
+                    "min_range": -10000.0,
+                    "max_range": 10000.0,
+                    "step": 0.10000000149011612,
+                    "descriptions": {
+                        "ja": "注視点パス上のOffset"
+                    }
+                },
+                {
+                    "name": "type",
+                    "type": "ObjCameraPathSpawner::Type",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "motionLength",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 1000.0,
+                    "step": 0.10000000149011612,
+                    "descriptions": {
+                        "ja": "再生時間"
+                    }
+                },
+                {
+                    "name": "reversePathAdvance",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "パス上の進行方向を逆転"
+                    }
+                }
+            ]
+        },
+        "ObjCameraPointSpawner": {
+            "parent": "ObjCameraSpawner",
+            "fields": [
+                {
+                    "name": "fovy",
+                    "type": "float32",
+                    "min_range": 1.0,
+                    "max_range": 90.0,
+                    "step": 0.10000000149011612,
+                    "descriptions": {
+                        "ja": "画角"
+                    }
+                },
+                {
+                    "name": "ZRot",
+                    "type": "float32",
+                    "min_range": -180.0,
+                    "max_range": 180.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "Z軸周りの回転"
+                    }
+                },
+                {
+                    "name": "distance",
+                    "type": "float32",
+                    "min_range": 1.0,
+                    "max_range": 1000.0,
+                    "step": 0.10000000149011612,
+                    "descriptions": {
+                        "ja": "距離"
+                    }
+                },
+                {
+                    "name": "offset",
+                    "type": "vector3",
+                    "alignment": 16,
+                    "min_range": [-1000.0, -1000.0, -1000.0],
+                    "max_range": [1000.0, 1000.0, 1000.0],
+                    "step": [1.0, 1.0, 1.0],
+                    "descriptions": {
+                        "ja": "カメラ位置オフセット"
+                    }
+                }
+            ]
+        },
+        "ObjCameraSpawner": {
+            "fields": [
+                {
+                    "name": "IsCameraView",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "カメラビュー"
+                    }
+                },
+                {
+                    "name": "IsUpdateView",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "デバッグ用動作確認"
+                    }
+                }
+            ]
+        },
+        "ObjCarnivalDrumSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjCommonBaseSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "startTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生開始までの待機時間"
+                    }
+                },
+                {
+                    "name": "loopTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生間隔"
+                    }
+                },
+                {
+                    "name": "minGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最大値[s]"
+                    }
+                },
+                {
+                    "name": "minAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最大値"
+                    }
+                }
+            ]
+        },
+        "ObjCuckySpawner": {
+            "parent": "ObjGroundBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjDeathEggSpawner": {
+            "fields": [
+                {
+                    "name": "stateType",
+                    "type": "ObjDeathEggSpawner::TerrainLevel",
+
+                    "descriptions": {
+                        "ja": "状態タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                }
+            ]
+        },
+        "ObjEggroboSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "burnerEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：バーニア"
+                    }
+                },
+                {
+                    "name": "strongBurnerEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：バーニア - 強めのワンショット"
+                    }
+                }
+            ]
+        },
+        "ObjFlickyBlueSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjFlickyGreenSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjFlickyPinkSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjFlickyRedSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjFlickySpawner": {
+            "parent": "ObjGroundBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjFlyingTailsSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "tailEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：尻尾プロペラ"
+                    }
+                }
+            ]
+        },
+        "ObjGlidingKnucklesSpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjGlidingKnucklesSpawner::IslandCommonKnucklesObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                }
+            ]
+        },
+        "ObjGroundBaseSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "startTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生開始までの待機時間"
+                    }
+                },
+                {
+                    "name": "loopTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生間隔"
+                    }
+                },
+                {
+                    "name": "minGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最大値[s]"
+                    }
+                },
+                {
+                    "name": "minAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最大値"
+                    }
+                },
+                {
+                    "name": "groundType",
+                    "type": "ObjGroundBaseSpawner::ObjectGroundType",
+
+                    "descriptions": {
+                        "ja": "地面のタイプ"
+                    }
+                },
+                {
+                    "name": "jumpEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：ジャンプ"
+                    }
+                },
+                {
+                    "name": "landingEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：着地"
+                    }
+                }
+            ]
+        },
+        "ObjImpostorSpawner": {
+            "fields": [
+                {
+                    "name": "model",
+                    "type": "ObjImpostorSpawner::ImpostorObjectType",
+
+                    "descriptions": {
+                        "ja": "モデル名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "color",
+                    "type": "color8",
+
+                    "descriptions": {
+                        "ja": "カラー"
+                    }
+                },
+                {
+                    "name": "w4Flag",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "W4のオブジェクトか"
+                    }
+                },
+                {
+                    "name": "enableWorldScale",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "worldのスケールを適用するか"
+                    }
+                },
+                {
+                    "name": "scaleWorldType",
+                    "type": "ObjImpostorSpawner::IslandObjectType",
+
+                    "descriptions": {
+                        "ja": "スケールのWorld指定"
+                    }
+                }
+            ]
+        },
+        "ObjIslandCommonAmySpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjIslandCommonAmySpawner::IslandCommonAmyObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "待機時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "待機時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                }
+            ]
+        },
+        "ObjIslandCommonEggmanSpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjIslandCommonEggmanSpawner::IslandCommonEggmanObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "通常待機の時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "通常待機の時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                }
+            ]
+        },
+        "ObjIslandCommonKnucklesSpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjIslandCommonKnucklesSpawner::IslandCommonKnucklesObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "一回目の通常待機の時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "一回目の通常待機の時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                }
+            ]
+        },
+        "ObjIslandCommonSonicSpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjIslandCommonSonicSpawner::IslandCommonSonicObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minFirstNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "一回目の通常待機の時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxFirstNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "一回目の通常待機の時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "minSecondNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "二回目の通常待機の時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxSecondNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "二回目の通常待機の時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                },
+                {
+                    "name": "probabilityChoseA",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 100.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "全島共通待機Aが選択される確率[%]"
+                    }
+                }
+            ]
+        },
+        "ObjIslandCommonTailsSpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjIslandCommonTailsSpawner::IslandCommonTailsObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "通常待機の時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "通常待機の時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                }
+            ]
+        },
+        "ObjIslandPointSpawner": {
+            "fields": [
+                {
+                    "name": "mapType",
+                    "type": "ObjIslandPointSpawner::MapType",
+
+                    "descriptions": {
+                        "ja": "島タイプ"
+                    }
+                }
+            ]
+        },
+        "ObjIslandSpawner": {
+            "fields": [
+                {
+                    "name": "objType",
+                    "type": "ObjIslandSpawner::IslandObjectType",
+
+                    "descriptions": {
+                        "ja": "タイプ"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                }
+            ]
+        },
+        "ObjIslandW1EggmanSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "通常待機の時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "通常待機の時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                },
+                {
+                    "name": "probabilityChoseLeft",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 100.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "島モーション(左)が選択される確率[%]"
+                    }
+                }
+            ]
+        },
+        "ObjIslandW2SonicSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjIslandW3AmySpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minIdleTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "待機時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxIdleTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "待機時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 3.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                },
+                {
+                    "name": "oneShotEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：投げキッス"
+                    }
+                }
+            ]
+        },
+        "ObjIslandW4AmySpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "待機時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxNormalWaitTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "待機時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "transitionTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 4.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                },
+                {
+                    "name": "oneShotEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：ポーズ"
+                    }
+                },
+                {
+                    "name": "loopEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：ハンマー軌跡"
+                    }
+                }
+            ]
+        },
+        "ObjIslandW5KnucklesSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                }
+            ]
+        },
+        "ObjIslandW5SonicSpawner": {
+            "fields": [
+                {
+                    "name": "pathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "パス名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "minAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最大値"
+                    }
+                },
+                {
+                    "name": "minPathSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "パス移動速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxPathSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "パス移動速度の最大値"
+                    }
+                },
+                {
+                    "name": "transitionTime",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 4.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                },
+                {
+                    "name": "decelerateRange",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "移動速度がゆるやかになる範囲 (パスの両端からの距離)"
+                    }
+                },
+                {
+                    "name": "isReverseStart",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "反転モーションから始めるか"
+                    }
+                },
+                {
+                    "name": "isMouseRightStart",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "口の向きが右側から始めるか"
+                    }
+                },
+                {
+                    "name": "rotateFrame",
+                    "type": "uint32",
+                    "min_range": 1,
+                    "max_range": 4294967295,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "反転にかかるフレーム数"
+                    }
+                },
+                {
+                    "name": "rotateLagFrame",
+                    "type": "uint32",
+                    "min_range": 0,
+                    "max_range": 4294967295,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "持ち替えモーション開始から反転開始までのフレーム数"
+                    }
+                },
+                {
+                    "name": "effectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：オールの水しぶき"
+                    }
+                },
+                {
+                    "name": "isClockwise",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "左漕ぎ→右漕ぎの回転方向が時計周りであるか"
+                    }
+                },
+                {
+                    "name": "isClockwiseR",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "右漕ぎ→左漕ぎの回転方向が時計周りであるか"
+                    }
+                }
+            ]
+        },
+        "ObjLanderSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjLinePathBaseSpawner": {
+            "fields": [
+                {
+                    "name": "pathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "パス名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "speed",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 1000.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "移動速度"
+                    }
+                },
+                {
+                    "name": "isSyncRot",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "パスと向きを合わせる"
+                    }
+                },
+                {
+                    "name": "animSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "アニメーション再生速度"
+                    }
+                },
+                {
+                    "name": "minStartTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "再生開始までの待機時間の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxStartTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "再生開始までの待機時間の最大値[s]"
+                    }
+                },
+                {
+                    "name": "minLoopTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "再生間隔の最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxLoopTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "再生間隔の最大値[s]"
+                    }
+                }
+            ]
+        },
+        "ObjLittlePlanetSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                }
+            ]
+        },
+        "ObjMapActivatorSpawner": {
+            "fields": [
+                {
+                    "name": "cameraID",
+                    "type": "array",
+                    "subtype": "object_reference",
+
+                    "descriptions": {
+                        "ja": "起動カメラ"
+                    }
+                },
+                {
+                    "name": "easeTime",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "補間時間"
+                    }
+                }
+            ]
+        },
+        "ObjMetalSonicSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "effectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール"
+                    }
+                }
+            ]
+        },
+        "ObjMogumoguSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjMotoraSpawner": {
+            "parent": "ObjRoundTripBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjPatabataSpawner": {
+            "parent": "ObjSkyBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjPeckySpawner": {
+            "parent": "ObjWaterBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjPickySpawner": {
+            "parent": "ObjGroundBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjPockySpawner": {
+            "parent": "ObjGroundBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjRickySpawner": {
+            "parent": "ObjGroundBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjRockySpawner": {
+            "parent": "ObjWaterBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjRoundTripBaseSpawner": {
+            "fields": [
+                {
+                    "name": "pathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "パス名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "speed",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 1000.0,
+                    "step": 1.0,
+                    "descriptions": {
+                        "ja": "移動速度"
+                    }
+                },
+                {
+                    "name": "transitionTime",
+                    "type": "float32",
+                    "min_range": 0.0,
+                    "max_range": 4.0,
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション遷移時間[s]"
+                    }
+                },
+                {
+                    "name": "rotateFrame",
+                    "type": "uint32",
+                    "min_range": 1,
+                    "max_range": 120,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "反転にかかるフレーム数"
+                    }
+                },
+                {
+                    "name": "jumpRotateLagFrame",
+                    "type": "uint32",
+                    "min_range": 0,
+                    "max_range": 4294967295,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ジャンプモーション開始から反転開始までのフレーム数"
+                    }
+                },
+                {
+                    "name": "groundType",
+                    "type": "ObjRoundTripBaseSpawner::ObjectGroundType",
+
+                    "descriptions": {
+                        "ja": "地面のタイプ"
+                    }
+                },
+                {
+                    "name": "moveEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：走り"
+                    }
+                },
+                {
+                    "name": "jumpEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：ジャンプ"
+                    }
+                },
+                {
+                    "name": "landingEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：着地"
+                    }
+                },
+                {
+                    "name": "decelerateRange",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "移動速度がゆるやかになる範囲 (パスの両端からの距離)"
+                    }
+                }
+            ]
+        },
+        "ObjSetParticleBaseSpawner": {
+            "fields": [
+                {
+                    "name": "effectName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "エフェクト名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "color",
+                    "type": "color8",
+
+                    "descriptions": {
+                        "ja": "カラー"
+                    }
+                }
+            ]
+        },
+        "ObjSetParticleSpawner": {
+            "parent": "ObjSetParticleBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjShadowSkySpawner": {
+            "parent": "ObjStaticBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjShadowSpawner": {
+            "parent": "ObjStaticBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjSkyBaseSpawner": {
+            "fields": [
+                {
+                    "name": "pathName",
+                    "type": "string",
+
+                    "descriptions": {
+                        "ja": "パス名"
+                    }
+                },
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "isReverse",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "逆走するか"
+                    }
+                },
+                {
+                    "name": "isSyncRot",
+                    "type": "bool",
+
+                    "descriptions": {
+                        "ja": "パスと向きを合わせる"
+                    }
+                },
+                {
+                    "name": "minGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最大値[s]"
+                    }
+                },
+                {
+                    "name": "minAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最大値"
+                    }
+                },
+                {
+                    "name": "minPathSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "パス移動速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxPathSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "パス移動速度の最大値"
+                    }
+                }
+            ]
+        },
+        "ObjStarlightfloorSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjStaticBaseSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                }
+            ]
+        },
+        "ObjSuperSonicSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "auraEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：オーラ"
+                    }
+                }
+            ]
+        },
+        "ObjTornadoSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "dummy",
+                    "type": "int32",
+                    "min_range": -2147483648,
+                    "max_range": 2147483647,
+                    "step": 1,
+                    "descriptions": {
+                        "ja": "ダミー"
+                    }
+                }
+            ]
+        },
+        "ObjValkyneSpawner": {
+            "parent": "ObjCommonBaseSpawner",
+            "fields": [
+                {
+                    "name": "effectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール"
+                    }
+                }
+            ]
+        },
+        "ObjWaterBaseSpawner": {
+            "fields": [
+                {
+                    "name": "scale",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "スケール"
+                    }
+                },
+                {
+                    "name": "startTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生開始までの待機時間"
+                    }
+                },
+                {
+                    "name": "loopTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生間隔"
+                    }
+                },
+                {
+                    "name": "minGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最小値[s]"
+                    }
+                },
+                {
+                    "name": "maxGapTimer",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生のズレの最大値[s]"
+                    }
+                },
+                {
+                    "name": "minAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最小値"
+                    }
+                },
+                {
+                    "name": "maxAnimSpeed",
+                    "type": "float32",
+                    "min_range": 0.0,
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "モーション再生速度の最大値"
+                    }
+                },
+                {
+                    "name": "jumpEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：ジャンプ"
+                    }
+                },
+                {
+                    "name": "touchdownEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：着水"
+                    }
+                },
+                {
+                    "name": "waterDropEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：水滴"
+                    }
+                }
+            ]
+        },
+        "ObjWaterSonicSpawner": {
+            "parent": "ObjLinePathBaseSpawner",
+            "fields": [
+                {
+                    "name": "speedRunEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：高速走り"
+                    }
+                },
+                {
+                    "name": "splashEffectScale",
+                    "type": "float32",
+
+                    "step": 0.0010000000474974513,
+                    "descriptions": {
+                        "ja": "エフェクトのスケール：水飛沫"
+                    }
+                }
+            ]
+        }
+    },
+    "objects": {
+        "Aiai": {
+            "struct": "ObjAiaiSpawner",
+            "category": "Object"
+        },
+        "Anton": {
+            "struct": "ObjAntonSpawner",
+            "category": "Object"
+        },
+        "Batabata": {
+            "struct": "ObjBatabataSpawner",
+            "category": "Object"
+        },
+        "Beeton": {
+            "struct": "ObjBeetonSpawner",
+            "category": "Object"
+        },
+        "CameraFix": {
+            "struct": "ObjCameraFixSpawner",
+            "category": "Common/Camera"
+        },
+        "CameraPath": {
+            "struct": "ObjCameraPathSpawner",
+            "category": "Common/Camera"
+        },
+        "CameraPoint": {
+            "struct": "ObjCameraPointSpawner",
+            "category": "Common/Camera"
+        },
+        "CarnivalDrum": {
+            "struct": "ObjCarnivalDrumSpawner",
+            "category": "Object"
+        },
+        "Cucky": {
+            "struct": "ObjCuckySpawner",
+            "category": "Object"
+        },
+        "Eggrobo": {
+            "struct": "ObjEggroboSpawner",
+            "category": "Object"
+        },
+        "Flicky": {
+            "struct": "ObjFlickySpawner",
+            "category": "Object"
+        },
+        "FlickyBlue": {
+            "struct": "ObjFlickyBlueSpawner",
+            "category": "Object"
+        },
+        "FlickyGreen": {
+            "struct": "ObjFlickyGreenSpawner",
+            "category": "Object"
+        },
+        "FlickyPink": {
+            "struct": "ObjFlickyPinkSpawner",
+            "category": "Object"
+        },
+        "FlickyRed": {
+            "struct": "ObjFlickyRedSpawner",
+            "category": "Object"
+        },
+        "FlyingTails": {
+            "struct": "ObjFlyingTailsSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "GlidingKnuckles": {
+            "struct": "ObjGlidingKnucklesSpawner",
+            "category": "ObjectDlc/dlc04"
+        },
+        "Island": {
+            "struct": "ObjIslandSpawner",
+            "category": "Island"
+        },
+        "IslandCommonAmy": {
+            "struct": "ObjIslandCommonAmySpawner",
+            "category": "ObjectDlc/dlc04"
+        },
+        "IslandCommonEggman": {
+            "struct": "ObjIslandCommonEggmanSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "IslandCommonKnuckles": {
+            "struct": "ObjIslandCommonKnucklesSpawner",
+            "category": "ObjectDlc/dlc04"
+        },
+        "IslandCommonSonic": {
+            "struct": "ObjIslandCommonSonicSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "IslandCommonTails": {
+            "struct": "ObjIslandCommonTailsSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "IslandPoint": {
+            "struct": "ObjIslandPointSpawner",
+            "category": "Island"
+        },
+        "IslandW1Eggman": {
+            "struct": "ObjIslandW1EggmanSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "IslandW2Sonic": {
+            "struct": "ObjIslandW2SonicSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "IslandW3Amy": {
+            "struct": "ObjIslandW3AmySpawner",
+            "category": "ObjectDlc/dlc04"
+        },
+        "IslandW4Amy": {
+            "struct": "ObjIslandW4AmySpawner",
+            "category": "ObjectDlc/dlc04"
+        },
+        "IslandW5Knuckles": {
+            "struct": "ObjIslandW5KnucklesSpawner",
+            "category": "ObjectDlc/dlc04"
+        },
+        "IslandW5Sonic": {
+            "struct": "ObjIslandW5SonicSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "Lander": {
+            "struct": "ObjLanderSpawner",
+            "category": "Object"
+        },
+        "MapActivator": {
+            "struct": "ObjMapActivatorSpawner",
+            "category": "Common/System"
+        },
+        "MetalSonic": {
+            "struct": "ObjMetalSonicSpawner",
+            "category": "Object"
+        },
+        "Mogumogu": {
+            "struct": "ObjMogumoguSpawner",
+            "category": "Object"
+        },
+        "Motora": {
+            "struct": "ObjMotoraSpawner",
+            "category": "Object"
+        },
+        "ObjImpostor": {
+            "struct": "ObjImpostorSpawner",
+            "category": "Common/Gimmick"
+        },
+        "ObjSetParticle": {
+            "struct": "ObjSetParticleSpawner",
+            "category": "Common/Gimmick"
+        },
+        "Patabata": {
+            "struct": "ObjPatabataSpawner",
+            "category": "Object"
+        },
+        "Pecky": {
+            "struct": "ObjPeckySpawner",
+            "category": "Object"
+        },
+        "Picky": {
+            "struct": "ObjPickySpawner",
+            "category": "Object"
+        },
+        "Pocky": {
+            "struct": "ObjPockySpawner",
+            "category": "Object"
+        },
+        "Ricky": {
+            "struct": "ObjRickySpawner",
+            "category": "Object"
+        },
+        "Rocky": {
+            "struct": "ObjRockySpawner",
+            "category": "Object"
+        },
+        "Shadow": {
+            "struct": "ObjShadowSpawner",
+            "category": "Object"
+        },
+        "ShadowSky": {
+            "struct": "ObjShadowSkySpawner",
+            "category": "Object"
+        },
+        "Starlightfloor": {
+            "struct": "ObjStarlightfloorSpawner",
+            "category": "Object"
+        },
+        "SuperSonic": {
+            "struct": "ObjSuperSonicSpawner",
+            "category": "ObjectDlc/dlc02"
+        },
+        "Tornado": {
+            "struct": "ObjTornadoSpawner",
+            "category": "Object"
+        },
+        "Valkyne": {
+            "struct": "ObjValkyneSpawner",
+            "category": "Object"
+        },
+        "W2_LittlePlanet": {
+            "struct": "ObjLittlePlanetSpawner",
+            "category": "Island"
+        },
+        "W4_DeathEgg": {
+            "struct": "ObjDeathEggSpawner",
+            "category": "Island"
+        },
+        "WaterSonic": {
+            "struct": "ObjWaterSonicSpawner",
+            "category": "ObjectDlc/dlc02"
+        }
+    }
+}

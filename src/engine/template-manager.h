@@ -44,10 +44,15 @@ public:
 class TemplateManager {
 public:
     std::unordered_map<std::string, Template::Config> templateConfigs{};
-    std::vector<std::unique_ptr<Template>> templates{};
+    std::unordered_map<std::string, std::unique_ptr<Template>> templates{};
     Template* selectedTemplate{ nullptr };
 
     void init();
+    void setTemplate(Template* temp);
+    inline void setTemplate(const std::string& name) {
+        if (templates.contains(name))
+            setTemplate(templates[name].get());
+    }
     void loadSettings();
     void loadTemplate(IDirectory* directory);
     inline void loadTemplate(const std::filesystem::path& path) {

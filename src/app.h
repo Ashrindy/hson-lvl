@@ -29,6 +29,7 @@ public:
     TemplateManager templateManager{};
     PrimitiveShapesManager primitiveShapesManager{};
     FrameTimer frameTimer{};
+    TimeMeasure<> loadTime{};
 
     std::queue<std::function<void()>> preRenderActions{};
 
@@ -41,5 +42,4 @@ public:
     }
 
     static Application* instance;
-    static double loadTime;
 };

@@ -18,6 +18,8 @@ void RenderContext::init() {
 }
 
 void Graphics::createFramebuffers() {
+    if (swapChain->getWidth() == 0 || swapChain->getHeight() == 0) return;
+
     framebuffers.clear();
     
     depthTextureViews.clear();
@@ -70,6 +72,17 @@ void Graphics::createFramebuffers() {
 
 void Graphics::init() {
     renderContext.init();
+    gpuName = renderContext.device->getDescription().name;
+
+    int cpuInfo[4]{};
+    __cpuid(cpuInfo, 0x80000000);
+    if ((unsigned int)cpuInfo[0] >= 0x80000004) {
+        cpuName.resize(50);
+        for (int i = 0; i < 3; i++) {
+            __cpuid(cpuInfo, 0x80000002 + i);
+            memcpy(cpuName.data() + i * 16, cpuInfo, 16);
+        }
+    }
 
     renderWindow = AppWindow::instance->getNativeWindow();
 
@@ -96,6 +109,10 @@ void Graphics::render() {
 
     renderContext.computeCommandQueue->waitForCommandFence(computeFence);
     renderContext.commandQueue->waitForCommandFence(fence);
+
+    if (swapChain->needsResize()) resize();
+
+    for (auto& x : pipelineWorkers) x.queryPools(renderContext);
 
     auto* acquireSemaphore = acquireSemaphores[renderContext.currentFrame].get();
     auto* computeSemaphore = computeSemaphores[renderContext.currentFrame].get();
@@ -179,6 +196,9 @@ void Graphics::shutdown() {
 }
 
 void Graphics::resize() {
+    if (auto* vkDevice = dynamic_cast<plume::VulkanDevice*>(renderContext.device.get()))
+        vkDeviceWaitIdle(vkDevice->vk);
+
     swapChain->resize();
     renderContext.width = swapChain->getWidth();
     renderContext.height = swapChain->getHeight();
@@ -190,10 +210,9 @@ void Graphics::addPipeline(Pipeline* pipeline) {
     for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
         pipeline->commandLists[i] = renderContext.commandQueue->createCommandList();
         commandLists[i].push_back(pipeline->commandLists[i].get());
-    }
-    for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
         pipeline->computeCommandLists[i] = renderContext.computeCommandQueue->createCommandList();
         computeCommandLists[i].push_back(pipeline->computeCommandLists[i].get());
+        pipeline->queryPools[i] = renderContext.device->createQueryPool(4);
     }
     pipeline->init(renderContext);
 

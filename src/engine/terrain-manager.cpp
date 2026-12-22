@@ -52,6 +52,7 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
     }
 
     auto& terrainSet = terrainSets.emplace_back();
+    terrainSet.loadTime.start();
     terrainSet.name = file->getName();
     for (const auto& [name, set] : pointsByName) {
         createMirageModel({ name }, [&set, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
@@ -72,9 +73,11 @@ void TerrainManager::loadPointcloudModel(IFile* file) {
             }
         });
     }
+    terrainSet.loadTime.end();
 }
 
 void TerrainManager::loadDensity(IDirectory* path) {
+    densityLoadTime.start();
     auto& includeManager = Application::instance->includeManager;
 	includeManager.registerDirectory(path->getFullPath());
 
@@ -121,10 +124,13 @@ void TerrainManager::loadDensity(IDirectory* path) {
             }
         });
     }
+    densityLoadTime.end();
 }
 
 void TerrainManager::loadSector(IDirectory* path) {
+    loadTime.start();
     auto pcmodels = path->getFilesByExtension(".pcmodel");
     for (auto& file : pcmodels)
         loadPointcloudModel(file.get());
+    loadTime.end();
 }

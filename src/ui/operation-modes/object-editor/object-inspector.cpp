@@ -56,6 +56,17 @@ bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::fiel
 		}
 		rendered |= true;
 	}
+	else if (fieldDef.is_color8()) {
+		auto& arrayValue = param.value_array();
+		float colorValues[4]{ arrayValue[0].value_uint() / 255.0f, arrayValue[1].value_uint() / 255.0f, arrayValue[2].value_uint() / 255.0f, arrayValue[3].value_uint() / 255.0f };
+		if (changed |= ImGui::ColorEdit4(name, colorValues)) {
+			arrayValue[0].value_uint() = colorValues[0] * 255.0f;
+			arrayValue[1].value_uint() = colorValues[1] * 255.0f;
+			arrayValue[2].value_uint() = colorValues[2] * 255.0f;
+			arrayValue[3].value_uint() = colorValues[3] * 255.0f;
+		}
+		rendered |= true;
+	}
 	else if (param.type() == hl::hson::parameter_type::string && !fieldDef.is_string()) {
 		if (fieldDef.is_object_reference()) {
 			auto& currentValue = param.value_string();

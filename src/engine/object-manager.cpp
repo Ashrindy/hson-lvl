@@ -241,6 +241,7 @@ hl::hson::object& Object::getHsonObject() {
 }
 
 void ObjectLayer::loadHson(const std::string& name, hl::hson::project& hson) {
+    loadTime.start();
     this->hson = hson;
     auto* app = Application::instance;
     auto& objectManager = app->objectManager;
@@ -274,16 +275,19 @@ void ObjectLayer::loadHson(const std::string& name, hl::hson::project& hson) {
 
     for (auto* object : needResolveObjects)
         object->resolve();
+    loadTime.end();
 }
 
 void ObjectLayer::loadGedit(IFile* file) {
     auto& templateManager = Application::instance->templateManager;
 
+    fileParseTime.start();
     auto fileData = file->getFileData();
     const auto rawWorld = hl::bina::fix64<hl::hh::gedit::v3::raw_world>(fileData.data(), fileData.size());
 
     hl::hson::project hsonProject;
     rawWorld->add_to_hson(hsonProject, &templateManager.selectedTemplate->hsonTemplate, true);
+    fileParseTime.end();
     loadHson(file->getName(), hsonProject);
 }
 
@@ -298,6 +302,7 @@ void ObjectManager::loadGeditSet(IFile* file) {
 }
 
 void ObjectManager::loadSets(IDirectory* directory) {
+    loadTime.start();
     auto hsons = directory->getFilesByExtension(".hson");
     for (auto& file : hsons)
         loadHsonSet(file.get());
@@ -305,4 +310,5 @@ void ObjectManager::loadSets(IDirectory* directory) {
     auto gedits = directory->getFilesByExtension(".gedit");
     for (auto& file : gedits)
         loadGeditSet(file.get());
+    loadTime.end();
 }

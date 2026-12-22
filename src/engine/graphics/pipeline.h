@@ -18,10 +18,15 @@ public:
     plume::RenderCommandList* commandList;
     plume::RenderCommandList* computeCommandList;
     PipelineInfo pipelineInfo{};
+    std::unique_ptr<plume::RenderQueryPool> queryPools[FRAMES_IN_FLIGHT]{};
+    plume::RenderQueryPool* queryPool;
+    TimeMeasure<> computeTime{};
+    TimeMeasure<> graphicsTime{};
 
     virtual void init(RenderContext& context) = 0;
     virtual void render(RenderContext& context) = 0;
     virtual void execute(RenderContext& context);
     virtual void shutdown() = 0;
+    virtual const char* getName() const = 0;
     virtual ~Pipeline() = default;
 };

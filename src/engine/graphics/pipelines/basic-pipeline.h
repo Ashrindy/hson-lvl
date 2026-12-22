@@ -62,5 +62,6 @@ public:
     virtual void shutdown() override;
     virtual void meshResourceAdded(MeshResource* meshResource) override;
     virtual void modelResourceAdded(Model* modelResource) override;
+    virtual const char* getName() const { return "BasicPipeline"; }
     //void resize(unsigned int width, unsigned int height, RenderContext& context);
 };
