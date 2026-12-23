@@ -54,5 +54,5 @@ void Viewport::renderPanel() {
         }
     }
 
-    isHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+    app->cameraManager.canControl = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
 }
