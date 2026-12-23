@@ -1,3 +1,11 @@
 {
-    "terrainType": "he2-simple"
+    "terrainType": "he2-simple",
+    "stages": [
+        {
+            "displayName": "Title",
+            "setdataDirName": "gedit_stage_title",
+            "terrainDirName": "title",
+            "attributes": []
+        }
+    ]
 }

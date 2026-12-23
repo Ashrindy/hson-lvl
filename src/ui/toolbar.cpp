@@ -1,13 +1,24 @@
 #include "toolbar.h"
 #include <imgui.h>
+#include "../app.h"
 
 void ToolBar::init() {
 
 }
 
 void ToolBar::render() {
+    auto* app = Application::instance;
+    auto* selectedTemplate = app->templateManager.selectedTemplate;
     if (ImGui::BeginMainMenuBar()) {
         if (ImGui::BeginMenu("File")) {
+            if (ImGui::BeginMenu("Load Stage")) {
+                if (selectedTemplate)
+                    for (auto& stage : selectedTemplate->config.stages)
+                        if (ImGui::MenuItem(stage.displayName.c_str()))
+                            app->loadStage(stage); 
+
+			    ImGui::EndMenu();
+            }
 
 			ImGui::EndMenu();
 		}

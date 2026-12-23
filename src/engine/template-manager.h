@@ -15,8 +15,16 @@ class Object;
 class Template {
 public:
     struct Config {
+        struct Stage {
+            std::string displayName{};
+            std::string setdataDirName{};
+            std::string terrainDirName{};
+            std::vector<std::string> attributes{};
+        };
+
         std::filesystem::path gameFolder{};
         std::string terrainType{};
+        std::vector<Stage> stages{};
     };
 
     std::unique_ptr<IDirectory> templateDirectory{};

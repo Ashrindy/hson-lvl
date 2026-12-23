@@ -187,6 +187,24 @@ void TemplateManager::loadConfigs() {
         if (auto* jsonValue = yyjson_obj_get(root, "terrainType"))
             config.terrainType = yyjson_get_str(jsonValue);
 
+        if (auto* stagesValue = yyjson_obj_get(root, "stages")) {
+            size_t stageIdx, stageMax;
+            yyjson_val* stageValue;
+            yyjson_arr_foreach(stagesValue, stageIdx, stageMax, stageValue) {
+                auto& stage = config.stages.emplace_back();
+                stage.displayName = yyjson_get_str(yyjson_obj_get(stageValue, "displayName"));
+                stage.setdataDirName = yyjson_get_str(yyjson_obj_get(stageValue, "setdataDirName"));
+                stage.terrainDirName = yyjson_get_str(yyjson_obj_get(stageValue, "terrainDirName"));
+                if (auto* attributesValue = yyjson_obj_get(stageValue, "attributes")) {
+                    size_t attributeIdx, attributeMax;
+                    yyjson_val* attributeValue;
+                    yyjson_arr_foreach(attributesValue, attributeIdx, attributeMax, attributeValue) {
+                        stage.attributes.emplace_back() = yyjson_get_str(attributeValue);
+                    }
+                }
+            }
+        }
+
         yyjson_doc_free(doc);
     }
 }
