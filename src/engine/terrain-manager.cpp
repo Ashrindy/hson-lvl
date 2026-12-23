@@ -176,6 +176,7 @@ void TerrainManager::loadHE2SimpleSector(IDirectory* path) {
 
 void TerrainManager::loadTerrain(IDirectory* path) {
     auto terrainType = Application::instance->templateManager.getTerrainType();
+        auto& includeManager = Application::instance->includeManager;
 
     if (terrainType == "he2-simple") {
         for (auto& dir : path->getDirectories())
@@ -184,6 +185,7 @@ void TerrainManager::loadTerrain(IDirectory* path) {
     else if (terrainType == "he2-dynamic") {
         auto stageId = path->getName();
         auto fullpath = path->getFullPath();
+	    includeManager.registerDirectory(fullpath / (stageId + std::string{ "_obj.pac" }));
         loadHE2DynamicSector(fullpath / (stageId + std::string{ "_trr_s00.pac" }));
         loadDensity(fullpath / (stageId + std::string{ "_trr_density.pac" }));
     }

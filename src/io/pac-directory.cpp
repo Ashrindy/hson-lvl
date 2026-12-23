@@ -1,6 +1,25 @@
 #include "pac-directory.h"
 #include "pac-file.h"
+#include "../app.h"
 #include <algorithm>
+
+#define DEPEND_FILENAME "!DEPENDENCIES.txt"
+
+void PACDirectory::loadDependencies() {
+    if (containsFile(DEPEND_FILENAME)) {
+        auto dependFile = getFile(DEPEND_FILENAME);
+        auto fileData = dependFile->getFileData();
+        std::string_view data{ fileData.data(), fileData.size() };
+        std::istringstream stream{ std::string{ data } };
+
+        auto* app = Application::instance;
+        auto& includeManager = app->includeManager;
+        const std::filesystem::path gameFolder{ app->templateManager.selectedTemplate->getGameFolder() };
+        std::string line;
+        while (std::getline(stream, line)) 
+            includeManager.registerDirectory(gameFolder / (line + ".pac"));
+    }
+}
 
 std::vector<std::unique_ptr<IFile>> PACDirectory::getFiles() {
     std::vector<std::unique_ptr<IFile>> files{};
