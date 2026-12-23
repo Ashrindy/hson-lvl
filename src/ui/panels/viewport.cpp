@@ -17,6 +17,7 @@ void Viewport::renderPanel() {
         });
     }
 
+    auto pos = ImGui::GetCursorScreenPos();
     ImGui::GetWindowDrawList()->AddCallback([](const ImDrawList* parent_list, const ImDrawCmd* cmd) {
         auto* imguiPipeline = (ImGuiPipeline*)cmd->UserCallbackData;
         auto* cmdList = imguiPipeline->commandList;
@@ -24,9 +25,8 @@ void Viewport::renderPanel() {
     }, imguiPipeline);
 	ImGui::Image(basicPipeline->screenDs.get(), size);
 
-    auto pos = ImGui::GetCursorScreenPos();
 	ImGuizmo::BeginFrame();
-	ImGuizmo::SetDrawlist(ImGui::GetForegroundDrawList());
+	ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());
 	ImGuizmo::SetRect(pos.x, pos.y, (float)size.x, (float)size.y);
 	ImGuizmo::SetAlternativeWindow(ImGui::GetCurrentWindow());
 
