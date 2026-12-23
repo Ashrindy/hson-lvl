@@ -14,7 +14,7 @@ void CameraManager::updateMainCamera() {
     SDL_SetWindowRelativeMouseMode(window, canControlCamera());
     if (!canControlCamera()) return;
 
-    float speed = cameraSpeed * Application::instance->frameTimer.deltaTime();
+    const float speed = cameraSpeed * Application::instance->frameTimer.deltaTime();
 
     const bool* keys = SDL_GetKeyboardState(NULL);
 

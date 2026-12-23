@@ -35,6 +35,11 @@ void BasicPipeline::render(RenderContext& context) {
     for (const auto& [name, model] : graphics->models) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
+        plume::RenderVertexBufferView views[2] {
+            {},
+            model->instanceDataBufferView
+        };
+
         for (auto* meshResource : model->meshResources[0]) {
             if (meshResource->transparent) continue;
 
@@ -42,10 +47,7 @@ void BasicPipeline::render(RenderContext& context) {
             commandList->setPipeline(meshResource->pipeline.get());
 
             if (model->isInstanced()) {
-                plume::RenderVertexBufferView views[2] {
-                    meshResource->vertexBufferView,
-                    model->instanceDataBufferView
-                };
+                views[0] = meshResource->vertexBufferView;
                 commandList->setVertexBuffers(0, views, 2, meshResource->inputSlots.data());
             }
             else {
@@ -65,6 +67,11 @@ void BasicPipeline::render(RenderContext& context) {
     for (const auto* model : graphics->transparentModels) {
         if (model->meshResources.size() == 0 || model->instances.size() == 0 || !model->visible) continue;
 
+        plume::RenderVertexBufferView views[2] {
+            {},
+            model->instanceDataBufferView
+        };
+
         for (auto* meshResource : model->meshResources[0]) {
             if (!meshResource->transparent) continue;
 
@@ -72,10 +79,7 @@ void BasicPipeline::render(RenderContext& context) {
             commandList->setPipeline(meshResource->pipeline.get());
 
             if (model->isInstanced()) {
-                plume::RenderVertexBufferView views[2] {
-                    meshResource->vertexBufferView,
-                    model->instanceDataBufferView
-                };
+                views[0] = meshResource->vertexBufferView;
                 commandList->setVertexBuffers(0, views, 2, meshResource->inputSlots.data());
             }
             else {
@@ -172,11 +176,11 @@ void BasicPipeline::resize(unsigned int width, unsigned int height, RenderContex
     dtexDesc.arraySize = 1;
     dtexDesc.depth = 1;
     dtexDesc.mipLevels = 1;
-    dtexDesc.format = plume::RenderFormat::D32_FLOAT_S8_UINT;
+    dtexDesc.format = plume::RenderFormat::D32_FLOAT;
     dtexDesc.flags = plume::RenderTextureFlag::DEPTH_TARGET;
     screenDTex = context.device->createTexture(dtexDesc);
 
-    plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT_S8_UINT) };
+    plume::RenderTextureViewDesc dtexViewDesc{ plume::RenderTextureViewDesc::Texture2D(plume::RenderFormat::D32_FLOAT) };
     dtexViewDesc.mipLevels = 1;
     screenDTexView = screenDTex->createTextureView(dtexViewDesc);
 
