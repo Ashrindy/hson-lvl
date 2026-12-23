@@ -10,6 +10,22 @@ DEFINE_CLASS_FUNCTION(Object, GetName) {
     return 1;
 }
 
+DEFINE_CLASS_FUNCTION(Object, GetPosition) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+
+    PUSH_CLASS(Vector3, glm::vec3, object.getPosition());
+
+    return 1;
+}
+
+DEFINE_CLASS_FUNCTION(Object, GetRotation) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+
+    PUSH_CLASS(Vector3, glm::vec3, object.getEulerAngles());
+
+    return 1;
+}
+
 DEFINE_CLASS_FUNCTION(Object, GetParameters) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
 

@@ -79,6 +79,8 @@ DECLARE_CLASS_FUNCTION(Parameters, GetParameterObject)
 
 DECLARE_CLASS(Object, Object)
 DECLARE_CLASS_FUNCTION(Object, GetName)
+DECLARE_CLASS_FUNCTION(Object, GetPosition)
+DECLARE_CLASS_FUNCTION(Object, GetRotation)
 DECLARE_CLASS_FUNCTION(Object, GetParameters)
 DECLARE_CLASS_FUNCTION(Object, AddVisual)
 DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
@@ -138,6 +140,8 @@ static void registerAPI(lua_State* l) {
         Object,
         CLASS_FUNCTIONS(
             CLASS_FUNCTION(Object, GetName, getName)
+            CLASS_FUNCTION(Object, GetPosition, getPosition)
+            CLASS_FUNCTION(Object, GetRotation, getRotation)
             CLASS_FUNCTION(Object, GetParameters, getParameters)
             CLASS_FUNCTION(Object, AddVisual, addVisual)
             CLASS_FUNCTION(Object, RemoveVisual, removeVisual)

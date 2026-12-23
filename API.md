@@ -50,6 +50,8 @@ A wrapper for `Object`.
 #### Functions
 
 - `getName()` - gets the name of the object. Returns a string.
+- `getPosition()` - gets the position of the object. Returns a [Vector3](#vector3).
+- `getRotation()` - gets the rotation of the object. Returns a [Vector3](#vector3).
 - `getParameters()` - gets the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
 - `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual model to the object. Offset is optional.
 - `removeVisual(string visualName)` - removes a visual from the object.
