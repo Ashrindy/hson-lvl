@@ -1,4 +1,5 @@
 #include "viewport.h"
+#include "../desktop.h"
 #include "../../app.h"
 #include "../../engine/graphics/pipelines/imgui-pipeline.h"
 #include <ImGuizmo.h>
@@ -6,7 +7,9 @@
 
 void Viewport::renderPanel() {
     auto* app = Application::instance;
-    auto* imguiPipeline = app->imguiManager.imguiPipeline;
+    auto& imguiManager = app->imguiManager;
+    auto* desktop = imguiManager.desktop;
+    auto* imguiPipeline = imguiManager.imguiPipeline;
     auto* basicPipeline = imguiPipeline->basicPipeline;
 	size = ImGui::GetContentRegionAvail();
     if (basicPipeline->width != size.x || basicPipeline->height != size.y) {
@@ -29,6 +32,27 @@ void Viewport::renderPanel() {
 	ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());
 	ImGuizmo::SetRect(pos.x, pos.y, (float)size.x, (float)size.y);
 	ImGuizmo::SetAlternativeWindow(ImGui::GetCurrentWindow());
+    auto* selectionBehavior = desktop->selectionBehavior;
+    auto* camera = basicPipeline->pipelineInfo.camera;
+    if (selectionBehavior) {
+        if (selectionBehavior->hasSelection()) {
+            std::vector<glm::mat4> selection = selectionBehavior->getMatrices();
+            if (selection.size() == 1) {
+                auto viewMat = camera->viewMatrix();
+                auto projMat = camera->projMatrix();
+                projMat[1][1] *= -1;
+                auto selected = selection[0];
+                if (ImGuizmo::Manipulate(
+                    (const float*)&viewMat, 
+                    (const float*)&projMat, 
+                    ImGuizmo::OPERATION::TRANSLATE | ImGuizmo::OPERATION::ROTATE, 
+                    ImGuizmo::MODE::LOCAL, (float*)&selected)) 
+                {
+                    selectionBehavior->updateSelection({ selected });
+                }
+            }
+        }
+    }
 
     isHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
 }

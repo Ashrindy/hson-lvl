@@ -1,5 +1,6 @@
-#include "object-editor.h"
 #include "../../../app.h"
+#include "../../desktop.h"
+#include "object-editor.h"
 #include "object-hierarchy.h"
 #include "object-inspector.h"
 
@@ -65,8 +66,30 @@ ObjectEditor::ObjectEditor() {
     addPanel<ObjectInspector>();
 }
 
+void ObjectEditor::initBehaviors(Desktop* desktop) {
+	desktop->selectionBehavior = this;
+}
+
 void ObjectEditor::select(Object* newSelection) {
 	selection = newSelection;
+	updateSelectedRotation();
+}
+
+void ObjectEditor::updateSelectedRotation() {
 	auto hlRot = selection->getHsonObject().rotation.value_or(hl::quat{ 0, 0, 0, 1 });
     selectedEulerAngleRotation = { glm::degrees(glm::eulerAngles(glm::quat{ hlRot.w, hlRot.x, hlRot.y, hlRot.z })) };
 }
+
+void ObjectEditor::updateSelection(const std::vector<glm::mat4>& newMatrices) {
+	selection->setWorldMatrix(newMatrices[0]);
+	updateSelectedRotation();
+}
+
+std::vector<glm::mat4> ObjectEditor::getMatrices() {
+	return { selection->getWorldMatrix() };
+}
+
+bool ObjectEditor::hasSelection() {
+	return selection != nullptr;
+}
+

@@ -1,18 +1,22 @@
 #pragma once
 #include "operation-mode.h"
 #include "toolbar.h"
+#include "behaviors/selection-behavior.h"
 
 class Desktop {
 public:
     std::unique_ptr<OperationMode> currentOpMode{};
     std::vector<std::unique_ptr<Panel>> panels{};
 	ToolBar toolbar{};
+	// Behaviors
+	SelectionBehavior* selectionBehavior{ nullptr };
 
     void init();
     void render();
 	template<typename T>
 	inline void setOpMode() {
 		currentOpMode = std::make_unique<T>();
+		currentOpMode->initBehaviors(this);
 	}
 
 	template<typename T>

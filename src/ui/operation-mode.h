@@ -1,10 +1,14 @@
 #pragma once
 #include "panel.h"
 
+class Desktop;
+
 class OperationMode {
 public:
     std::vector<std::unique_ptr<Panel>> panels{};
 
+	virtual void initBehaviors(Desktop* desktop) = 0;
+	
     inline void render() {
         for (auto& panel : panels)
             panel->render();
