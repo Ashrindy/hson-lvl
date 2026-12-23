@@ -115,6 +115,7 @@ add_executable(hson-lvl
     "ui/panels/viewport.h"
     "ui/panels/viewport.cpp"
     "ui/behaviors/selection-behavior.h"
+    "ui/behaviors/search-behavior.h"
 )
 
 set_property(TARGET hson-lvl PROPERTY CXX_STANDARD 20)
