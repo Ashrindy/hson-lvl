@@ -15,7 +15,7 @@ void BasicPipeline::init(RenderContext& context) {
 }
 
 void BasicPipeline::render(RenderContext& context) {
-    commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
+    commandList->clearColor(0, { 0.0f, 0.0f, 0.0f, 1.0f });
     commandList->clearDepth();
 
     commandList->setViewports({ 0, 0, (float)width, (float)height });
