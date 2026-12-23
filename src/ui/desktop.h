@@ -1,10 +1,12 @@
 #pragma once
 #include "operation-mode.h"
+#include "toolbar.h"
 
 class Desktop {
 public:
     std::unique_ptr<OperationMode> currentOpMode{};
     std::vector<std::unique_ptr<Panel>> panels{};
+	ToolBar toolbar{};
 
     void init();
     void render();

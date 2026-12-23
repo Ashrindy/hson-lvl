@@ -5,8 +5,9 @@
 #include <imgui_internal.h>
 
 void Viewport::renderPanel() {
-    /*auto* app = Application::instance;
-    auto* basicPipeline = app->imguiManager.imguiPipeline->basicPipeline;
+    auto* app = Application::instance;
+    auto* imguiPipeline = app->imguiManager.imguiPipeline;
+    auto* basicPipeline = imguiPipeline->basicPipeline;
 	size = ImGui::GetContentRegionAvail();
     if (basicPipeline->width != size.x || basicPipeline->height != size.y) {
         unsigned int newWidth{ (unsigned int)size.x };
@@ -16,6 +17,11 @@ void Viewport::renderPanel() {
         });
     }
 
+    ImGui::GetWindowDrawList()->AddCallback([](const ImDrawList* parent_list, const ImDrawCmd* cmd) {
+        auto* imguiPipeline = (ImGuiPipeline*)cmd->UserCallbackData;
+        auto* cmdList = imguiPipeline->commandList;
+        cmdList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ imguiPipeline->basicPipeline->screenTex.get(), plume::RenderTextureLayout::SHADER_READ });
+    }, imguiPipeline);
 	ImGui::Image(basicPipeline->screenDs.get(), size);
 
     auto pos = ImGui::GetCursorScreenPos();
@@ -24,5 +30,5 @@ void Viewport::renderPanel() {
 	ImGuizmo::SetRect(pos.x, pos.y, (float)size.x, (float)size.y);
 	ImGuizmo::SetAlternativeWindow(ImGui::GetCurrentWindow());
 
-    isHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);*/
+    isHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
 }

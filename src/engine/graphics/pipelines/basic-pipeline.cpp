@@ -1,4 +1,5 @@
 #include "basic-pipeline.h"
+#include <plume_vulkan.h>
 
 void BasicPipeline::init(RenderContext& context) {
     plume::RenderBufferDesc cBufferDesc{};
@@ -8,7 +9,7 @@ void BasicPipeline::init(RenderContext& context) {
     mainCBuffer = context.device->createBuffer(cBufferDesc);
     mappedGpuMemory = (MainCBuffer*)mainCBuffer->map();
 
-    //resize(1280, 720, context);
+    resize(1280, 720, context);
 
     Graphics::instance->addListener(this);
 }
@@ -17,8 +18,8 @@ void BasicPipeline::render(RenderContext& context) {
     commandList->clearColor(0, { 0.1f, 0.12f, 0.15f, 1.0f });
     commandList->clearDepth();
 
-    commandList->setViewports({ 0, 0, (float)context.width, (float)context.height });
-    commandList->setScissors({ 0, 0, (int)context.width, (int)context.height });
+    commandList->setViewports({ 0, 0, (float)width, (float)height });
+    commandList->setScissors({ 0, 0, (int)width, (int)height });
 
     auto* graphics = Graphics::instance;
 
@@ -94,32 +95,56 @@ void BasicPipeline::render(RenderContext& context) {
     prevPipelineInfo = pipelineInfo;
 }
 
-/*void BasicPipeline::execute(RenderContext& context) {
+void BasicPipeline::execute(RenderContext& context) {
     if (pipelineInfo.camera)
         pipelineInfo.viewportData = pipelineInfo.camera->getViewportData();
 
     commandList->begin();
+    commandList->resetQueryPool(queryPool, 2, 2);
+    commandList->writeTimestamp(queryPool, 2);
+
+    computeCommandList->begin();
+    computeCommandList->resetQueryPool(queryPool, 0, 2);
+    computeCommandList->writeTimestamp(queryPool, 0);
+
     commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ screenTex.get(), plume::RenderTextureLayout::COLOR_WRITE });
 
     commandList->setFramebuffer(screenFb.get());
 
     render(context);
 
+    commandList->barriers(plume::RenderBarrierStage::GRAPHICS, plume::RenderTextureBarrier{ screenTex.get(), plume::RenderTextureLayout::SHADER_READ });
+
+    computeCommandList->writeTimestamp(queryPool, 1);
+    computeCommandList->end();
+
+    commandList->writeTimestamp(queryPool, 3);
     commandList->end();
-}*/
+}
 
 void BasicPipeline::shutdown() {
     mainCBuffer->unmap();
     mainCBuffer.reset();
     delete pipelineInfo.camera;
     Graphics::instance->removeListener(this);
+    screenDs.reset();
+    screenFb.reset();
+    screenDTexView.reset();
+    screenDTex.reset();
+    screenTex.reset();
 }
 
 void BasicPipeline::meshResourceAdded(MeshResource* meshResource) {
     meshResource->descriptors[0]->setBuffer(0, mainCBuffer.get());
 }
 
-/*void BasicPipeline::resize(unsigned int width, unsigned int height, RenderContext& context) {
+void BasicPipeline::resize(unsigned int width, unsigned int height, RenderContext& context) {
+    if (auto* vkDevice = dynamic_cast<plume::VulkanDevice*>(context.device.get()))
+        vkDeviceWaitIdle(vkDevice->vk);
+
+    if (pipelineInfo.camera)
+        pipelineInfo.camera->setAspectRatio((float)width / (float)height);
+
     screenDs.reset();
     screenFb.reset();
     screenDTexView.reset();
@@ -163,14 +188,16 @@ void BasicPipeline::meshResourceAdded(MeshResource* meshResource) {
     fbDesc.depthAttachmentView = screenDTexView.get();
     screenFb = context.device->createFramebuffer(fbDesc);
 
-    plume::RenderDescriptorRange dr{};
-    dr.type = plume::RenderDescriptorRangeType::TEXTURE;
-    dr.count = 1;
+    if (!screenDs) {
+        plume::RenderDescriptorRange dr{};
+        dr.type = plume::RenderDescriptorRangeType::TEXTURE;
+        dr.count = 1;
 
-    plume::RenderDescriptorSetDesc dcDesc{};
-    dcDesc.descriptorRanges = &dr;
-    dcDesc.descriptorRangesCount = 1;
-    screenDs = context.device->createDescriptorSet(dcDesc);
+        plume::RenderDescriptorSetDesc dcDesc{};
+        dcDesc.descriptorRanges = &dr;
+        dcDesc.descriptorRangesCount = 1;
+        screenDs = context.device->createDescriptorSet(dcDesc);
+    }
 
     screenDs->setTexture(0, screenTex.get(), plume::RenderTextureLayout::SHADER_READ);
-}*/
+}

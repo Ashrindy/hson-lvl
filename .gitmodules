@@ -7,6 +7,7 @@
 [submodule "external/imgui/imgui"]
 	path = external/imgui/imgui
 	url = https://www.github.com/ocornut/imgui
+	branch = docking
 [submodule "external/imgui-impl-plume"]
 	path = external/imgui-impl-plume
 	url = https://www.github.com/ashrindy/imgui-impl-plume

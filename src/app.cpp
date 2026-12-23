@@ -11,7 +11,7 @@
 #include "ui/panels/terrain-hierarchy.h"
 #include "ui/panels/log-view.h"
 #include "ui/operation-modes/object-editor/object-editor.h"
-//#include "ui/panels/viewport.h"
+#include "ui/panels/viewport.h"
 
 Application* Application::instance = nullptr;
 //double Application::loadTime{ 0 };
@@ -29,11 +29,11 @@ void Application::init() {
     imguiManager.desktop->addPanel<LogView>();
     imguiManager.desktop->addPanel<ProfilerView>();
     imguiManager.desktop->setOpMode<ObjectEditor>();
-    //imguiManager.desktop->addPanel<Viewport>();
+    imguiManager.desktop->addPanel<Viewport>();
 
     graphics.init();
-    auto* basicPipeline = graphics.addPipeline<BasicPipeline>();
-    basicPipeline->pipelineInfo.camera = Application::instance->cameraManager.mainCamera;
+    //auto* basicPipeline = graphics.addPipeline<BasicPipeline>();
+    //basicPipeline->pipelineInfo.camera = Application::instance->cameraManager.mainCamera;
     imguiManager.imguiPipeline = graphics.addPipeline<ImGuiPipeline>();
     //imguiManager.imguiPipeline->basicPipeline = basicPipeline;
 
@@ -228,7 +228,7 @@ void Application::loop() {
             case SDL_EVENT_WINDOW_RESIZED:
                 if (e.window.data1 == 0 || e.window.data2 == 0)
                     break;
-                Application::instance->cameraManager.resize(e.window.data1, e.window.data2);
+                //Application::instance->cameraManager.resize(e.window.data1, e.window.data2);
                 break;
             }
             Application::instance->cameraManager.controlMainCamera(e);

@@ -94,6 +94,8 @@ add_executable(hson-lvl
     "ui/desktop.cpp"
     "ui/operation-mode.h"
     "ui/operation-mode.cpp"
+    "ui/toolbar.h"
+    "ui/toolbar.cpp"
     "ui/panel.h"
     "ui/panel.cpp"
     "ui/panels/test-panel.h"
