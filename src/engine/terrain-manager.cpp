@@ -124,16 +124,12 @@ void TerrainManager::loadDensity(IDirectory* path) {
 }
 
 void TerrainManager::loadHE2DynamicSector(IDirectory* path) {
-    loadTime.start();
     auto pcmodels = path->getFilesByExtension(".pcmodel");
     for (auto& file : pcmodels)
         loadPointcloudModel(file.get());
-    loadTime.end();
 }
 
 void TerrainManager::loadHE2SimpleSector(IDirectory* path) {
-    loadTime.start();
-
 	auto& includeManager = Application::instance->includeManager;
 	includeManager.registerDirectory(path->getFullPath());
 
@@ -170,11 +166,10 @@ void TerrainManager::loadHE2SimpleSector(IDirectory* path) {
         });
     }
     terrainSet.loadTime.end();
-
-    loadTime.end();
 }
 
 void TerrainManager::loadTerrain(IDirectory* path) {
+    loadTime.start();
     auto terrainType = Application::instance->templateManager.getTerrainType();
         auto& includeManager = Application::instance->includeManager;
 
@@ -189,4 +184,5 @@ void TerrainManager::loadTerrain(IDirectory* path) {
         loadHE2DynamicSector(fullpath / (stageId + std::string{ "_trr_s00.pac" }));
         loadDensity(fullpath / (stageId + std::string{ "_trr_density.pac" }));
     }
+    loadTime.end();
 }

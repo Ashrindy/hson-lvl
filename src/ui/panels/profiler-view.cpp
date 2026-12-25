@@ -73,7 +73,7 @@ void ProfilerView::renderPanel() {
         ImGui::TreePop();
     }
     if (ImGui::TreeNode("Terrain Manager")) {
-        ImGui::Text("Sector load time: %f s", app->terrainManager.loadTime.time);
+        ImGui::Text("Total load time: %f s", app->terrainManager.loadTime.time);
         ImGui::Text("Density load time: %f s", app->terrainManager.densityLoadTime.time);
         if (ImGui::TreeNode("Sets")) {
             for (const auto& set : app->terrainManager.terrainSets) {
