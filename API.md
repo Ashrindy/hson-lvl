@@ -36,6 +36,7 @@ A wrapper for `hl::radix_tree<hl::hson::parameter>`.
 
 #### Functions
 
+- `getParameterBool(string name)` - get the value of a bool parameter based on name.
 - `getParameterFloat(string name)` - get the value of a float parameter based on name.
 - `getParameterInt(string name)` - get the value of a int parameter based on name.
 - `getParameterUInt(string name)` - get the value of a uint parameter based on name.

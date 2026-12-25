@@ -70,6 +70,7 @@ DECLARE_CLASS(glm::mat4x4, Matrix4x4)
 DECLARE_CLASS_CONSTRUCTOR(Matrix4x4)
 
 DECLARE_CLASS(hl::radix_tree<hl::hson::parameter>, Parameters)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterBool)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterFloat)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterInt)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterUInt)
@@ -128,6 +129,7 @@ static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
         Parameters,
         CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Parameters, GetParameterBool,    getParameterBool)
             CLASS_FUNCTION(Parameters, GetParameterFloat,   getParameterFloat)
             CLASS_FUNCTION(Parameters, GetParameterInt,     getParameterInt)
             CLASS_FUNCTION(Parameters, GetParameterUInt,    getParameterUInt)
