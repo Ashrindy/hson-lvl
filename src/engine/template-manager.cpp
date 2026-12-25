@@ -187,6 +187,9 @@ void TemplateManager::loadConfigs() {
         if (auto* jsonValue = yyjson_obj_get(root, "terrainType"))
             config.terrainType = yyjson_get_str(jsonValue);
 
+        if (auto* jsonValue = yyjson_obj_get(root, "ntspFolder"))
+            config.ntspFolder = yyjson_get_str(jsonValue);
+
         if (auto* stagesValue = yyjson_obj_get(root, "stages")) {
             size_t stageIdx, stageMax;
             yyjson_val* stageValue;

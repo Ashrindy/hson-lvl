@@ -23,6 +23,7 @@ public:
         };
 
         std::filesystem::path gameFolder{};
+        std::optional<std::string> ntspFolder{};
         std::string terrainType{};
         std::vector<Stage> stages{};
     };

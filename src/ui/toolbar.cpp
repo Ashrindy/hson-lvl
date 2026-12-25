@@ -15,7 +15,7 @@ void ToolBar::render() {
                 if (selectedTemplate)
                     for (auto& stage : selectedTemplate->config.stages)
                         if (ImGui::MenuItem(stage.displayName.c_str()))
-                            app->loadStage(stage); 
+                            app->enqueueAction([selectedTemplate, &stage]() { Application::instance->loadStage(selectedTemplate->config, stage); });
 
 			    ImGui::EndMenu();
             }

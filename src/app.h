@@ -41,7 +41,7 @@ public:
         preRenderActions.push(function);
     }
 
-    void loadStage(const Template::Config::Stage& stage);
+    void loadStage(const Template::Config& config, const Template::Config::Stage& stage);
 
     static Application* instance;
 };

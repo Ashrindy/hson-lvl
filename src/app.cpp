@@ -190,23 +190,21 @@ void Application::init() {
         .instanced = true
     });
 
-    const std::string stageId{ "title" };
-
     templateManager.init();
-    templateManager.setTemplate("hite");
-    const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
+    templateManager.setTemplate("rangers");
 
     includeManager.registerDirectory("res");
-    //textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
 
     terrainManager.init();
 }
 
-void Application::loadStage(const Template::Config::Stage& stage) {
+void Application::loadStage(const Template::Config& config, const Template::Config::Stage& stage) {
     loadTime.start();
     const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
-    terrainManager.loadTerrain(gameFolder / "stage" / stage.terrainDirName);
-    objectManager.loadSets(gameFolder / "gedit" / stage.setdataDirName);
+    if (config.ntspFolder)
+        textureStreamingManager.registerPackageFolder(gameFolder / config.ntspFolder.value());
+    terrainManager.loadTerrain(gameFolder / stage.terrainDirName);
+    objectManager.loadSets(gameFolder / stage.setdataDirName);
     loadTime.end();
 }
 

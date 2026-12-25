@@ -3,8 +3,9 @@
     "stages": [
         {
             "displayName": "Title",
-            "setdataDirName": "gedit_stage_title",
-            "terrainDirName": "title",
+            "name": "title",
+            "setdataDirName": "gedit/gedit_stage_title",
+            "terrainDirName": "stage/title",
             "attributes": []
         }
     ]
