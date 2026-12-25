@@ -3,7 +3,7 @@ function getModelName(parameters)
     local useTrick = parameters:getParameterString("useTrick")
     local isChange = parameters:getParameterBool("isChange")
 
-    if (useTrick ~= "NONE" and not isChange) then
+    if (useTrick ~= "NONE" or isChange) then
         if (size == "SIZE_S") then
             return "cmn_obj_boardingjumpboard_S"
         elseif (size == "SIZE_M") then
