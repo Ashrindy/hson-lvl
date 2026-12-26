@@ -73,6 +73,10 @@ void main(uint3 dispatchID : SV_DispatchThreadID) {
         if (dist > 5.0)
             lodIndex = mdlInfo.lodCount - 1;
         lodInfo lodInfo = mdlInfo.lodInfos[meshIndex * mdlInfo.lodCount + lodIndex];
+        if (lodInfo.indexCount == 0) {
+            drawCommands[modelIndex][drawCommandIndex].instanceCount = 0;
+            return;
+        }
         drawCommands[modelIndex][drawCommandIndex].indexCount = lodInfo.indexCount;
         drawCommands[modelIndex][drawCommandIndex].instanceCount = 1;
         drawCommands[modelIndex][drawCommandIndex].firstIndex = lodInfo.indexOffset;
