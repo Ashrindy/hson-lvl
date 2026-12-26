@@ -13,11 +13,13 @@ public:
     struct VisualModel {
         Model* model{ nullptr };
         glm::mat4x4 modelOffsetMatrix{ 1 };
+        std::string instanceName{};
     };
 
     struct VisualPrimitive {
         Primitive* primitive{ nullptr };
         glm::mat4x4 offsetMatrix{ 1 };
+        std::string instanceName{};
     };
 
     hl::guid guid{};
