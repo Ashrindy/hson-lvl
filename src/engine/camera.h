@@ -13,8 +13,8 @@ struct ViewportData {
 };
 
 struct Frustum {
-	bool frozen{ false };
 	alignas(16) glm::vec4 planes[6]{};
+	bool frozen{ false };
 
 	void calculate(const glm::mat4& viewProjMat);
 };
