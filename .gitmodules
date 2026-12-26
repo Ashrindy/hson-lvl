@@ -7,6 +7,7 @@
 [submodule "external/imgui/imgui"]
 	path = external/imgui/imgui
 	url = https://www.github.com/ocornut/imgui
+	branch = docking
 [submodule "external/imgui-impl-plume"]
 	path = external/imgui-impl-plume
 	url = https://www.github.com/ashrindy/imgui-impl-plume
@@ -16,7 +17,7 @@
 	branch = hsonlvl
 [submodule "dds_image"]
 	path = external/dds_image
-	url = https://github.com/angryzor/dds_image
+	url = https://github.com/ashrindy/dds_image
 [submodule "imguizmo"]
 	path = external/imguizmo
 	url = https://github.com/CedricGuillemet/ImGuizmo

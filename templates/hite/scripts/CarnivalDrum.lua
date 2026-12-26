@@ -1,5 +1,11 @@
 function initializeObject(object)
-    object:addVisual("main", "obj_w4_drum")
+    local baseSpawner = require("base-spawner")
+    initializeBase(object, "obj_w4_drum")
+end
+
+function onParameterUpdate(object)
+    local baseSpawner = require("base-spawner")
+    updateBase(object)
 end
 
 function getDependencies()

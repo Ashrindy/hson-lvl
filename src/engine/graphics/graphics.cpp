@@ -2,6 +2,7 @@
 #include "../window.h"
 #include "pipeline.h"
 #include <plume_vulkan.h>
+#include <cpuid.h>
 
 Graphics* Graphics::instance = nullptr;
 
@@ -74,12 +75,12 @@ void Graphics::init() {
     renderContext.init();
     gpuName = renderContext.device->getDescription().name;
 
-    int cpuInfo[4]{};
-    __cpuid(cpuInfo, 0x80000000);
-    if ((unsigned int)cpuInfo[0] >= 0x80000004) {
+    unsigned int cpuInfo[4]{};
+    __get_cpuid(0x80000000, &cpuInfo[0], &cpuInfo[1], &cpuInfo[2], &cpuInfo[3]);
+    if (cpuInfo[0] >= 0x80000004) {
         cpuName.resize(50);
         for (int i = 0; i < 3; i++) {
-            __cpuid(cpuInfo, 0x80000002 + i);
+            __get_cpuid(0x80000002 + i, &cpuInfo[0], &cpuInfo[1], &cpuInfo[2], &cpuInfo[3]);
             memcpy(cpuName.data() + i * 16, cpuInfo, 16);
         }
     }

@@ -3,6 +3,7 @@
 #include "../io/hedgelib-helpers.h"
 #include <hedgelib/hl_math.h>
 #include "../io/mirage-model.h"
+#include <glm/gtx/matrix_decompose.hpp>
 
 void Object::create(const std::string& layerName, const hl::guid& guid) {
     this->guid = guid;
@@ -85,6 +86,34 @@ void Object::setRotation(const glm::quat& rotation) {
     updateLocalMatrix();
     updateWorldMatrix();
     updateModelInstances();
+}
+
+void Object::setWorldMatrix(const glm::mat4& worldMatrix) {
+    glm::vec3 position;
+    glm::quat rotation;
+    glm::vec3 scale, skew;
+    glm::vec4 perspective;
+
+    auto worldMat = worldMatrix;
+    glm::mat4x4 flipZ{ 1 };
+	flipZ[2][2] = -1;
+	worldMat = flipZ * worldMat * flipZ;
+
+    if (glm::decompose(worldMat, scale, rotation, position, skew, perspective)) {
+        auto& hsonObject = getLayer().hson.objects[guid];
+        hl::vec3 hlPos{ position.x, position.y, position.z };
+        hsonObject.position = hlPos;
+        hl::quat hlRot{ rotation.x, rotation.y, rotation.z, rotation.w };
+        hsonObject.rotation = hlRot;
+
+        updateLocalMatrix();
+        updateWorldMatrix();
+        updateModelInstances();
+    }
+}
+
+glm::mat4 Object::getWorldMatrix() const {
+    return worldMatrix;
 }
 
 void Object::addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix) {

@@ -11,7 +11,7 @@
 #include "ui/panels/terrain-hierarchy.h"
 #include "ui/panels/log-view.h"
 #include "ui/operation-modes/object-editor/object-editor.h"
-//#include "ui/panels/viewport.h"
+#include "ui/panels/viewport.h"
 
 Application* Application::instance = nullptr;
 //double Application::loadTime{ 0 };
@@ -29,11 +29,11 @@ void Application::init() {
     imguiManager.desktop->addPanel<LogView>();
     imguiManager.desktop->addPanel<ProfilerView>();
     imguiManager.desktop->setOpMode<ObjectEditor>();
-    //imguiManager.desktop->addPanel<Viewport>();
+    imguiManager.desktop->addPanel<Viewport>();
 
     graphics.init();
-    auto* basicPipeline = graphics.addPipeline<BasicPipeline>();
-    basicPipeline->pipelineInfo.camera = Application::instance->cameraManager.mainCamera;
+    //auto* basicPipeline = graphics.addPipeline<BasicPipeline>();
+    //basicPipeline->pipelineInfo.camera = Application::instance->cameraManager.mainCamera;
     imguiManager.imguiPipeline = graphics.addPipeline<ImGuiPipeline>();
     //imguiManager.imguiPipeline->basicPipeline = basicPipeline;
 
@@ -194,23 +194,21 @@ void Application::init() {
         .instanced = true
     });
 
-    const std::string stageId{ "w6d01" };
-
     templateManager.init();
     templateManager.setTemplate("rangers");
-    const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
 
     includeManager.registerDirectory("res");
-    loadTime.start();
-    includeManager.registerDirectory(gameFolder / "stage/w6_common.pac" );
-    textureStreamingManager.registerPackageFolder(gameFolder / "texture_streaming");
 
     terrainManager.init();
-    //terrainManager.loadSector("E:/Steam/steamapps/common/SonicFrontiers/Mods/peaktopia/raw/stage/w6d10/w6d10_trr_s00");
-    terrainManager.loadSector(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_s00.pac" }));
-    terrainManager.loadDensity(gameFolder / "stage" / stageId / (stageId + std::string{ "_trr_density.pac" }));
-    objectManager.loadSets(gameFolder / "gedit" / (stageId + std::string{ "_gedit.pac" }));
-    //objectManager.loadSets(gameFolder / "gedit" / (std::string{ "gedit_stage_title.pac" }));
+}
+
+void Application::loadStage(const Template::Config& config, const Template::Config::Stage& stage) {
+    loadTime.start();
+    const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
+    if (config.ntspFolder)
+        textureStreamingManager.registerPackageFolder(gameFolder / config.ntspFolder.value());
+    terrainManager.loadTerrain(gameFolder / stage.terrainDirName);
+    objectManager.loadSets(gameFolder / stage.setdataDirName);
     loadTime.end();
 }
 
@@ -233,7 +231,7 @@ void Application::loop() {
             case SDL_EVENT_WINDOW_RESIZED:
                 if (e.window.data1 == 0 || e.window.data2 == 0)
                     break;
-                Application::instance->cameraManager.resize(e.window.data1, e.window.data2);
+                //Application::instance->cameraManager.resize(e.window.data1, e.window.data2);
                 break;
             }
             Application::instance->cameraManager.controlMainCamera(e);

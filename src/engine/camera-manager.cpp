@@ -10,9 +10,11 @@ void CameraManager::resize(unsigned int width, unsigned int height) {
 }
 
 void CameraManager::updateMainCamera() {
-    //if (!(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))) return;
+    auto* window = Application::instance->window.window;
+    SDL_SetWindowRelativeMouseMode(window, canControlCamera());
+    if (!canControlCamera()) return;
 
-    float speed = cameraSpeed * Application::instance->frameTimer.deltaTime();
+    const float speed = cameraSpeed * Application::instance->frameTimer.deltaTime();
 
     const bool* keys = SDL_GetKeyboardState(NULL);
 
@@ -25,7 +27,8 @@ void CameraManager::updateMainCamera() {
 }
 
 void CameraManager::controlMainCamera(SDL_Event& e) {
-    if (!(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))) return;
+    if (!canControlCamera()) return;
+    auto* window = Application::instance->window.window;
 
     switch (e.type) {
         case SDL_EVENT_MOUSE_MOTION: {
@@ -38,6 +41,12 @@ void CameraManager::controlMainCamera(SDL_Event& e) {
                 xoffset * sensitivity,
                 0.0f
             });
+
+            float mouseX, mouseY;
+            SDL_GetMouseState(&mouseX, &mouseY);
+            mouseX -= xoffset;
+            mouseY += yoffset;
+            SDL_WarpMouseInWindow(window, mouseX, mouseY);
 
             break;
         }

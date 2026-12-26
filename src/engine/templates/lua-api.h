@@ -70,6 +70,7 @@ DECLARE_CLASS(glm::mat4x4, Matrix4x4)
 DECLARE_CLASS_CONSTRUCTOR(Matrix4x4)
 
 DECLARE_CLASS(hl::radix_tree<hl::hson::parameter>, Parameters)
+DECLARE_CLASS_FUNCTION(Parameters, GetParameterBool)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterFloat)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterInt)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterUInt)
@@ -79,6 +80,8 @@ DECLARE_CLASS_FUNCTION(Parameters, GetParameterObject)
 
 DECLARE_CLASS(Object, Object)
 DECLARE_CLASS_FUNCTION(Object, GetName)
+DECLARE_CLASS_FUNCTION(Object, GetPosition)
+DECLARE_CLASS_FUNCTION(Object, GetRotation)
 DECLARE_CLASS_FUNCTION(Object, GetParameters)
 DECLARE_CLASS_FUNCTION(Object, AddVisual)
 DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
@@ -126,6 +129,7 @@ static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
         Parameters,
         CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Parameters, GetParameterBool,    getParameterBool)
             CLASS_FUNCTION(Parameters, GetParameterFloat,   getParameterFloat)
             CLASS_FUNCTION(Parameters, GetParameterInt,     getParameterInt)
             CLASS_FUNCTION(Parameters, GetParameterUInt,    getParameterUInt)
@@ -138,6 +142,8 @@ static void registerAPI(lua_State* l) {
         Object,
         CLASS_FUNCTIONS(
             CLASS_FUNCTION(Object, GetName, getName)
+            CLASS_FUNCTION(Object, GetPosition, getPosition)
+            CLASS_FUNCTION(Object, GetRotation, getRotation)
             CLASS_FUNCTION(Object, GetParameters, getParameters)
             CLASS_FUNCTION(Object, AddVisual, addVisual)
             CLASS_FUNCTION(Object, RemoveVisual, removeVisual)

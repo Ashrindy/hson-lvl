@@ -15,7 +15,17 @@ class Object;
 class Template {
 public:
     struct Config {
+        struct Stage {
+            std::string displayName{};
+            std::string setdataDirName{};
+            std::string terrainDirName{};
+            std::vector<std::string> attributes{};
+        };
+
         std::filesystem::path gameFolder{};
+        std::optional<std::string> ntspFolder{};
+        std::string terrainType{};
+        std::vector<Stage> stages{};
     };
 
     std::unique_ptr<IDirectory> templateDirectory{};
@@ -34,6 +44,9 @@ public:
     }
     inline std::filesystem::path& getGameFolder() {
         return config.gameFolder;
+    }
+    inline std::string& getTerrainType() {
+        return config.terrainType;
     }
 
     inline ~Template() {
@@ -54,6 +67,7 @@ public:
             setTemplate(templates[name].get());
     }
     void loadSettings();
+    void loadConfigs();
     void loadTemplate(IDirectory* directory);
     inline void loadTemplate(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);
@@ -72,6 +86,10 @@ public:
     }
     inline std::filesystem::path getGameFolder() {
         if (selectedTemplate) return selectedTemplate->getGameFolder();
+        return {};
+    }
+    inline std::string getTerrainType() {
+        if (selectedTemplate) return selectedTemplate->getTerrainType();
         return {};
     }
 };

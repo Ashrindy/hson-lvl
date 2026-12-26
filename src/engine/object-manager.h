@@ -45,6 +45,8 @@ public:
     inline void setRotation(const glm::vec3& rotation) { setRotation(glm::quat{ glm::radians(rotation) }); }
     inline glm::quat getRotation() const { return glm::quat_cast(worldMatrix); }
     inline glm::vec3 getEulerAngles() const { return glm::eulerAngles(getRotation()); }
+    void setWorldMatrix(const glm::mat4& worldMatrix);
+    glm::mat4 getWorldMatrix() const;
     void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix = { 1 });
     void setVisualModel(const std::string& name, const std::string& modelName);
     void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);

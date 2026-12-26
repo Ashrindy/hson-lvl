@@ -137,15 +137,48 @@ bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::fiel
 	case hl::hson::parameter_type::boolean:
 		changed |= ImGui::Checkbox(name, &param.value_bool());
 		break;
-	case hl::hson::parameter_type::signed_integer:
-		changed |= ImGui::DragScalar(name, ImGuiDataType_S64, &param.value_int());
+	case hl::hson::parameter_type::signed_integer: {
+		int64_t minValue = fieldDef.min_val_int();
+		int64_t maxValue = fieldDef.max_val_int();
+		changed |= ImGui::DragScalar(
+			name, 
+			ImGuiDataType_S64, 
+			&param.value_int(), 
+			fieldDef.step_val_int(), 
+			&minValue, 
+			&maxValue, 
+			nullptr, 
+			ImGuiSliderFlags_AlwaysClamp);
 		break;
-	case hl::hson::parameter_type::unsigned_integer:
-		changed |= ImGui::DragScalar(name, ImGuiDataType_U64, &param.value_uint());
+	}
+	case hl::hson::parameter_type::unsigned_integer: {
+		uint64_t minValue = fieldDef.min_val_uint();
+		uint64_t maxValue = fieldDef.max_val_uint();
+		changed |= ImGui::DragScalar(
+			name, 
+			ImGuiDataType_U64, 
+			&param.value_uint(), 
+			fieldDef.step_val_uint(), 
+			&minValue, 
+			&maxValue, 
+			nullptr, 
+			ImGuiSliderFlags_AlwaysClamp);
 		break;
-	case hl::hson::parameter_type::floating:
-		changed |= ImGui::DragScalar(name, ImGuiDataType_Double, &param.value_floating());
+	}
+	case hl::hson::parameter_type::floating: {
+		double minValue = fieldDef.min_val_floating();
+		double maxValue = fieldDef.max_val_floating();
+		changed |= ImGui::DragScalar(
+			name, 
+			ImGuiDataType_Double, 
+			&param.value_floating(), 
+			fieldDef.step_val_floating(), 
+			&minValue, 
+			&maxValue, 
+			nullptr, 
+			ImGuiSliderFlags_AlwaysClamp);
 		break;
+	}
 	case hl::hson::parameter_type::string:
 		changed |= ImGui::InputText(name, &param.value_string());
 		break;
@@ -223,7 +256,7 @@ bool renderStruct(hl::radix_tree<hl::hson::parameter>& parameters, hl::reflect::
 
 	if (structDef.parent != "") {
 		auto& parent = hsonTemplate.structs[structDef.parent];
-		renderStruct(parameters, parent);
+		changed |= renderStruct(parameters, parent);
 	}
 	
 	for (auto parameter : parameters) {

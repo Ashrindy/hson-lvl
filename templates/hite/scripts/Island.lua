@@ -1,4 +1,5 @@
-function getModelName(objType)
+function getModelName(parameters)
+    local objType = parameters:getParameterString("objType")
     if (objType == "ISLANDOBJECT_TYPE_W1") then
         return "obj_w1_island_main01"
     elseif (objType == "ISLANDOBJECT_TYPE_W2") then
@@ -14,14 +15,20 @@ function getModelName(objType)
     end
 end
 
+function getWorldMatrix(parameters)
+    local scale = parameters:getParameterFloat("scale")
+    return Matrix4x4.new(Vector3.new(0), Vector3.new(0), Vector3.new(scale))
+end
+
 function initializeObject(object)
-    local objType = object:getParameters():getParameterString("objType")
-    object:addVisual("main", getModelName(objType))
+    local parameters = object:getParameters()
+    object:addVisual("main", getModelName(parameters), getWorldMatrix(parameters))
 end
 
 function onParameterUpdate(object)
-    local objType = object:getParameters():getParameterString("objType")
-    object:setVisualModel("main", getModelName(objType))
+    local parameters = object:getParameters()
+    object:setVisualModel("main", getModelName(parameters))
+    object:setVisualMatrix("main", getWorldMatrix(parameters))
 end
 
 function getDependencies()

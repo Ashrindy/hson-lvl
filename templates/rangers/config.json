@@ -1,0 +1,62 @@
+{
+    "terrainType": "he2-dynamic",
+    "ntspFolder": "texture_streaming",
+    "stages": [
+        {
+            "displayName": "1-1",
+            "name": "w6d01",
+            "setdataDirName": "gedit/w6d01_gedit",
+            "terrainDirName": "stage/w6d01",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "1-2",
+            "name": "w8d01",
+            "setdataDirName": "gedit/w8d01_gedit",
+            "terrainDirName": "stage/w8d01",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "1-3",
+            "name": "w9d04",
+            "setdataDirName": "gedit/w9d04_gedit",
+            "terrainDirName": "stage/w9d04",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "1-4",
+            "name": "w6d02",
+            "setdataDirName": "gedit/w6d02_gedit",
+            "terrainDirName": "stage/w6d02",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "1-5",
+            "name": "w7d04",
+            "setdataDirName": "gedit/w7d04_gedit",
+            "terrainDirName": "stage/w7d04",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "1-6",
+            "name": "w6d06",
+            "setdataDirName": "gedit/w6d06_gedit",
+            "terrainDirName": "stage/w6d06",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "1-7",
+            "name": "w9d06",
+            "setdataDirName": "gedit/w9d06_gedit",
+            "terrainDirName": "stage/w9d06",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-9",
+            "name": "w9d07",
+            "setdataDirName": "gedit/w9d07_gedit",
+            "terrainDirName": "stage/w9d07",
+            "attributes": ["cyber"]
+        }
+    ]
+}

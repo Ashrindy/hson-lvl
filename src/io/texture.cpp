@@ -94,6 +94,16 @@ constexpr static plume::RenderFormat toPlume(const DXGI_FORMAT format) {
     }
 }
 
+static constexpr const char* getReadResult(dds::ReadResult result) {
+    switch (result) {
+    case dds::Failure: return "Failure";
+    case dds::UnsupportedFormat: return "Unsupported format";
+    case dds::NoDx10Header: return "No DX10 header";
+    case dds::InvalidSize: return "Invalid size";
+    default: return "Unknown error";
+    }
+}
+
 TextureResource* loadNTSITexture(IFile* file) {
     std::string textureName{ file->getName() };
 
@@ -123,6 +133,8 @@ TextureResource* loadNTSITexture(IFile* file) {
                 .textureFormat = toPlume(image.format),
                 .textureDimension = plume::RenderTextureDimension::TEXTURE_2D
             });
+        } else {
+            ERROR_LOG("(TextureIO) Failed to load NTSI DDS header: %s - %s", textureName.c_str(), getReadResult(result));
         }
     }
 
@@ -147,6 +159,9 @@ TextureResource* loadDDSTexture(IFile* file) {
             textureDesc.mipmaps.emplace_back(mip.data(), mip.size_bytes());
 
         return Graphics::instance->registerTextureResource(textureName.c_str(), textureDesc);
+    }
+    else {
+        ERROR_LOG("(TextureIO) Failed to load DDS header: %s - %s", textureName.c_str(), getReadResult(result));
     }
 
     return nullptr;

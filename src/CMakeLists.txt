@@ -94,6 +94,8 @@ add_executable(hson-lvl
     "ui/desktop.cpp"
     "ui/operation-mode.h"
     "ui/operation-mode.cpp"
+    "ui/toolbar.h"
+    "ui/toolbar.cpp"
     "ui/panel.h"
     "ui/panel.cpp"
     "ui/panels/test-panel.h"
@@ -112,6 +114,8 @@ add_executable(hson-lvl
     "ui/panels/log-view.cpp"
     "ui/panels/viewport.h"
     "ui/panels/viewport.cpp"
+    "ui/behaviors/selection-behavior.h"
+    "ui/behaviors/search-behavior.h"
 )
 
 set_property(TARGET hson-lvl PROPERTY CXX_STANDARD 20)

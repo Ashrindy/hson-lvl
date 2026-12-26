@@ -49,19 +49,19 @@ public:
     Compute computeShader{};
     std::vector<ModelDrawInfo> modelDrawInfos{};
     InstanceOptimizationInfo instanceOptimizationInfo{};
-    /*std::unique_ptr<plume::RenderTexture> screenTex;
+    std::unique_ptr<plume::RenderTexture> screenTex;
 	std::unique_ptr<plume::RenderTexture> screenDTex;
 	std::unique_ptr<plume::RenderTextureView> screenDTexView;
 	std::unique_ptr<plume::RenderFramebuffer> screenFb;
     std::unique_ptr<plume::RenderDescriptorSet> screenDs;
-    unsigned int width{ 1280 }, height{ 720 };*/
+    unsigned int width{ 1280 }, height{ 720 };
 
     virtual void init(RenderContext& context) override;
     virtual void render(RenderContext& context) override;
-    //virtual void execute(RenderContext& context) override;
+    virtual void execute(RenderContext& context) override;
     virtual void shutdown() override;
     virtual void meshResourceAdded(MeshResource* meshResource) override;
     virtual void modelResourceAdded(Model* modelResource) override;
     virtual const char* getName() const { return "BasicPipeline"; }
-    //void resize(unsigned int width, unsigned int height, RenderContext& context);
+    void resize(unsigned int width, unsigned int height, RenderContext& context);
 };

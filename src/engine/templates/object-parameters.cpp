@@ -7,6 +7,7 @@
     return 1; \
 }
 
+GET_PARAMETER(GetParameterBool, lua_pushboolean(l, params[paramName].value_bool()))
 GET_PARAMETER(GetParameterFloat, lua_pushnumber(l, params[paramName].value_floating()))
 GET_PARAMETER(GetParameterInt, lua_pushinteger(l, params[paramName].value_int()))
 GET_PARAMETER(GetParameterUInt, lua_pushinteger(l, (lua_Integer)params[paramName].value_uint()))
