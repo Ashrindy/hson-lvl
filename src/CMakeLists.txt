@@ -59,6 +59,7 @@ add_executable(hson-lvl
     "engine/templates/vector4.cpp"
     "engine/templates/matrix4x4.cpp"
     "engine/templates/object.cpp"
+    "engine/templates/stage-data.cpp"
     "engine/templates/object-parameters.cpp"
     "engine/templates/gismo.cpp"
     "engine/template-manager.h"

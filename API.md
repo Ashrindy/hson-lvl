@@ -30,6 +30,15 @@ A wrapper for `glm::mat4x4`.
 - `Matrix4x4(float all)` - constructor
 - `Matrix4x4(Vector3 position, Vector3 rotation, Vector3 scale)` - constructor
 
+### StageData
+
+A wrapper for `Stage`.
+
+#### Functions
+
+- `getName()` - gets name of the currently loaded stage from the template. Returns string.
+- `getAttributes()` - gets attributes of the currently loaded stage from the template. Returns array of strings.
+
 ### ObjectParameters
 
 A wrapper for `hl::radix_tree<hl::hson::parameter>`.
@@ -50,6 +59,7 @@ A wrapper for `Object`.
 
 #### Functions
 
+- `getStageData()` - gets the stage that the object comes from. Returns a [StageData](#stagedata).
 - `getName()` - gets the name of the object. Returns a string.
 - `getPosition()` - gets the position of the object. Returns a [Vector3](#vector3).
 - `getRotation()` - gets the rotation of the object. Returns a [Vector3](#vector3).
