@@ -106,10 +106,10 @@ public:
 
     void loadHsonSet(IFile* file);
     void loadGeditSet(IFile* file);
-    void loadSets(IDirectory* directory);
-    inline void loadSets(const std::filesystem::path& path) {
+    std::vector<std::string> loadSets(IDirectory* directory);
+    inline std::vector<std::string> loadSets(const std::filesystem::path& path) {
         auto dir = IDirectory::getDirectory(path);
-        loadSets(dir.get());
+        return loadSets(dir.get());
     }
     inline Object* getObject(const hl::guid& guid) { 
         for (auto& [name, layer] : layers)

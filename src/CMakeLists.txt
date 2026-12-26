@@ -47,6 +47,8 @@ add_executable(hson-lvl
     "engine/imgui-manager.cpp"
     "engine/include-manager.h"
     "engine/include-manager.cpp"
+    "engine/stage-manager.h"
+    "engine/stage-manager.cpp"
     "engine/terrain-manager.h"
     "engine/terrain-manager.cpp"
     "engine/primitive-shapes-manager.h"

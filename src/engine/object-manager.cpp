@@ -340,14 +340,23 @@ void ObjectManager::loadGeditSet(IFile* file) {
     INFO_LOG("(ObjectManager) Successfully loaded set '%s'", file->getFullPath().string().c_str());
 }
 
-void ObjectManager::loadSets(IDirectory* directory) {
+std::vector<std::string> ObjectManager::loadSets(IDirectory* directory) {
     loadTime.start();
+
+    std::vector<std::string> loadedLayer{};
     auto hsons = directory->getFilesByExtension(".hson");
-    for (auto& file : hsons)
+    for (auto& file : hsons) {
         loadHsonSet(file.get());
+        loadedLayer.emplace_back(file->getName());
+    }
 
     auto gedits = directory->getFilesByExtension(".gedit");
-    for (auto& file : gedits)
+    for (auto& file : gedits) {
         loadGeditSet(file.get());
+        loadedLayer.emplace_back(file->getName());
+    }
+
     loadTime.end();
+
+    return loadedLayer;
 }

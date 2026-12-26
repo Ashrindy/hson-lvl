@@ -198,16 +198,6 @@ void Application::init() {
     terrainManager.init();
 }
 
-void Application::loadStage(const Template::Config& config, const Template::Config::Stage& stage) {
-    loadTime.start();
-    const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
-    if (config.ntspFolder)
-        textureStreamingManager.registerPackageFolder(gameFolder / config.ntspFolder.value());
-    terrainManager.loadTerrain(gameFolder / stage.terrainDirName);
-    objectManager.loadSets(gameFolder / stage.setdataDirName);
-    loadTime.end();
-}
-
 void Application::loop() {
     while (isRunning) {
         while (preRenderActions.size() > 0) {
