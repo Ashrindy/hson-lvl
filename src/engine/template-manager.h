@@ -17,6 +17,7 @@ public:
     struct Config {
         struct Stage {
             std::string displayName{};
+            std::string name{};
             std::string setdataDirName{};
             std::string terrainDirName{};
             std::vector<std::string> attributes{};

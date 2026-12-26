@@ -196,6 +196,7 @@ void TemplateManager::loadConfigs() {
             yyjson_arr_foreach(stagesValue, stageIdx, stageMax, stageValue) {
                 auto& stage = config.stages.emplace_back();
                 stage.displayName = yyjson_get_str(yyjson_obj_get(stageValue, "displayName"));
+                stage.name = yyjson_get_str(yyjson_obj_get(stageValue, "name"));
                 stage.setdataDirName = yyjson_get_str(yyjson_obj_get(stageValue, "setdataDirName"));
                 stage.terrainDirName = yyjson_get_str(yyjson_obj_get(stageValue, "terrainDirName"));
                 if (auto* attributesValue = yyjson_obj_get(stageValue, "attributes")) {
