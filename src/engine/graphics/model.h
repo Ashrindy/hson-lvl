@@ -26,6 +26,7 @@ public:
     std::unordered_map<std::string, ModelInstance> instances{};
     std::unordered_map<std::string, InstanceInfo> instanceInfos{};
     std::vector<ModelInstance> instanceBuffer{};
+    ModelInstance* instanceData{ nullptr };
 
     std::unique_ptr<plume::RenderBuffer> instanceDataBuffer{};
     plume::RenderVertexBufferView instanceDataBufferView{};

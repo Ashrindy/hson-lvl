@@ -28,24 +28,22 @@ void Model::updateInstanceBuffer(RenderContext& context) {
     if (isInstanced()) {
         if (instanceBuffer.size() != instances.size()) {
             createInstanceBuffer();
+            if (instanceDataBuffer) instanceDataBuffer->unmap();
             unsigned int instanceSize{ (unsigned int)(instances.size() * sizeof(ModelInstance)) };
-            instanceDataBuffer = createBuffer(context, instanceBuffer.data(), instanceSize, false);
+            instanceDataBuffer = createBuffer(context, instanceBuffer.data(), instanceSize, false, plume::RenderBufferFlag::DEVICE_ADDRESSABLE);
             instanceDataBufferView = plume::RenderVertexBufferView{ { instanceDataBuffer.get() }, instanceSize };
             instanceBufferDirty |= true;
+            instanceData = (ModelInstance*)instanceDataBuffer->map();
         }
     }
 }
 
 void Model::updateGPUInstanceBuffer() {
-    auto* mappedData = (ModelInstance*)instanceDataBuffer->map();
-    memcpy(mappedData, instanceBuffer.data(), instanceBuffer.size() * sizeof(ModelInstance));
-    instanceDataBuffer->unmap();
+    memcpy(instanceData, instanceBuffer.data(), instanceBuffer.size() * sizeof(ModelInstance));
 }
 
 void Model::updateGPUInstanceBuffer(unsigned int index) {
-    auto* mappedData = (ModelInstance*)instanceDataBuffer->map();
-    mappedData[index] = instanceBuffer[index];
-    instanceDataBuffer->unmap();
+    instanceData[index] = instanceBuffer[index];
 }
 
 void Model::createInstanceBuffer() {
