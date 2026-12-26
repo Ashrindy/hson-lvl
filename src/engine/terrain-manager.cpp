@@ -144,7 +144,7 @@ void TerrainManager::loadHE2SimpleSector(IDirectory* path) {
     auto models = path->getFilesByExtension(".model");
     for (auto& terrainModel : terrainModels) {
         auto name = terrainModel->getName();
-        createMirageModel(name, [name, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+        createMirageModel({ name }, [name, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
             auto& newInstance = instances["main"];
             newInstance.worldMatrix = { 1 };
             glm::mat4x4 flipZ{ 1 };
@@ -158,7 +158,7 @@ void TerrainManager::loadHE2SimpleSector(IDirectory* path) {
 
     for (auto& model : models) {
         auto name = model->getName();
-        createMirageModel(name, [name, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
+        createMirageModel({ name }, [name, &terrainSet](std::unordered_map<std::string, ModelInstance>& instances, Model* model) {
             auto& newInstance = instances["main"];
             newInstance.worldMatrix = { 1 };
             glm::mat4x4 flipZ{ 1 };
