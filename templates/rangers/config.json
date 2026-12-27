@@ -272,63 +272,63 @@
             "displayName": "4-A",
             "name": "w6d21",
             "setdataDirName": "gedit/w6d21_gedit",
-            "terrainDirName": "stage/w6d21",
+            "terrainDirName": "stage/w6d02",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-B",
             "name": "w6d22",
             "setdataDirName": "gedit/w6d22_gedit",
-            "terrainDirName": "stage/w6d22",
+            "terrainDirName": "stage/w6d04",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-C",
             "name": "w6d23",
             "setdataDirName": "gedit/w6d23_gedit",
-            "terrainDirName": "stage/w6d23",
+            "terrainDirName": "stage/w6d10",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-D",
             "name": "w7d21",
             "setdataDirName": "gedit/w7d21_gedit",
-            "terrainDirName": "stage/w7d21",
+            "terrainDirName": "stage/w7d01",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-E",
             "name": "w7d22",
             "setdataDirName": "gedit/w7d22_gedit",
-            "terrainDirName": "stage/w7d22",
+            "terrainDirName": "stage/w7d04",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-F",
             "name": "w7d23",
             "setdataDirName": "gedit/w7d23_gedit",
-            "terrainDirName": "stage/w7d23",
+            "terrainDirName": "stage/w7d06",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-G",
             "name": "w9d21",
             "setdataDirName": "gedit/w9d21_gedit",
-            "terrainDirName": "stage/w9d21",
+            "terrainDirName": "stage/w9d02",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-H",
             "name": "w9d22",
             "setdataDirName": "gedit/w9d22_gedit",
-            "terrainDirName": "stage/w9d22",
+            "terrainDirName": "stage/w9d03",
             "attributes": ["cyber"]
         },
         {
             "displayName": "4-I",
             "name": "w9d23",
             "setdataDirName": "gedit/w9d23_gedit",
-            "terrainDirName": "stage/w9d23",
+            "terrainDirName": "stage/w9d06",
             "attributes": ["cyber"]
         }
     ]
