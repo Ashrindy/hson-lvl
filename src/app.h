@@ -10,6 +10,7 @@
 #include "engine/object-manager.h"
 #include "engine/template-manager.h"
 #include "engine/primitive-shapes-manager.h"
+#include "engine/stage-manager.h"
 #include "frame-timer.h"
 #include <queue>
 #include <functional>
@@ -28,8 +29,8 @@ public:
     ObjectManager objectManager{};
     TemplateManager templateManager{};
     PrimitiveShapesManager primitiveShapesManager{};
+    StageManager stageManager{};
     FrameTimer frameTimer{};
-    TimeMeasure<> loadTime{};
 
     std::queue<std::function<void()>> preRenderActions{};
 
@@ -40,8 +41,6 @@ public:
     inline void enqueueAction(const std::function<void()>& function) {
         preRenderActions.push(function);
     }
-
-    void loadStage(const Template::Config& config, const Template::Config::Stage& stage);
 
     static Application* instance;
 };

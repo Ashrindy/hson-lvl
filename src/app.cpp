@@ -1,10 +1,7 @@
 #include "app.h"
+#include "shaders.h"
 #include "engine/graphics/pipelines/basic-pipeline.h"
 #include "engine/graphics/pipelines/imgui-pipeline.h"
-#include <vs.h>
-#include <instance_vs.h>
-#include <ps.h>
-#include <ps_texture.h>
 #include "ui/desktop.h"
 #include "ui/panels/test-panel.h"
 #include "ui/panels/profiler-view.h"
@@ -37,98 +34,7 @@ void Application::init() {
     imguiManager.imguiPipeline = graphics.addPipeline<ImGuiPipeline>();
     //imguiManager.imguiPipeline->basicPipeline = basicPipeline;
 
-    plume::RenderDescriptorRange cbufferDesc{ plume::RenderDescriptorRangeType::CONSTANT_BUFFER, 0, 1 };
-    auto* basicShader = graphics.registerShaderResource("basic", {
-        .vertexShaderData = vs_shader,
-        .vertexShaderSize = sizeof(vs_shader),
-        .pixelShaderData = ps_shader,
-        .pixelShaderSize = sizeof(ps_shader),
-        .descriptorSetDescs = {
-            { cbufferDesc }
-        },
-        .pushConstantDescs = {
-            { 0, 0, 0, sizeof(ModelInstance), plume::RenderShaderStageFlag::VERTEX }
-        },
-        .mainElements = {
-            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
-            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
-        }
-    });
-
-    auto* instShader = graphics.registerShaderResource("instance", {
-        .vertexShaderData = instance_vs_shader,
-        .vertexShaderSize = sizeof(instance_vs_shader),
-        .pixelShaderData = ps_shader,
-        .pixelShaderSize = sizeof(ps_shader),
-        .descriptorSetDescs = {
-            { cbufferDesc }
-        },
-        .pushConstantDescs = {
-        },
-        .extraInputSlots = {
-            { 1, sizeof(ModelInstance), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
-        },
-        .mainElements = {
-            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
-            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
-        },
-        .extraElements = {
-            { "MAT41",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
-            { "MAT42",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
-            { "MAT43",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
-            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 },
-            { "COLOR",    0, 6, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 16 }
-        }
-    });
-
-
-    std::vector<plume::RenderDescriptorRange> textureDescriptorDescs{ 
-        cbufferDesc, 
-        { plume::RenderDescriptorRangeType::TEXTURE, 1, 1 },
-        { plume::RenderDescriptorRangeType::SAMPLER, 2, 1 }
-    };
-    graphics.registerShaderResource("texture_basic", {
-        .vertexShaderData = vs_shader,
-        .vertexShaderSize = sizeof(vs_shader),
-        .pixelShaderData = ps_texture_shader,
-        .pixelShaderSize = sizeof(ps_texture_shader),
-        .descriptorSetDescs = {
-            textureDescriptorDescs
-        },
-        .pushConstantDescs = {
-            { 0, 0, 0, sizeof(ModelInstance), plume::RenderShaderStageFlag::VERTEX }
-        },
-        .mainElements = {
-            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
-            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
-        }
-    });
-
-    graphics.registerShaderResource("texture_instance", {
-        .vertexShaderData = instance_vs_shader,
-        .vertexShaderSize = sizeof(instance_vs_shader),
-        .pixelShaderData = ps_texture_shader,
-        .pixelShaderSize = sizeof(ps_texture_shader),
-        .descriptorSetDescs = {
-            textureDescriptorDescs
-        },
-        .pushConstantDescs = {
-        },
-        .extraInputSlots = {
-            { 1, sizeof(ModelInstance), plume::RenderInputSlotClassification::PER_INSTANCE_DATA }
-        },
-        .mainElements = {
-            { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT,   0, 0 },
-            { "TEXCOORD", 0, 1, plume::RenderFormat::R32G32_FLOAT,      0, 12 }
-        },
-        .extraElements = {
-            { "MAT41",    0, 2, plume::RenderFormat::R32G32B32A32_FLOAT, 1, 0                  },
-            { "MAT42",    0, 3, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 4  },
-            { "MAT43",    0, 4, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 8  },
-            { "MAT44",    0, 5, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 12 },
-            { "COLOR",    0, 6, plume::RenderFormat::R32G32B32A32_FLOAT, 1, sizeof(float) * 16 }
-        }
-    });
+    registerShaders(graphics);
 
     primitiveShapesManager.init();
 
@@ -186,7 +92,7 @@ void Application::init() {
             { "POSITION", 0, 0, plume::RenderFormat::R32G32B32_FLOAT, 0, 0 }
         },
         .vertexStride = 12,
-        .shaderResource = instShader
+        .shaderResource = graphics.getShaderResource("instance")
     });
 
     graphics.registerModel("HLVL_CUBE", {
@@ -200,16 +106,6 @@ void Application::init() {
     includeManager.registerDirectory("res");
 
     terrainManager.init();
-}
-
-void Application::loadStage(const Template::Config& config, const Template::Config::Stage& stage) {
-    loadTime.start();
-    const std::filesystem::path gameFolder{ templateManager.selectedTemplate->getGameFolder() };
-    if (config.ntspFolder)
-        textureStreamingManager.registerPackageFolder(gameFolder / config.ntspFolder.value());
-    terrainManager.loadTerrain(gameFolder / stage.terrainDirName);
-    objectManager.loadSets(gameFolder / stage.setdataDirName);
-    loadTime.end();
 }
 
 void Application::loop() {

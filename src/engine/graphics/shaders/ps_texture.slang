@@ -7,5 +7,5 @@ SamplerState sSampler;
 
 [shader("pixel")]
 float4 main(psInput input) : SV_Target {
-    return sTexture.Sample(sSampler, input.uv);
+    return sTexture.Sample(sSampler, input.uv) * input.color;
 }

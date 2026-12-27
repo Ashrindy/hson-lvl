@@ -30,6 +30,15 @@ A wrapper for `glm::mat4x4`.
 - `Matrix4x4(float all)` - constructor
 - `Matrix4x4(Vector3 position, Vector3 rotation, Vector3 scale)` - constructor
 
+### StageData
+
+A wrapper for `Stage`.
+
+#### Functions
+
+- `getName()` - gets name of the currently loaded stage from the template. Returns string.
+- `getAttributes()` - gets attributes of the currently loaded stage from the template. Returns array of strings.
+
 ### ObjectParameters
 
 A wrapper for `hl::radix_tree<hl::hson::parameter>`.
@@ -50,13 +59,15 @@ A wrapper for `Object`.
 
 #### Functions
 
+- `getStageData()` - gets the stage that the object comes from. Returns a [StageData](#stagedata).
 - `getName()` - gets the name of the object. Returns a string.
 - `getPosition()` - gets the position of the object. Returns a [Vector3](#vector3).
 - `getRotation()` - gets the rotation of the object. Returns a [Vector3](#vector3).
 - `getParameters()` - gets the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
-- `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual model to the object. Offset is optional.
+- `addVisual(string visualName, string modelName, Matrix4x4 offset, Vector4 color)` - adds a visual model to the object. Offset and color are optional.
 - `removeVisual(string visualName)` - removes a visual from the object.
 - `setVisualMatrix(string visualName, Matrix4x4 offset)` - sets a visuals offset.
+- `setVisualColor(string visualName, Vector4 color)` - sets a visuals color.
 - `setVisualModel(string visualName, string modelName)` - sets a visuals model.
 - `clearVisuals()` - removes all visuals from the object.
 - `hasVisual(string visualName)` - returns true if the object has a visual of the inputted name.

@@ -120,24 +120,29 @@ std::vector<std::vector<hl::hh::mirage::mesh_group>> loadMeshGroups(const std::v
 	return retData;
 }
 
-inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling) {
+// REFACTOR ALL THIS. THIS IS DISGUSTING, THIS IS VERY BAD.
+inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling, bool& isMask) {
     std::vector<TextureResource*> textureResources;
 
     std::vector<char> fileData = file->getFileData();
     LOAD_HEDGELIB_FORMAT(hl::hh::mirage::material, material, fileData.data());
 	backculling = !material.noBackfaceCulling;
 
-    std::string diffuseFilename{};
+	isMask = material.shader.name() == "Common_dpnm" || material.shader.name() == "Common_dm";
+
     for (auto& tex : material.texset) {
         if (tex.type == "diffuse") {
+    		std::string diffuseFilename{};
             diffuseFilename = tex.texName + ".dds";
-            break;
+
+			if (auto textureFile = Application::instance->includeManager.getFile(diffuseFilename))
+				if (auto* texture = loadTexture(textureFile.get()))
+					textureResources.push_back(texture);
+
+			if (!isMask)
+            	break;
         }
     }
-
-	if (auto textureFile = Application::instance->includeManager.getFile(diffuseFilename))
-		if (auto* texture = loadTexture(textureFile.get()))
-        	textureResources.push_back(texture);
     
     return textureResources;
 }
@@ -157,7 +162,7 @@ struct HLMesh {
 
 typedef std::vector<HLMesh> HLMeshSet;
 
-MeshResource* loadMeshSlot(const HLMesh& mesh, ShaderResource* shader, ShaderResource* textureShader, bool translucency) {
+MeshResource* loadMeshSlot(const HLMesh& mesh, ShaderResource* shader, ShaderResource* textureShader, ShaderResource* textureMaskShader, bool translucency) {
     std::vector<plume::RenderInputElement> vertexLayout;
 	unsigned int elementIndex{ 0 };
 	unsigned int positionOffset{ 0 };
@@ -192,11 +197,15 @@ MeshResource* loadMeshSlot(const HLMesh& mesh, ShaderResource* shader, ShaderRes
 		memcpy(lodSet.indices, lod.indices, indicesSize);
 	}
 
+	bool isMask{ false };
     if (auto materialFile = Application::instance->includeManager.getFile(mesh.materialName + ".material"))
-        meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling);
+        meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling, isMask);
 
 	meshDesc.enableAlphaBlending = translucency;
-	meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
+	if (isMask)
+		meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureMaskShader;
+	else
+		meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
 
 	return Graphics::instance->registerMeshResource(meshDesc);
 }
@@ -205,12 +214,15 @@ std::vector<MeshResource*> loadMirageModel(const std::vector<std::vector<hl::hh:
 	auto* graphics = Graphics::instance;
     ShaderResource* shader{ nullptr };
     ShaderResource* textureShader{ nullptr };
+    ShaderResource* textureMaskShader{ nullptr };
 	if (instanced) {
         shader = graphics->getShaderResource("instance");
 		textureShader = graphics->getShaderResource("texture_instance");
+		textureMaskShader = graphics->getShaderResource("texture_mask_instance");
     } else {
 		shader = graphics->getShaderResource("basic");
 		textureShader = graphics->getShaderResource("texture_basic");
+		textureMaskShader = graphics->getShaderResource("texture_mask_basic");
 	}
 
 	std::vector<HLMeshSet> opaqMeshes{};
@@ -272,9 +284,9 @@ std::vector<MeshResource*> loadMirageModel(const std::vector<std::vector<hl::hh:
 	}
 
     std::vector<MeshResource*> meshResources{};
-	for (auto& meshSet : opaqMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, false));
-	for (auto& meshSet : punchMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, true));
-	for (auto& meshSet : transMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, true));
+	for (auto& meshSet : opaqMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, textureMaskShader, false));
+	for (auto& meshSet : punchMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, textureMaskShader, true));
+	for (auto& meshSet : transMeshes) for (auto& mesh : meshSet) meshResources.push_back(loadMeshSlot(mesh, shader, textureShader, textureMaskShader, true));
 
     return meshResources;
 }

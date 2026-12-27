@@ -1,17 +1,24 @@
 #include "lua-api.h"
+#include "../../app.h"
+
+DEFINE_CLASS_FUNCTION(Object, GetStageData) {
+    PUSH_CLASS(StageData, Stage*, &Application::instance->stageManager.loadedStage);
+
+    return 1;
+}
 
 DEFINE_CLASS_FUNCTION(Object, GetName) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
 
-    auto& hsonObject = object.getHsonObject();
-    auto name = hsonObject.name.value_or("");
+    const auto& hsonObject = object.getHsonObject();
+    const auto name = hsonObject.name.value_or("");
     lua_pushlstring(l, name.data(), name.size());
 
     return 1;
 }
 
 DEFINE_CLASS_FUNCTION(Object, GetPosition) {
-    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    const auto& object = **CHECK_CLASS(Object*, Object, 1);
 
     PUSH_CLASS(Vector3, glm::vec3, object.getPosition());
 
@@ -19,7 +26,7 @@ DEFINE_CLASS_FUNCTION(Object, GetPosition) {
 }
 
 DEFINE_CLASS_FUNCTION(Object, GetRotation) {
-    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    const auto& object = **CHECK_CLASS(Object*, Object, 1);
 
     PUSH_CLASS(Vector3, glm::vec3, object.getEulerAngles());
 
@@ -36,7 +43,7 @@ DEFINE_CLASS_FUNCTION(Object, GetParameters) {
 
 DEFINE_CLASS_FUNCTION(Object, AddVisual) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
+    const int argc = lua_gettop(l) - 1;
 
     if (argc > 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {
@@ -62,7 +69,17 @@ DEFINE_CLASS_FUNCTION(Object, AddVisual) {
             offset = *CHECK_CLASS(glm::mat4x4, Matrix4x4, 4);
         }
 
-        object.addVisual(visualName, modelName, offset);
+        glm::vec4 color{ 1 };
+        if (argc > 3) {
+            if (!luaL_testudata(l, 5, Vector4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addVisual`. Expected a Vector4 for `color`, refer to the documentation.");
+                return 0;
+            }
+
+            color = *CHECK_CLASS(glm::vec4, Vector4, 5);
+        }
+
+        object.addVisual(visualName, modelName, offset, color);
     }
     else {
         luaL_error(l, "Missing parameters for `addVisual`. Expected atleast a `visualName` and `modelName`, refer to the documentation.");
@@ -73,7 +90,7 @@ DEFINE_CLASS_FUNCTION(Object, AddVisual) {
 
 DEFINE_CLASS_FUNCTION(Object, RemoveVisual) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
+    const int argc = lua_gettop(l) - 1;
 
     if (argc >= 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {
@@ -93,7 +110,7 @@ DEFINE_CLASS_FUNCTION(Object, RemoveVisual) {
 
 DEFINE_CLASS_FUNCTION(Object, SetVisualMatrix) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
+    const int argc = lua_gettop(l) - 1;
 
     if (argc > 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {
@@ -117,9 +134,35 @@ DEFINE_CLASS_FUNCTION(Object, SetVisualMatrix) {
     return 0;
 }
 
+DEFINE_CLASS_FUNCTION(Object, SetVisualColor) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    const int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setVisualColor`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (!luaL_testudata(l, 3, Vector4_METATABLE)) {
+            luaL_error(l, "Incorrect parameters for `setVisualColor`. Expected a Vector4 for `visualColor`, refer to the documentation.");
+            return 0;
+        }
+
+        object.setVisualColor(visualName, *CHECK_CLASS(glm::vec4, Vector4, 3));
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setVisualColor`. Expected a `visualName` and `visualColor`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
 DEFINE_CLASS_FUNCTION(Object, SetVisualModel) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
+    const int argc = lua_gettop(l) - 1;
 
     if (argc > 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {
@@ -154,8 +197,8 @@ DEFINE_CLASS_FUNCTION(Object, ClearVisuals) {
 }
 
 DEFINE_CLASS_FUNCTION(Object, HasVisual) {
-    auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
+    const auto& object = **CHECK_CLASS(Object*, Object, 1);
+    const int argc = lua_gettop(l) - 1;
 
     if (argc >= 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {
@@ -177,7 +220,7 @@ DEFINE_CLASS_FUNCTION(Object, HasVisual) {
 
 DEFINE_CLASS_FUNCTION(Object, AddPrimitiveCube) {
     auto& object = **CHECK_CLASS(Object*, Object, 1);
-    int argc = lua_gettop(l) - 1;
+    const int argc = lua_gettop(l) - 1;
 
     if (argc > 1) {
         if (lua_type(l, 2) != LUA_TSTRING) {

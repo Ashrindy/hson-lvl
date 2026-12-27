@@ -1,4 +1,4 @@
-function getModelName(sizeType)
+function getModelName(sizeType, stageName)
     local sizes = {
         SIZE_A = 1,
         SIZE_B = 2,
@@ -12,19 +12,17 @@ function getModelName(sizeType)
         SIZE_J = 10
     }
     local size = sizes[sizeType] or 0
-    return string.format("w6_obj_floor%02dA", size)
+    return string.format("%s_obj_floor%02dA", stageName:sub(1, 2), size)
 end
 
 function initializeObject(object)
     local sizeType = object:getParameters():getParameterString("sizeType")
-    object:addVisual("main", getModelName(sizeType))
+    local stageName = object:getStageData():getName()
+    object:addVisual("main", getModelName(sizeType, stageName))
 end
 
 function onParameterUpdate(object)
     local sizeType = object:getParameters():getParameterString("sizeType")
-    object:setVisualModel("main", getModelName(sizeType))
-end
-
-function getDependencies()
-    return "stage/w6_common.pac"
+    local stageName = object:getStageData():getName()
+    object:setVisualModel("main", getModelName(sizeType, stageName))
 end

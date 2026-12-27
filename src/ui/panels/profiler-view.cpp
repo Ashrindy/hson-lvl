@@ -58,7 +58,7 @@ void ProfilerView::renderPanel() {
         graphics->swapChain->setVsyncEnabled(vsync);
 
     ImGui::SeparatorText("Load Times");
-    ImGui::Text("Total load time: %f s", app->loadTime.time);
+    ImGui::Text("Total load time: %f s", app->stageManager.loadedStage.loadTime);
     if (ImGui::TreeNode("Object Manager")) {
         ImGui::Text("Total load time: %f s", app->objectManager.loadTime.time);
         if (ImGui::TreeNode("Layers")) {

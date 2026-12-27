@@ -28,7 +28,7 @@ GET_PARAMETER(GetParameterArray, {
         case hl::hson::parameter_type::unsigned_integer: lua_pushinteger(l, (lua_Integer)value.value_uint()); break;
         case hl::hson::parameter_type::floating: lua_pushnumber(l, value.value_floating()); break;
         case hl::hson::parameter_type::string: {
-            auto stringValue = value.value_string();
+            const auto& stringValue = value.value_string();
             lua_pushlstring(l, stringValue.c_str(), stringValue.size());
             break;
         }

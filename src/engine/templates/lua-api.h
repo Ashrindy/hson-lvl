@@ -6,6 +6,7 @@
 #include <lua5.4/lauxlib.h>
 #endif
 #include "../object-manager.h"
+#include "../stage-manager.h"
 #include "../../io/gismo.h"
 #include <hedgelib/sets/hl_hson.h>
 
@@ -69,6 +70,10 @@ DECLARE_CLASS_CONSTRUCTOR(Vector4)
 DECLARE_CLASS(glm::mat4x4, Matrix4x4)
 DECLARE_CLASS_CONSTRUCTOR(Matrix4x4)
 
+DECLARE_CLASS(Stage, StageData)
+DECLARE_CLASS_FUNCTION(StageData, GetName)
+DECLARE_CLASS_FUNCTION(StageData, GetAttributes)
+
 DECLARE_CLASS(hl::radix_tree<hl::hson::parameter>, Parameters)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterBool)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterFloat)
@@ -79,6 +84,7 @@ DECLARE_CLASS_FUNCTION(Parameters, GetParameterArray)
 DECLARE_CLASS_FUNCTION(Parameters, GetParameterObject)
 
 DECLARE_CLASS(Object, Object)
+DECLARE_CLASS_FUNCTION(Object, GetStageData)
 DECLARE_CLASS_FUNCTION(Object, GetName)
 DECLARE_CLASS_FUNCTION(Object, GetPosition)
 DECLARE_CLASS_FUNCTION(Object, GetRotation)
@@ -86,6 +92,7 @@ DECLARE_CLASS_FUNCTION(Object, GetParameters)
 DECLARE_CLASS_FUNCTION(Object, AddVisual)
 DECLARE_CLASS_FUNCTION(Object, RemoveVisual)
 DECLARE_CLASS_FUNCTION(Object, SetVisualMatrix)
+DECLARE_CLASS_FUNCTION(Object, SetVisualColor)
 DECLARE_CLASS_FUNCTION(Object, SetVisualModel)
 DECLARE_CLASS_FUNCTION(Object, ClearVisuals)
 DECLARE_CLASS_FUNCTION(Object, HasVisual)
@@ -127,6 +134,13 @@ static void registerAPI(lua_State* l) {
         CLASS_CONSTRUCTOR(Matrix4x4)
     );
     DEFINE_CLASS(
+        StageData,
+        CLASS_FUNCTIONS(
+            CLASS_FUNCTION(StageData, GetName,         getName)
+            CLASS_FUNCTION(StageData, GetAttributes,   getAttributes)
+        )
+    );
+    DEFINE_CLASS(
         Parameters,
         CLASS_FUNCTIONS(
             CLASS_FUNCTION(Parameters, GetParameterBool,    getParameterBool)
@@ -141,6 +155,7 @@ static void registerAPI(lua_State* l) {
     DEFINE_CLASS(
         Object,
         CLASS_FUNCTIONS(
+            CLASS_FUNCTION(Object, GetStageData, getStageData)
             CLASS_FUNCTION(Object, GetName, getName)
             CLASS_FUNCTION(Object, GetPosition, getPosition)
             CLASS_FUNCTION(Object, GetRotation, getRotation)
@@ -148,6 +163,7 @@ static void registerAPI(lua_State* l) {
             CLASS_FUNCTION(Object, AddVisual, addVisual)
             CLASS_FUNCTION(Object, RemoveVisual, removeVisual)
             CLASS_FUNCTION(Object, SetVisualMatrix, setVisualMatrix)
+            CLASS_FUNCTION(Object, SetVisualColor, setVisualColor)
             CLASS_FUNCTION(Object, SetVisualModel, setVisualModel)
             CLASS_FUNCTION(Object, ClearVisuals, clearVisuals)
             CLASS_FUNCTION(Object, HasVisual, hasVisual)
