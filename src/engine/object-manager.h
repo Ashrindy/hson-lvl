@@ -14,6 +14,7 @@ public:
         Model* model{ nullptr };
         glm::mat4x4 modelOffsetMatrix{ 1 };
         std::string instanceName{};
+        glm::vec4 color{ 1 };
     };
 
     struct VisualPrimitive {
@@ -49,9 +50,10 @@ public:
     inline glm::vec3 getEulerAngles() const { return glm::eulerAngles(getRotation()); }
     void setWorldMatrix(const glm::mat4& worldMatrix);
     glm::mat4 getWorldMatrix() const;
-    void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix = { 1 });
+    void addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix, const glm::vec4& color);
     void setVisualModel(const std::string& name, const std::string& modelName);
     void setVisualMatrix(const std::string& name, const glm::mat4x4& offsetMatrix);
+    void setVisualColor(const std::string& name, const glm::vec4& color);
     void removeVisual(const std::string& name);
     inline bool hasVisual(const std::string& name) const {
         return visualModels.contains(name);

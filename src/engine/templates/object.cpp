@@ -69,7 +69,17 @@ DEFINE_CLASS_FUNCTION(Object, AddVisual) {
             offset = *CHECK_CLASS(glm::mat4x4, Matrix4x4, 4);
         }
 
-        object.addVisual(visualName, modelName, offset);
+        glm::vec4 color{ 1 };
+        if (argc > 3) {
+            if (!luaL_testudata(l, 5, Vector4_METATABLE)) {
+                luaL_error(l, "Incorrect parameters for `addVisual`. Expected a Vector4 for `color`, refer to the documentation.");
+                return 0;
+            }
+
+            color = *CHECK_CLASS(glm::vec4, Vector4, 5);
+        }
+
+        object.addVisual(visualName, modelName, offset, color);
     }
     else {
         luaL_error(l, "Missing parameters for `addVisual`. Expected atleast a `visualName` and `modelName`, refer to the documentation.");
@@ -119,6 +129,32 @@ DEFINE_CLASS_FUNCTION(Object, SetVisualMatrix) {
     }
     else {
         luaL_error(l, "Missing parameters for `setVisualMatrix`. Expected a `visualName` and `modelOffset`, refer to the documentation.");
+    }
+
+    return 0;
+}
+
+DEFINE_CLASS_FUNCTION(Object, SetVisualColor) {
+    auto& object = **CHECK_CLASS(Object*, Object, 1);
+    const int argc = lua_gettop(l) - 1;
+
+    if (argc > 1) {
+        if (lua_type(l, 2) != LUA_TSTRING) {
+            luaL_error(l, "Incorrect parameters for `setVisualColor`. Expected a string for `visualName`, refer to the documentation.");
+            return 0;
+        }
+
+        const char* visualName = luaL_checkstring(l, 2);
+
+        if (!luaL_testudata(l, 3, Vector4_METATABLE)) {
+            luaL_error(l, "Incorrect parameters for `setVisualColor`. Expected a Vector4 for `visualColor`, refer to the documentation.");
+            return 0;
+        }
+
+        object.setVisualColor(visualName, *CHECK_CLASS(glm::vec4, Vector4, 3));
+    }
+    else {
+        luaL_error(l, "Missing parameters for `setVisualColor`. Expected a `visualName` and `visualColor`, refer to the documentation.");
     }
 
     return 0;

@@ -30,7 +30,7 @@ void Object::create(const std::string& layerName, const hl::guid& guid) {
 void Object::resolve() {
     updateWorldMatrix();
     for (const auto& [name, visual] : visualModels)
-        visual.model->addInstance(visual.instanceName, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+        visual.model->addInstance(visual.instanceName, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix, visual.color);
     auto& primitiveManager = Application::instance->primitiveShapesManager;
     for (const auto& [name, primitive] : visualPrimitives)
         primitiveManager.setWorldMatrix(primitive.instanceName, worldMatrix * primitive.offsetMatrix);
@@ -116,7 +116,7 @@ glm::mat4 Object::getWorldMatrix() const {
     return worldMatrix;
 }
 
-void Object::addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix) {
+void Object::addVisual(const std::string& name, const std::string& modelName, const glm::mat4x4& offsetMatrix, const glm::vec4& color) {
     if (visualModels.contains(name)) return;
 
     auto& hsonObject = getHsonObject();
@@ -138,9 +138,10 @@ void Object::addVisual(const std::string& name, const std::string& modelName, co
     
     visual.instanceName = guid.as_string() + name;
     visual.modelOffsetMatrix = offsetMatrix;
+    visual.color = color;
 
     if (resolved) {
-        visual.model->addInstance(visual.instanceName, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix);
+        visual.model->addInstance(visual.instanceName, worldMatrix * visual.modelOffsetMatrix * modelOffsetMatrix, color);
     }
 }
 
@@ -174,6 +175,13 @@ void Object::setVisualMatrix(const std::string& name, const glm::mat4x4& offsetM
     auto& visual = visualModels[name];
     visual.modelOffsetMatrix = offsetMatrix;
     visual.model->setWorldMatrix(visual.instanceName, worldMatrix * offsetMatrix * modelOffsetMatrix);
+}
+
+void Object::setVisualColor(const std::string& name, const glm::vec4& color) {
+    if (!visualModels.contains(name)) return;
+
+    auto& visual = visualModels[name];
+    visual.model->setColor(visual.instanceName, color);
 }
 
 void Object::removeVisual(const std::string& name) {

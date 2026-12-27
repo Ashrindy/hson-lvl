@@ -64,9 +64,10 @@ A wrapper for `Object`.
 - `getPosition()` - gets the position of the object. Returns a [Vector3](#vector3).
 - `getRotation()` - gets the rotation of the object. Returns a [Vector3](#vector3).
 - `getParameters()` - gets the parameters of the object. Returns [ObjectParameters](#ObjectParameters).
-- `addVisual(string visualName, string modelName, Matrix4x4 offset)` - adds a visual model to the object. Offset is optional.
+- `addVisual(string visualName, string modelName, Matrix4x4 offset, Vector4 color)` - adds a visual model to the object. Offset and color are optional.
 - `removeVisual(string visualName)` - removes a visual from the object.
 - `setVisualMatrix(string visualName, Matrix4x4 offset)` - sets a visuals offset.
+- `setVisualColor(string visualName, Vector4 color)` - sets a visuals color.
 - `setVisualModel(string visualName, string modelName)` - sets a visuals model.
 - `clearVisuals()` - removes all visuals from the object.
 - `hasVisual(string visualName)` - returns true if the object has a visual of the inputted name.
