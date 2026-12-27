@@ -3,6 +3,8 @@ add_executable(hson-lvl
 
     "app.h"
     "app.cpp"
+    "shaders.h"
+    "shaders.cpp"
     "time-measure.h"
     "frame-timer.h"
     "frame-timer.cpp"

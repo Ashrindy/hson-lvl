@@ -118,29 +118,34 @@ std::vector<std::vector<hl::hh::mirage::mesh_group>> loadMeshGroups(IFile* file)
 	return retData;
 }
 
-inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling) {
+// REFACTOR ALL THIS. THIS IS DISGUSTING, THIS IS VERY BAD.
+inline std::vector<TextureResource*> loadMirageMaterial(IFile* file, bool& backculling, bool& isMask) {
     std::vector<TextureResource*> textureResources;
 
     std::vector<char> fileData = file->getFileData();
     LOAD_HEDGELIB_FORMAT(hl::hh::mirage::material, material, fileData.data());
 	backculling = !material.noBackfaceCulling;
 
-    std::string diffuseFilename{};
+	isMask = material.shader.name() == "Common_dpnm" || material.shader.name() == "Common_dm";
+
     for (auto& tex : material.texset) {
         if (tex.type == "diffuse") {
+    		std::string diffuseFilename{};
             diffuseFilename = tex.texName + ".dds";
-            break;
+
+			if (auto textureFile = Application::instance->includeManager.getFile(diffuseFilename))
+				if (auto* texture = loadTexture(textureFile.get()))
+					textureResources.push_back(texture);
+
+			if (!isMask)
+            	break;
         }
     }
-
-	if (auto textureFile = Application::instance->includeManager.getFile(diffuseFilename))
-		if (auto* texture = loadTexture(textureFile.get()))
-        	textureResources.push_back(texture);
     
     return textureResources;
 }
 
-void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, std::vector<MeshResource*>& meshResources, bool translucency) {
+void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, ShaderResource* textureShader, ShaderResource* textureMaskShader, std::vector<MeshResource*>& meshResources, bool translucency) {
     std::vector<plume::RenderInputElement> vertexLayout;
 	unsigned int elementIndex{ 0 };
 	unsigned int positionOffset{ 0 };
@@ -173,11 +178,15 @@ void loadMeshSlot(const hl::hh::mirage::mesh& mesh, ShaderResource* shader, Shad
 		.indexCount = mesh.faces.size(),
 	};
 
+	bool isMask{ false };
     if (auto materialFile = Application::instance->includeManager.getFile(mesh.material.name() + ".material"))
-        meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling);
+        meshDesc.textures = loadMirageMaterial(materialFile.get(), meshDesc.enableBackCulling, isMask);
 
 	meshDesc.enableAlphaBlending = translucency;
-	meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
+	if (isMask)
+		meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureMaskShader;
+	else
+		meshDesc.shaderResource = meshDesc.textures.size() == 0 ? shader : textureShader;
 
 	meshResources.push_back(Graphics::instance->registerMeshResource(meshDesc));
 }
@@ -186,20 +195,23 @@ std::vector<std::vector<MeshResource*>> loadMirageModel(const std::vector<std::v
 	auto* graphics = Graphics::instance;
     ShaderResource* shader{ nullptr };
     ShaderResource* textureShader{ nullptr };
+    ShaderResource* textureMaskShader{ nullptr };
 	if (instanced) {
         shader = graphics->getShaderResource("instance");
 		textureShader = graphics->getShaderResource("texture_instance");
+		textureMaskShader = graphics->getShaderResource("texture_mask_instance");
     } else {
 		shader = graphics->getShaderResource("basic");
 		textureShader = graphics->getShaderResource("texture_basic");
+		textureMaskShader = graphics->getShaderResource("texture_mask_basic");
 	}
 
     std::vector<std::vector<MeshResource*>> meshResources{};
 	for (auto& meshGroup : meshGroups) {
 		auto& meshResourcesLod = meshResources.emplace_back();
-		for (auto& mesh : meshGroup[0].opaq) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, false);
-		for (auto& mesh : meshGroup[0].punch) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, true);
-		for (auto& mesh : meshGroup[0].trans) loadMeshSlot(mesh, shader, textureShader, meshResourcesLod, true);
+		for (auto& mesh : meshGroup[0].opaq) loadMeshSlot(mesh, shader, textureShader, textureMaskShader, meshResourcesLod, false);
+		for (auto& mesh : meshGroup[0].punch) loadMeshSlot(mesh, shader, textureShader, textureMaskShader, meshResourcesLod, true);
+		for (auto& mesh : meshGroup[0].trans) loadMeshSlot(mesh, shader, textureShader, textureMaskShader, meshResourcesLod, true);
 	} 
 
     return meshResources;
