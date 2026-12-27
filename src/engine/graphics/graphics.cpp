@@ -257,7 +257,7 @@ Model* Graphics::registerModel(const char* name, const ModelDescription& descrip
 
 void Graphics::registerModel(const char* name, Model* model) {
     models[name] = model;
-    for (auto& meshResourceSet : model->meshResources) {
+    for (const auto& meshResourceSet : model->meshResources) {
         if (meshResourceSet[0]->transparent) {
             transparentModels.push_back(model);
             break;

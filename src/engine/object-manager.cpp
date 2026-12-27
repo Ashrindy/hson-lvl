@@ -20,6 +20,7 @@ void Object::create(const std::string& layerName, const hl::guid& guid) {
     else {
         auto& visual = visualModels["BASE"];
         visual.model = app->graphics.getModel("HLVL_CUBE");
+        visual.instanceName = guid.as_string() + "BASE";
     }
     updateLocalMatrix();
 
