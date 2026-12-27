@@ -3,6 +3,62 @@
     "ntspFolder": "texture_streaming",
     "stages": [
         {
+            "displayName": "Kronos Island",
+            "name": "w1r03",
+            "setdataDirName": "gedit/w1r03_gedit",
+            "terrainDirName": "stage/w1r03",
+            "attributes": ["island"]
+        },
+        {
+            "displayName": "Ares Island",
+            "name": "w2r01",
+            "setdataDirName": "gedit/w2r01_gedit",
+            "terrainDirName": "stage/w2r01",
+            "attributes": ["island"]
+        },
+        {
+            "displayName": "Chaos Island",
+            "name": "w3r01",
+            "setdataDirName": "gedit/w3r01_gedit",
+            "terrainDirName": "stage/w3r01",
+            "attributes": ["island"]
+        },
+        {
+            "displayName": "Rhea Island",
+            "name": "w1r05",
+            "setdataDirName": "gedit/w1r05_gedit",
+            "terrainDirName": "stage/w1r03",
+            "attributes": ["island"]
+        },
+        {
+            "displayName": "Ouranos Island",
+            "name": "w1r04",
+            "setdataDirName": "gedit/w1r04_gedit",
+            "terrainDirName": "stage/w1r04",
+            "attributes": ["island"]
+        },
+        {
+            "displayName": "Ouranos Island (FH)",
+            "name": "w1r06",
+            "setdataDirName": "gedit/w1r06_gedit",
+            "terrainDirName": "stage/w1r04",
+            "attributes": ["island"]
+        },
+        {
+            "displayName": "Training Room",
+            "name": "w5t01",
+            "setdataDirName": "gedit/w5t01_gedit",
+            "terrainDirName": "stage/w5t01",
+            "attributes": ["training"]
+        },
+        {
+            "displayName": "Fishing World",
+            "name": "w1f01",
+            "setdataDirName": "gedit/w1f01_gedit",
+            "terrainDirName": "stage/w1f01",
+            "attributes": ["fishing"]
+        },
+        {
             "displayName": "1-1",
             "name": "w6d01",
             "setdataDirName": "gedit/w6d01_gedit",
@@ -52,10 +108,227 @@
             "attributes": ["cyber"]
         },
         {
+            "displayName": "2-1",
+            "name": "w6d05",
+            "setdataDirName": "gedit/w6d05_gedit",
+            "terrainDirName": "stage/w6d05",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "2-2",
+            "name": "w8d03",
+            "setdataDirName": "gedit/w8d03_gedit",
+            "terrainDirName": "stage/w8d03",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "2-3",
+            "name": "w7d02",
+            "setdataDirName": "gedit/w7d02_gedit",
+            "terrainDirName": "stage/w7d02",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "2-4",
+            "name": "w7d06",
+            "setdataDirName": "gedit/w7d06_gedit",
+            "terrainDirName": "stage/w7d06",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "2-5",
+            "name": "w8d04",
+            "setdataDirName": "gedit/w8d04_gedit",
+            "terrainDirName": "stage/w8d04",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "2-6",
+            "name": "w6d03",
+            "setdataDirName": "gedit/w6d03_gedit",
+            "terrainDirName": "stage/w6d03",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "2-7",
+            "name": "w8d05",
+            "setdataDirName": "gedit/w8d05_gedit",
+            "terrainDirName": "stage/w8d05",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-1",
+            "name": "w6d04",
+            "setdataDirName": "gedit/w6d04_gedit",
+            "terrainDirName": "stage/w6d04",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-2",
+            "name": "w6d08",
+            "setdataDirName": "gedit/w6d08_gedit",
+            "terrainDirName": "stage/w6d08",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-3",
+            "name": "w8d02",
+            "setdataDirName": "gedit/w8d02_gedit",
+            "terrainDirName": "stage/w8d02",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-4",
+            "name": "w6d09",
+            "setdataDirName": "gedit/w6d09_gedit",
+            "terrainDirName": "stage/w6d09",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-5",
+            "name": "w6d07",
+            "setdataDirName": "gedit/w6d07_gedit",
+            "terrainDirName": "stage/w6d07",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-6",
+            "name": "w8d06",
+            "setdataDirName": "gedit/w8d06_gedit",
+            "terrainDirName": "stage/w8d06",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "3-7",
+            "name": "w7d03",
+            "setdataDirName": "gedit/w7d03_gedit",
+            "terrainDirName": "stage/w7d03",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-1",
+            "name": "w7d08",
+            "setdataDirName": "gedit/w7d08_gedit",
+            "terrainDirName": "stage/w7d08",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-2",
+            "name": "w9d02",
+            "setdataDirName": "gedit/w9d02_gedit",
+            "terrainDirName": "stage/w9d02",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-3",
+            "name": "w7d01",
+            "setdataDirName": "gedit/w7d01_gedit",
+            "terrainDirName": "stage/w7d01",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-4",
+            "name": "w9d03",
+            "setdataDirName": "gedit/w9d03_gedit",
+            "terrainDirName": "stage/w9d03",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-5",
+            "name": "w6d10",
+            "setdataDirName": "gedit/w6d10_gedit",
+            "terrainDirName": "stage/w6d10",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-6",
+            "name": "w7d07",
+            "setdataDirName": "gedit/w7d07_gedit",
+            "terrainDirName": "stage/w7d07",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-7",
+            "name": "w9d05",
+            "setdataDirName": "gedit/w9d05_gedit",
+            "terrainDirName": "stage/w9d05",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-8",
+            "name": "w7d05",
+            "setdataDirName": "gedit/w7d05_gedit",
+            "terrainDirName": "stage/w7d05",
+            "attributes": ["cyber"]
+        },
+        {
             "displayName": "4-9",
             "name": "w9d07",
             "setdataDirName": "gedit/w9d07_gedit",
             "terrainDirName": "stage/w9d07",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-A",
+            "name": "w6d21",
+            "setdataDirName": "gedit/w6d21_gedit",
+            "terrainDirName": "stage/w6d21",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-B",
+            "name": "w6d22",
+            "setdataDirName": "gedit/w6d22_gedit",
+            "terrainDirName": "stage/w6d22",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-C",
+            "name": "w6d23",
+            "setdataDirName": "gedit/w6d23_gedit",
+            "terrainDirName": "stage/w6d23",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-D",
+            "name": "w7d21",
+            "setdataDirName": "gedit/w7d21_gedit",
+            "terrainDirName": "stage/w7d21",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-E",
+            "name": "w7d22",
+            "setdataDirName": "gedit/w7d22_gedit",
+            "terrainDirName": "stage/w7d22",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-F",
+            "name": "w7d23",
+            "setdataDirName": "gedit/w7d23_gedit",
+            "terrainDirName": "stage/w7d23",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-G",
+            "name": "w9d21",
+            "setdataDirName": "gedit/w9d21_gedit",
+            "terrainDirName": "stage/w9d21",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-H",
+            "name": "w9d22",
+            "setdataDirName": "gedit/w9d22_gedit",
+            "terrainDirName": "stage/w9d22",
+            "attributes": ["cyber"]
+        },
+        {
+            "displayName": "4-I",
+            "name": "w9d23",
+            "setdataDirName": "gedit/w9d23_gedit",
+            "terrainDirName": "stage/w9d23",
             "attributes": ["cyber"]
         }
     ]
