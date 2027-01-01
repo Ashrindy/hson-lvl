@@ -26,6 +26,7 @@ public:
         std::filesystem::path gameFolder{};
         std::optional<std::string> ntspFolder{};
         std::string terrainType{};
+        std::string startCameraObjectType{};
         std::vector<Stage> stages{};
     };
 

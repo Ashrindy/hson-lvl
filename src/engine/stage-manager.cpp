@@ -17,6 +17,13 @@ void StageManager::loadStage(const Template::Config& config, const Template::Con
         textureStreamingManager.registerPackageFolder(gameFolder / config.ntspFolder.value());
     terrainManager.loadTerrain(gameFolder / stage.terrainDirName);
     loadedStage.layers = objectManager.loadSets(gameFolder / stage.setdataDirName);
+    
+    if (config.startCameraObjectType != "")
+        if (auto* startCameraObject = objectManager.getObjectByType(config.startCameraObjectType))
+        if (auto* camera = app->cameraManager.mainCamera) {
+            camera->setPosition(startCameraObject->getPosition());
+            camera->setRotation(startCameraObject->getEulerAngles());
+        }
 
     loadedStage.loadTime.end();
 }

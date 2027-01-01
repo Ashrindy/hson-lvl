@@ -1,6 +1,7 @@
 {
     "terrainType": "he2-dynamic",
     "ntspFolder": "texture_streaming",
+    "startCameraObjectType": "StartPosition",
     "stages": [
         {
             "displayName": "Kronos Island",
