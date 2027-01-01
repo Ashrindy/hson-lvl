@@ -209,7 +209,9 @@ bool renderParam(const char* name, hl::hson::parameter& param, hl::reflect::fiel
 				hl::reflect::field_definition aFieldDef{};
 				aFieldDef.set_type(fieldDef.subtype());
 				ImGui::BeginGroup();
-				changed |= renderParam("##", parameter, aFieldDef);
+				char buffer[0x40];
+				snprintf(buffer, sizeof(buffer), "%d", m);
+				changed |= renderParam(buffer, parameter, aFieldDef);
 				ImGui::EndGroup();
 
 				if (fieldDef.array_count() == 0 && ImGui::BeginPopupContextItem("Parameter array item menu")) {
