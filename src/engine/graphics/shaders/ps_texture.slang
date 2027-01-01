@@ -1,4 +1,4 @@
-import shared_structs;
+import include.shared_structs;
 
 [[vk::binding(1, 0)]]
 Texture2D<float4> sTexture;

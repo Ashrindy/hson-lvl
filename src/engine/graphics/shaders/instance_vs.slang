@@ -1,4 +1,4 @@
-import shared_structs;
+import include.shared_structs;
 
 struct instanceVsInput {
     vsInput vsInput;
