@@ -312,8 +312,9 @@ void ObjectLayer::loadHson(const std::string& name, hl::hson::project& hson) {
         auto& newObject = objects[object.first];
         newObject = std::move(std::make_unique<Object>());
         newObject->create(name, object.first);
-        objectsByType[object.second.type] = newObject.get();
+        objectsByType[object.second.type].push_back(newObject.get());
         objectManager.objects[object.first] = newObject.get();
+        objectManager.objectsByType[object.second.type].push_back(newObject.get());
         if (object.second.parentID.has_value())
             needResolveObjects.push_back(newObject.get());
     }

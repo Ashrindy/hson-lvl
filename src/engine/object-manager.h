@@ -82,7 +82,7 @@ class ObjectLayer {
 public:
     hl::hson::project hson{};
     std::unordered_map<hl::guid, std::unique_ptr<Object>> objects{};
-    std::unordered_map<std::string, Object*> objectsByType{};
+    std::unordered_map<std::string, std::vector<Object*>> objectsByType{};
     TimeMeasure<> fileParseTime{};
     TimeMeasure<> loadTime{};
 
@@ -104,6 +104,7 @@ class ObjectManager {
 public:
     std::unordered_map<std::string, ObjectLayer> layers{};
     std::unordered_map<hl::guid, Object*> objects{};
+    std::unordered_map<std::string, std::vector<Object*>> objectsByType{};
     TimeMeasure<> loadTime{};
 
     void loadHsonSet(IFile* file);
@@ -114,7 +115,13 @@ public:
         return loadSets(dir.get());
     }
     inline Object* getObject(const hl::guid& guid) { 
-        for (auto& [name, layer] : layers)
-            return layer.getObject(guid);
+        if (objects.contains(guid))
+            return objects[guid];
+        return nullptr;
+    }
+    inline Object* getObjectByType(const std::string& type) {
+        if (objectsByType.contains(type))
+            return objectsByType[type][0];
+        return nullptr;
     }
 };
