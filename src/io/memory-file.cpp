@@ -15,6 +15,11 @@ void MemoryFile::write(void* src, size_t size, size_t count, bool move) {
         currentPosition += totalSize;
 }
 
+void MemoryFile::clear() {
+    data.clear();
+    currentPosition = 0;
+}
+
 void MemoryFile::seek(size_t offset, SeekType type) {
     switch(type) {
     case SeekType::START: currentPosition = offset; break;
@@ -52,6 +57,10 @@ std::unique_ptr<IDirectory> MemoryFile::getParent() {
 }
 
 std::filesystem::path MemoryFile::getFullPath() {
+    return "";
+}
+
+std::string MemoryFile::getFileExtension() {
     return "";
 }
 

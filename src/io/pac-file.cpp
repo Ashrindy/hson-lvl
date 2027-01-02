@@ -11,9 +11,29 @@ void PACFile::read(void* dst, size_t size, size_t count, bool move) {
 
 void PACFile::write(void* src, size_t size, size_t count, bool move) {
     size_t totalSize{ size * count };
+    auto newPos{ currentPosition + totalSize };
+    if (totalSize > archiveEntry.size() || newPos > archiveEntry.size()) {
+        size_t newSize{ totalSize };
+        if (newPos > totalSize) newSize = newPos;
+        auto* newData = new char[newSize];
+        if (archiveEntry.m_data) {
+            memcpy(newData, archiveEntry.file_data(), archiveEntry.size());
+            delete[] (char*)archiveEntry.m_data;
+        }
+        
+        archiveEntry.m_data = newData;
+        archiveEntry.m_size = newSize;
+    }
+
     memcpy((char*)archiveEntry.file_data() + currentPosition, src, totalSize);
     if (move)
-        currentPosition += totalSize;
+        currentPosition = newPos;
+}
+
+void PACFile::clear() {
+    delete[] (char*)archiveEntry.m_data;
+    archiveEntry.m_data = nullptr;
+    archiveEntry.m_size = 0;
 }
 
 void PACFile::seek(size_t offset, SeekType type) {
@@ -58,6 +78,10 @@ std::unique_ptr<IDirectory> PACFile::getParent() {
 
 std::filesystem::path PACFile::getFullPath() {
     return path;
+}
+
+std::string PACFile::getFileExtension() {
+    return path.extension();
 }
 
 bool PACFile::isVirtual() {

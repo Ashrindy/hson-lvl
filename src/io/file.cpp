@@ -11,6 +11,11 @@ void File::write(void* src, size_t size, size_t count, bool move) {
     if (!move) fseek(file, -(size * count), SEEK_CUR);
 }
 
+void File::clear() {
+    ftruncate(fileno(file), 0);
+    fseek(file, 0, SEEK_SET);
+}
+
 void File::seek(size_t offset, SeekType type) {
     fseek(file, offset, (int)type);
 }
@@ -60,6 +65,10 @@ File::File(const std::filesystem::path& filepath, const char* mode) : filepath{ 
 
 std::filesystem::path File::getFullPath() {
     return filepath;
+}
+
+std::string File::getFileExtension() {
+    return filepath.extension();
 }
 
 bool File::isVirtual() {

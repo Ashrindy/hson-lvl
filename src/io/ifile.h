@@ -10,8 +10,9 @@ public:
         END
     };
 
-    virtual void read(void* dst, size_t size, size_t count, bool move = true) = 0;
-    virtual void write(void* src, size_t size, size_t count, bool move = true) = 0;
+    virtual void read(void* dst, size_t size, size_t count = 1, bool move = true) = 0;
+    virtual void write(void* src, size_t size, size_t count = 1, bool move = true) = 0;
+    virtual void clear() = 0;
     virtual void seek(size_t offset, SeekType type) = 0;
     inline void skip(size_t offset) { seek(offset, SeekType::CURRENT); }
     virtual size_t getCurrentPosition() = 0;
@@ -22,6 +23,7 @@ public:
     virtual std::vector<char> getFileData() = 0;
     virtual std::unique_ptr<IDirectory> getParent() = 0;
     virtual std::filesystem::path getFullPath() = 0;
+    virtual std::string getFileExtension() = 0;
     virtual bool isVirtual() = 0;
     virtual ~IFile() = default;
 
