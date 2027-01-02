@@ -20,6 +20,10 @@ void ToolBar::render() {
 			    ImGui::EndMenu();
             }
 
+            if (ImGui::MenuItem("Save Stage")) {
+                app->stageManager.saveLoaded();
+            }
+
 			ImGui::EndMenu();
 		}
 

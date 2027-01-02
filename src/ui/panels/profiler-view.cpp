@@ -59,6 +59,7 @@ void ProfilerView::renderPanel() {
 
     ImGui::SeparatorText("Load Times");
     ImGui::Text("Total load time: %f s", app->stageManager.loadedStage.loadTime);
+    ImGui::Text("Total save time: %f s", app->stageManager.loadedStage.saveTime);
     if (ImGui::TreeNode("Object Manager")) {
         ImGui::Text("Total load time: %f s", app->objectManager.loadTime.time);
         if (ImGui::TreeNode("Layers")) {
