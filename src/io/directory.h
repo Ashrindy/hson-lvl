@@ -15,6 +15,7 @@ public:
     virtual std::filesystem::path getFullPath() override;
     virtual std::string getName() override;
     virtual std::string getStem() override;
+    virtual void saveDirectory() override;
 
     inline Directory(const std::filesystem::path& path) : path{ path } {}
 };

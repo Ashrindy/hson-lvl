@@ -15,6 +15,7 @@ public:
     virtual std::filesystem::path getFullPath() = 0;
     virtual std::string getName() = 0;
     virtual std::string getStem() = 0;
+    virtual void saveDirectory() = 0;
     virtual ~IDirectory() = default;
 
     static std::unique_ptr<IDirectory> getDirectory(const std::filesystem::path& path);

@@ -2,6 +2,7 @@
 #include "pac-file.h"
 #include "../app.h"
 #include <algorithm>
+#include <hedgelib/archives/hl_pacx.h>
 
 #define DEPEND_FILENAME "!DEPENDENCIES.txt"
 
@@ -123,4 +124,29 @@ std::string PACDirectory::getName() {
 
 std::string PACDirectory::getStem() {
     return path.stem().string();
+}
+
+void PACDirectory::saveDirectory() {
+    switch (pac.version) {
+        case PACManager::PAC::Version::V403: {
+            hl::pacx::v4::v03::save(pac.archive, 
+                hl::pacx::v4::default_lz4_max_chunk_size,
+                hl::compress_type::lz4,
+                hl::bina::endian_flag::little,
+                hl::pacx::rangers_ext_count,
+                hl::pacx::rangers_exts,
+                path.string().c_str());
+            break;
+        }
+        case PACManager::PAC::Version::V405: {
+            hl::pacx::v4::v05::save(pac.archive, 
+                hl::pacx::v4::default_lz4_max_chunk_size,
+                hl::compress_type::lz4,
+                hl::bina::endian_flag::little,
+                hl::pacx::miller_ext_count,
+                hl::pacx::miller_exts,
+                path.string().c_str());
+            break;
+        }
+    }
 }

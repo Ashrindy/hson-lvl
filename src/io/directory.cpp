@@ -86,3 +86,5 @@ std::string Directory::getName() {
 std::string Directory::getStem() {
     return getName();
 }
+
+void Directory::saveDirectory() {}

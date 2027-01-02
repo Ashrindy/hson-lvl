@@ -19,6 +19,7 @@ public:
     virtual std::filesystem::path getFullPath() override;
     virtual std::string getName() override;
     virtual std::string getStem() override;
+    virtual void saveDirectory() override;
 
     inline PACDirectory(const std::filesystem::path& path, PACManager::PAC& pac) : path{ path }, pac{ pac } { loadDependencies(); }
 };
