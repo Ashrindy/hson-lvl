@@ -81,6 +81,7 @@ public:
 class ObjectLayer {
 public:
     hl::hson::project hson{};
+    std::filesystem::path filepath{};
     std::unordered_map<hl::guid, std::unique_ptr<Object>> objects{};
     std::unordered_map<std::string, std::vector<Object*>> objectsByType{};
     TimeMeasure<> fileParseTime{};
@@ -88,6 +89,7 @@ public:
 
     void loadHson(const std::string& name, hl::hson::project& hson);
     inline void loadHson(IFile* file) {
+        filepath = file->getFullPath();
         auto filedata = file->getFileData();
         hl::hson::project hsonProj{};
         hsonProj.parse(filedata.data(), filedata.size());

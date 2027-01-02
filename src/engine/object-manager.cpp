@@ -331,6 +331,7 @@ void ObjectLayer::loadGedit(IFile* file) {
     auto& templateManager = Application::instance->templateManager;
 
     fileParseTime.start();
+    filepath = file->getFullPath();
     auto fileData = file->getFileData();
     const auto rawWorld = hl::bina::fix64<hl::hh::gedit::v3::raw_world>(fileData.data(), fileData.size());
 
