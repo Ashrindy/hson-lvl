@@ -1,4 +1,5 @@
 #include "ifile.h"
+#include "idirectory.h"
 #include "file.h"
 
 #ifdef __linux__
@@ -14,11 +15,14 @@ std::unique_ptr<IFile> IFile::getFile(const std::filesystem::path& ogPath) {
 #else
 std::unique_ptr<IFile> IFile::getFile(const std::filesystem::path& path) {
 #endif
-    if (!std::filesystem::exists(path))
+    auto parentPath = path.parent_path();
+    bool pacExists = parentPath.extension() == ".pac" && std::filesystem::exists(parentPath);
+    if (!std::filesystem::exists(path) && !pacExists)
         return nullptr;
 
-    if (path.parent_path().extension() == ".pac") {
-        return nullptr;
+    if (pacExists) {
+        auto pacDirectory = IDirectory::getDirectory(parentPath);
+        return pacDirectory->getFile(path.filename());
     }
     else {
         return std::move(std::make_unique<File>(path, "r+"));
